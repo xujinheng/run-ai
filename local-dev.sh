@@ -19,9 +19,14 @@
 #
 # Options:
 #   --domain FQDN          Domain to use (default: runai.local)
+#   --access-ip ADDR       Also serve the UI at https://ADDR. Ingress keeps
+#                          --domain for in-cluster DNS. The browser login URL,
+#                          Keycloak hostname, and the TLS certificate use ADDR.
 #   --admin-email EMAIL    Admin account email (default: test@run.ai)
 #   --admin-password PASS  Admin password — must meet complexity requirements
-#                          (default: auto-generated, shown in the final summary)
+#                          (default: auto-generated, shown in the final summary).
+#                          On an existing install this also sets the Keycloak
+#                          user's password.
 #   --parallel N           Parallel build jobs (default: 4)
 #   --skip-build           Skip building Docker images
 #   --skip-build-cp        Skip building control-plane images only
@@ -83,6 +88,8 @@ MIN_LINUX_RAM_GB=16
 MIN_LINUX_DISK_GB=100
 
 DOMAIN="${RUNAI_DOMAIN:-runai.local}"
+# Browser-facing address. Empty keeps the UI on DOMAIN only.
+ACCESS_IP="${RUNAI_ACCESS_IP:-}"
 ADMIN_EMAIL="${RUNAI_ADMIN_EMAIL:-test@run.ai}"
 # Empty means the chart's secret-generator hook picks a random password; it is read
 # back from runai-backend-gen-tenants-manager after deploy.
@@ -133,6 +140,7 @@ usage() {
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --domain)          DOMAIN="$2";         shift 2 ;;
+    --access-ip)       ACCESS_IP="$2";      shift 2 ;;
     --admin-email)     ADMIN_EMAIL="$2";    shift 2 ;;
     --admin-password)  ADMIN_PASSWORD="$2"; shift 2 ;;
     --parallel)        PARALLEL_JOBS="$2";  shift 2 ;;
@@ -1088,6 +1096,11 @@ install_gpu_operator() {
     --wait \
     --timeout 10m
 
+  # kindest/node keeps a containerd config version 2 file. The toolkit drop-in
+  # is version 4, and containerd 2.3 refuses to start while the drop-in version
+  # is higher than the root file. Migrate the root file up to the same version.
+  align_kind_containerd_config "${gpu_node}"
+
   log "  Waiting for ${gpu_node} to advertise nvidia.com/gpu..."
   local i gpus=""
   for i in $(seq 1 $(( wait_minutes * 6 ))); do
@@ -1101,17 +1114,62 @@ install_gpu_operator() {
   restore_gpu_node_registry "${gpu_node}"
 }
 
-# The toolkit adds /etc/containerd/conf.d/99-nvidia.toml in config version 3. Once any
-# imported file is v3, containerd ignores the node's v2 "io.containerd.grpc.v1.cri"
-# section, including registry config_path, so the GPU node can no longer pull
-# localhost:5001 images. A v3 drop-in sorting after 99-nvidia.toml restores it. It must
-# be written after the toolkit, or it would disable the v2 section before nvidia's exists.
+# The toolkit adds /etc/containerd/conf.d/99-nvidia.toml at a newer config version
+# than kind's root file. containerd 2.3 exits with "drop-in config version higher
+# than root config version" until the root file is migrated. Do that with the
+# nvidia file moved aside, then put it back: migrating while it is imported fails
+# the same way.
+align_kind_containerd_config() {
+  local node="$1"
+  log "  Waiting for the GPU toolkit drop-in on ${node}, then aligning containerd..."
+  # helm --wait returns as soon as the operator deployment is up. The toolkit
+  # daemon writes 99-nvidia.toml (config version 4) and restarts containerd a
+  # few seconds later. Migrating before that write leaves kind's version 2
+  # root file in place, and containerd then refuses to start.
+  docker exec "${node}" sh -s <<'EOF' || die "Could not align containerd config on ${node}"
+set -e
+for i in $(seq 1 90); do
+  [ -f /etc/containerd/conf.d/99-nvidia.toml ] && break
+  sleep 2
+done
+[ -f /etc/containerd/conf.d/99-nvidia.toml ] || {
+  echo "GPU toolkit did not write /etc/containerd/conf.d/99-nvidia.toml" >&2
+  exit 1
+}
+sleep 5
+migrate_containerd() {
+  mv /etc/containerd/conf.d/99-nvidia.toml /tmp/99-nvidia.toml
+  containerd config migrate > /tmp/config.toml.migrated
+  cp /etc/containerd/config.toml /etc/containerd/config.toml.kind-v2
+  cp /tmp/config.toml.migrated /etc/containerd/config.toml
+  mv /tmp/99-nvidia.toml /etc/containerd/conf.d/99-nvidia.toml
+  systemctl restart containerd
+  local i
+  for i in $(seq 1 30); do
+    crictl info >/dev/null 2>&1 && return 0
+    sleep 1
+  done
+  return 1
+}
+migrate_containerd
+sleep 8
+ver=$(grep -m1 '^version' /etc/containerd/config.toml || true)
+if ! crictl info >/dev/null 2>&1 || [ "$ver" != "version = 4" ]; then
+  migrate_containerd
+fi
+crictl info >/dev/null
+EOF
+}
+
+# After migration the root file is version 4 and already has the local-registry
+# config_path. A later toolkit rewrite can still drop that path, so restore it
+# with a drop-in that sorts after 99-nvidia.toml and uses the same version.
 restore_gpu_node_registry() {
   local node="$1"
   log "  Restoring local-registry access on ${node} (toolkit containerd drop-in)..."
   docker exec -i "${node}" sh -s <<'EOF' || die "Could not update containerd config on ${node}"
 cat > /etc/containerd/conf.d/zz-runai-registry.toml <<'TOML'
-version = 3
+version = 4
 [plugins.'io.containerd.cri.v1.images'.registry]
   config_path = '/etc/containerd/certs.d'
 TOML
@@ -1138,6 +1196,12 @@ CLUSTER_STAMP_FILE="${REPO_ROOT}/.local-dev/cluster-stamp"
 
 write_cluster_stamp() {
   mkdir -p "$(dirname "${CLUSTER_STAMP_FILE}")"
+  # Keep the stamp when one already exists. The image hashes are tied to it,
+  # and a recreated cluster pulls those images from the local registry instead
+  # of rebuilding them.
+  if [[ -s "${CLUSTER_STAMP_FILE}" ]]; then
+    return 0
+  fi
   # Use a random token so each new cluster gets a unique stamp.
   printf '%s' "$(uuidgen 2>/dev/null || date +%s%N)" > "${CLUSTER_STAMP_FILE}"
 }
@@ -2104,16 +2168,23 @@ build_all_rc() {
 
 # ─── Phase 5: TLS Certificate ─────────────────────────────────────────────────
 generate_tls() {
+  local san_ext="DNS:${DOMAIN},DNS:*.${DOMAIN},IP:127.0.0.1"
+  if [[ -n "${ACCESS_IP}" ]]; then
+    san_ext="${san_ext},IP:${ACCESS_IP}"
+  fi
+
   if [[ -f "${CERT_DIR}/tls.crt" && -f "${CERT_DIR}/tls.key" ]]; then
-    # Reuse only if the cert actually covers the current domain.
-    local san
-    san=$(openssl x509 -noout -text -in "${CERT_DIR}/tls.crt" 2>/dev/null \
-          | grep -o "DNS:[^,]*" | grep -o "[^:]*$" | tr '\n' ' ')
-    if echo "${san}" | grep -qF "${DOMAIN}"; then
+    # Reuse only if the cert covers the domain and, when set, the browser IP.
+    local san ip_ok=1
+    san=$(openssl x509 -noout -ext subjectAltName -in "${CERT_DIR}/tls.crt" 2>/dev/null || true)
+    if [[ -n "${ACCESS_IP}" ]] && ! grep -q "IP Address:${ACCESS_IP}" <<< "${san}"; then
+      ip_ok=0
+    fi
+    if grep -q "DNS:${DOMAIN}" <<< "${san}" && [[ "${ip_ok}" -eq 1 ]]; then
       log "TLS certs already exist in ${CERT_DIR} — reusing"
       return
     fi
-    log "Existing TLS cert does not cover '${DOMAIN}' (covers: ${san}) — regenerating..."
+    log "Existing TLS cert does not cover '${DOMAIN}'${ACCESS_IP:+ or ${ACCESS_IP}} — regenerating..."
     rm -f "${CERT_DIR}"/tls.* "${CERT_DIR}"/ca.*
   fi
 
@@ -2134,15 +2205,14 @@ generate_tls() {
     -subj   "/CN=${DOMAIN}" \
     2>/dev/null
 
-  # Sign with CA (include wildcard SAN for subdomains)
+  # Sign with CA (include wildcard SAN for subdomains and the browser IP).
   openssl x509 -req -days 3650 \
     -in     "${CERT_DIR}/tls.csr" \
     -CA     "${CERT_DIR}/ca.crt" \
     -CAkey  "${CERT_DIR}/ca.key" \
     -CAcreateserial \
     -out    "${CERT_DIR}/tls.crt" \
-    -extfile <(printf "subjectAltName=DNS:%s,DNS:*.%s,IP:127.0.0.1" \
-                      "${DOMAIN}" "${DOMAIN}") \
+    -extfile <(printf "subjectAltName=%s" "${san_ext}") \
     2>/dev/null
 
   log "TLS certificate generated in ${CERT_DIR}/"
@@ -2339,6 +2409,8 @@ PYEOF
   log "Control-plane deployed successfully"
   resolve_admin_password || die "Could not read ADMIN_PASSWORD from secret runai-backend-gen-tenants-manager in ${CP_NAMESPACE}"
   wait_for_cp_health
+  publish_browser_access
+  sync_admin_password
 }
 
 # Fills ADMIN_PASSWORD from the tenants-manager secret when it wasn't passed explicitly.
@@ -2731,6 +2803,145 @@ ${DOMAIN}:53 {
   log "runai-cluster deployed successfully"
 }
 
+# Ingress host cannot be an IP. Keep DOMAIN for pods, and publish ACCESS_IP
+# on the browser path: nginx server-alias, Keycloak hostname, and the URL the
+# UI sends the browser to for login.
+publish_browser_access() {
+  [[ -n "${ACCESS_IP}" ]] || return 0
+  local origin="https://${ACCESS_IP}"
+  log "Publishing the UI at ${origin}..."
+
+  local ns
+  for ns in "${CP_NAMESPACE}" "${RC_NAMESPACE}"; do
+    kubectl annotate ingress -n "${ns}" --all \
+      "nginx.ingress.kubernetes.io/server-alias=${ACCESS_IP}" --overwrite \
+      >/dev/null 2>&1 || true
+  done
+
+  # A browser opening https://IP sends no matching SNI, so nginx would present
+  # its fake certificate. Use the Run:ai cert, which includes this IP, as the default.
+  if ! kubectl get deployment ingress-nginx-controller -n ingress-nginx \
+      -o jsonpath='{.spec.template.spec.containers[0].args}' \
+      | grep -q 'default-ssl-certificate='; then
+    kubectl patch deployment ingress-nginx-controller -n ingress-nginx --type json \
+      -p "[{\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/args/-\",\"value\":\"--default-ssl-certificate=${CP_NAMESPACE}/runai-backend-tls\"}]" \
+      >/dev/null
+    kubectl rollout status deployment ingress-nginx-controller -n ingress-nginx --timeout=120s >/dev/null
+  fi
+
+  kubectl patch configmap runai-backend-keycloakx -n "${CP_NAMESPACE}" --type merge \
+    -p "{\"data\":{\"KC_HOSTNAME\":\"${origin}/auth\"}}" >/dev/null
+  kubectl patch configmap runai-backend-identity-manager -n "${CP_NAMESPACE}" --type merge \
+    -p "{\"data\":{\"APP_URL\":\"${origin}\",\"TENANT_DOMAIN_TEMPLATE\":\"${origin}\"}}" >/dev/null
+
+  kubectl rollout restart statefulset/keycloak deployment/runai-backend-identity-manager \
+    -n "${CP_NAMESPACE}" >/dev/null
+  kubectl rollout status statefulset/keycloak -n "${CP_NAMESPACE}" --timeout=180s >/dev/null
+  kubectl rollout status deployment/runai-backend-identity-manager \
+    -n "${CP_NAMESPACE}" --timeout=180s >/dev/null
+  wait_for_cp_health
+
+  local kc_admin_password admin_token
+  kc_admin_password="$(kubectl get secret runai-backend-gen-keycloakx -n "${CP_NAMESPACE}" \
+    -o jsonpath='{.data.KEYCLOAK_ADMIN_PASSWORD}' | base64 --decode)"
+  admin_token="$(curl --insecure --silent --fail --max-time 60 \
+    -X POST "https://${DOMAIN}/auth/realms/master/protocol/openid-connect/token" \
+    --data-urlencode 'grant_type=password' \
+    --data-urlencode 'client_id=admin-cli' \
+    --data-urlencode "username=${KC_ADMIN_USER}" \
+    --data-urlencode "password=${kc_admin_password}" \
+    | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")"
+  DOMAIN="${DOMAIN}" CP_TENANT_NAME="${CP_TENANT_NAME}" \
+    KC_ADMIN_TOKEN="${admin_token}" ACCESS_ORIGIN="${origin}" \
+    python3 - <<'PY'
+import json, os, ssl, urllib.request
+ctx = ssl._create_unverified_context()
+base = "https://" + os.environ["DOMAIN"] + "/auth"
+token = os.environ["KC_ADMIN_TOKEN"]
+origin = os.environ["ACCESS_ORIGIN"]
+realm = os.environ["CP_TENANT_NAME"]
+extra = [
+    origin,
+    origin + "/",
+    origin + "/login/callback",
+    origin + "/login/callback?runai_flow=invite",
+    origin + "/oauth-code",
+]
+def call(method, path, body=None):
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(
+        base + path, data=data, method=method,
+        headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, context=ctx, timeout=60) as resp:
+        raw = resp.read()
+        return json.loads(raw) if raw else None
+clients = call("GET", f"/admin/realms/{realm}/clients?max=500")
+for client in clients:
+    uris = list(client.get("redirectUris") or [])
+    if not any(os.environ["DOMAIN"] in u or origin in u for u in uris):
+        continue
+    origins = list(client.get("webOrigins") or [])
+    changed = False
+    for uri in extra:
+        if uri not in uris:
+            uris.append(uri)
+            changed = True
+    if origin not in origins:
+        origins.append(origin)
+        changed = True
+    if not changed:
+        continue
+    client["redirectUris"] = uris
+    client["webOrigins"] = origins
+    call("PUT", f"/admin/realms/{realm}/clients/{client['id']}", client)
+PY
+}
+
+# tenants-manager sets this password only when it creates the user. An existing
+# Keycloak user keeps the old one until this reset.
+sync_admin_password() {
+  [[ -n "${ADMIN_PASSWORD}" ]] || return 0
+  local kc_admin_password admin_token
+  kc_admin_password="$(kubectl get secret runai-backend-gen-keycloakx -n "${CP_NAMESPACE}" \
+    -o jsonpath='{.data.KEYCLOAK_ADMIN_PASSWORD}' | base64 --decode)"
+  admin_token="$(curl --insecure --silent --fail --max-time 60 \
+    -X POST "https://${DOMAIN}/auth/realms/master/protocol/openid-connect/token" \
+    --data-urlencode 'grant_type=password' \
+    --data-urlencode 'client_id=admin-cli' \
+    --data-urlencode "username=${KC_ADMIN_USER}" \
+    --data-urlencode "password=${kc_admin_password}" \
+    | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")"
+  DOMAIN="${DOMAIN}" CP_TENANT_NAME="${CP_TENANT_NAME}" ADMIN_EMAIL="${ADMIN_EMAIL}" \
+    KC_ADMIN_TOKEN="${admin_token}" ADMIN_PASSWORD="${ADMIN_PASSWORD}" \
+    python3 - <<'PY'
+import json, os, ssl, urllib.request
+ctx = ssl._create_unverified_context()
+base = "https://" + os.environ["DOMAIN"] + "/auth"
+token = os.environ["KC_ADMIN_TOKEN"]
+realm = os.environ["CP_TENANT_NAME"]
+email = os.environ["ADMIN_EMAIL"]
+def call(method, path, body=None):
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(
+        base + path, data=data, method=method,
+        headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, context=ctx, timeout=60) as resp:
+        raw = resp.read()
+        return json.loads(raw) if raw else None
+from urllib.parse import urlencode
+users = call("GET", f"/admin/realms/{realm}/users?{urlencode({'exact': 'true', 'username': email})}")
+user = users[0]
+call("PUT", f"/admin/realms/{realm}/users/{user['id']}/reset-password", {
+    "type": "password",
+    "temporary": False,
+    "value": os.environ["ADMIN_PASSWORD"],
+})
+PY
+  log "Admin password set on the existing Keycloak user"
+}
+
 # ─── Phase 7: /etc/hosts hint ────────────────────────────────────────────────
 print_access_info() {
   echo ""
@@ -2738,7 +2949,11 @@ print_access_info() {
   echo "  Run.ai local environment is ready"
   echo "═══════════════════════════════════════════════════════════════"
   echo ""
-  echo "  URL:      https://${DOMAIN}"
+  if [[ -n "${ACCESS_IP}" ]]; then
+    echo "  URL:      https://${ACCESS_IP}"
+  else
+    echo "  URL:      https://${DOMAIN}"
+  fi
   echo "  Admin:    ${ADMIN_EMAIL}"
   echo "  Password: ${ADMIN_PASSWORD:-<unavailable — control plane not deployed>}"
   echo "  Trust the self-signed CA (macOS):"
