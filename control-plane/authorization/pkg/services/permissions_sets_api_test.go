@@ -27,7 +27,7 @@ var _ = Describe("Permissions sets API tests", Ordered, func() {
 	ctx := setContext(tenantId, TestUserId, []string{dao.SuperAdmins})
 	PermissionSetMap := map[string]uuid.UUID{}
 	permissionSetLength := 58
-	workspaceEditPermissionsLen := 22
+	workspaceEditPermissionsLen := 23
 
 	permissionsApiService := NewPermissionsApiService()
 
@@ -224,8 +224,8 @@ var _ = Describe("Permissions sets API tests", Ordered, func() {
 		})
 
 		It("leaves the bundled templates sets untouched", func() {
-			Expect(static_permission_sets.TemplatesRead.Permissions).To(HaveLen(14))
-			Expect(static_permission_sets.TemplatesEdit.Permissions).To(HaveLen(14))
+			Expect(static_permission_sets.TemplatesRead.Permissions).To(HaveLen(15))
+			Expect(static_permission_sets.TemplatesEdit.Permissions).To(HaveLen(15))
 		})
 	})
 })

@@ -47,6 +47,10 @@ var TemplatesRead = models.PermissionSet{
 			Read:         true,
 		},
 		{
+			ResourceType: api.RESOURCETYPE_OCI_ASSETS,
+			Read:         true,
+		},
+		{
 			ResourceType: api.RESOURCETYPE_REGISTRIES,
 			Read:         true,
 		},

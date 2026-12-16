@@ -137,6 +137,13 @@ var Researcher = models.Role{
 			Delete:       true,
 		},
 		{
+			ResourceType: api.RESOURCETYPE_OCI_ASSETS,
+			Create:       true,
+			Read:         true,
+			Update:       true,
+			Delete:       true,
+		},
+		{
 			ResourceType: api.RESOURCETYPE_COMPUTE_RESOURCES,
 			Create:       true,
 			Read:         true,

@@ -169,6 +169,12 @@ var ClusterServiceAccountPS = models.PermissionSet{
 			Sync:         true,
 		},
 		{
+			ResourceType: api.RESOURCETYPE_OCI_ASSETS,
+			Read:         true,
+			Delete:       true,
+			Sync:         true,
+		},
+		{
 			ResourceType: api.RESOURCETYPE_POLICIES,
 			Read:         true,
 			Delete:       true,

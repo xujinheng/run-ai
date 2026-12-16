@@ -31,6 +31,7 @@ enum:
   - host-path-assets
   - nfs-assets
   - s3-assets
+  - oci-assets
   - compute-resources
   - resource-claim-templates
   - templates
