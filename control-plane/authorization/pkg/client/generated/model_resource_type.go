@@ -50,6 +50,7 @@ const (
 	RESOURCETYPE_HOST_PATH_ASSETS             ResourceType = "host-path-assets"
 	RESOURCETYPE_NFS_ASSETS                   ResourceType = "nfs-assets"
 	RESOURCETYPE_S3_ASSETS                    ResourceType = "s3-assets"
+	RESOURCETYPE_OCI_ASSETS                   ResourceType = "oci-assets"
 	RESOURCETYPE_COMPUTE_RESOURCES            ResourceType = "compute-resources"
 	RESOURCETYPE_RESOURCE_CLAIM_TEMPLATES     ResourceType = "resource-claim-templates"
 	RESOURCETYPE_TEMPLATES                    ResourceType = "templates"
@@ -101,6 +102,7 @@ var AllowedResourceTypeEnumValues = []ResourceType{
 	"host-path-assets",
 	"nfs-assets",
 	"s3-assets",
+	"oci-assets",
 	"compute-resources",
 	"resource-claim-templates",
 	"templates",

@@ -1817,6 +1817,7 @@ export const ResourceType = {
     HostPathAssets: 'host-path-assets',
     NfsAssets: 'nfs-assets',
     S3Assets: 's3-assets',
+    OciAssets: 'oci-assets',
     ComputeResources: 'compute-resources',
     ResourceClaimTemplates: 'resource-claim-templates',
     Templates: 'templates',
