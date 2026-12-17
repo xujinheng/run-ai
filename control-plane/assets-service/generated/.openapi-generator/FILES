@@ -248,6 +248,7 @@ pkg/api/model_k8s_objects_updates_resp.go
 pkg/api/model_key_value_pair.go
 pkg/api/model_label.go
 pkg/api/model_master_spec.go
+pkg/api/model_master_spec_storage.go
 pkg/api/model_match_expression.go
 pkg/api/model_match_expression_operator.go
 pkg/api/model_metric_threshold_field.go
@@ -276,6 +277,7 @@ pkg/api/model_node_affinity_required.go
 pkg/api/model_node_port_info.go
 pkg/api/model_node_selector_term.go
 pkg/api/model_non_overridable_spec_fields.go
+pkg/api/model_oci_instance.go
 pkg/api/model_overridable_spec_fields.go
 pkg/api/model_password.go
 pkg/api/model_password_creation_request.go

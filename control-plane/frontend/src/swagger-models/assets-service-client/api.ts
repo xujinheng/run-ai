@@ -580,7 +580,8 @@ export const AssetKind = {
     SecretVolume: 'secret-volume',
     DataVolume: 'data-volume',
     NgcApiKey: 'ngcApiKey',
-    ResourceClaimTemplate: 'resource-claim-template'
+    ResourceClaimTemplate: 'resource-claim-template',
+    Oci: 'oci'
 } as const;
 
 export type AssetKind = typeof AssetKind[keyof typeof AssetKind];
@@ -7054,10 +7055,10 @@ export interface MasterSpec {
     'stdin'?: boolean | null;
     /**
      * 
-     * @type {SupersetSpecAllOfStorage}
+     * @type {MasterSpecStorage}
      * @memberof MasterSpec
      */
-    'storage'?: SupersetSpecAllOfStorage | null;
+    'storage'?: MasterSpecStorage | null;
     /**
      * Indicates if the job should be terminated by the system after it has been preempted.
      * @type {boolean}
@@ -7089,6 +7090,67 @@ export interface MasterSpec {
      * @memberof MasterSpec
      */
     'workingDir'?: string | null;
+}
+/**
+ * 
+ * @export
+ * @interface MasterSpecStorage
+ */
+export interface MasterSpecStorage {
+    /**
+     * Set of config map volumes to use in the workload
+     * @type {Array<ConfigMapInstance>}
+     * @memberof MasterSpecStorage
+     */
+    'configMapVolume'?: Array<ConfigMapInstance> | null;
+    /**
+     * Set of data volumes to use in the workload.
+     * @type {Array<DataVolumeInstance>}
+     * @memberof MasterSpecStorage
+     */
+    'dataVolume'?: Array<DataVolumeInstance> | null;
+    /**
+     * A list of emptyDir volumes to mount in the workload.
+     * @type {Array<EmptyDirInstance>}
+     * @memberof MasterSpecStorage
+     */
+    'emptyDirVolume'?: Array<EmptyDirInstance> | null;
+    /**
+     * Set of git repositories to use in the workload.
+     * @type {Array<GitInstance>}
+     * @memberof MasterSpecStorage
+     */
+    'git'?: Array<GitInstance> | null;
+    /**
+     * Set of host paths to use in the workload.
+     * @type {Array<HostPathInstance>}
+     * @memberof MasterSpecStorage
+     */
+    'hostPath'?: Array<HostPathInstance> | null;
+    /**
+     * Set of nfs volumes to use in the workload.
+     * @type {Array<NfsInstance>}
+     * @memberof MasterSpecStorage
+     */
+    'nfs'?: Array<NfsInstance> | null;
+    /**
+     * Set of pvc persistent volume claims to use in the workload.
+     * @type {Array<PvcInstance>}
+     * @memberof MasterSpecStorage
+     */
+    'pvc'?: Array<PvcInstance> | null;
+    /**
+     * Set of s3 buckets to use in the workload.
+     * @type {Array<S3Instance>}
+     * @memberof MasterSpecStorage
+     */
+    's3'?: Array<S3Instance> | null;
+    /**
+     * Set of secret volumes to use in the workload
+     * @type {Array<SecretInstance>}
+     * @memberof MasterSpecStorage
+     */
+    'secretVolume'?: Array<SecretInstance> | null;
 }
 /**
  * A selector that contains values, a key, and an operator that relates the key and values.
@@ -7930,6 +7992,80 @@ export interface NonOverridableSpecFieldsAllOf1 {
      * @memberof NonOverridableSpecFieldsAllOf1
      */
     'routingMethod'?: string;
+}
+/**
+ * 
+ * @export
+ * @interface OciInstance
+ */
+export interface OciInstance {
+    /**
+     * unique name to identify the instance. primarily used for policy locked rules.
+     * @type {string}
+     * @memberof OciInstance
+     */
+    'name'?: string | null;
+    /**
+     * Use \'true\' in case the item is defined in defaults of the policy, and you wish to exclude it from the workload.
+     * @type {boolean}
+     * @memberof OciInstance
+     */
+    'exclude'?: boolean | null;
+    /**
+     * OCI image reference.
+     * @type {string}
+     * @memberof OciInstance
+     */
+    'reference'?: string | null;
+    /**
+     * Mount path inside the container.
+     * @type {string}
+     * @memberof OciInstance
+     */
+    'path'?: string | null;
+    /**
+     * 
+     * @type {ImagePullPolicy}
+     * @memberof OciInstance
+     */
+    'pullPolicy'?: ImagePullPolicy | null;
+    /**
+     * Name of the shared Secret used to pull the image.
+     * @type {string}
+     * @memberof OciInstance
+     */
+    'imagePullSecret'?: string | null;
+}
+/**
+ * 
+ * @export
+ * @interface OciInstanceAllOf
+ */
+export interface OciInstanceAllOf {
+    /**
+     * OCI image reference.
+     * @type {string}
+     * @memberof OciInstanceAllOf
+     */
+    'reference'?: string | null;
+    /**
+     * Mount path inside the container.
+     * @type {string}
+     * @memberof OciInstanceAllOf
+     */
+    'path'?: string | null;
+    /**
+     * 
+     * @type {ImagePullPolicy}
+     * @memberof OciInstanceAllOf
+     */
+    'pullPolicy'?: ImagePullPolicy | null;
+    /**
+     * Name of the shared Secret used to pull the image.
+     * @type {string}
+     * @memberof OciInstanceAllOf
+     */
+    'imagePullSecret'?: string | null;
 }
 /**
  * 
@@ -11235,6 +11371,12 @@ export interface SupersetSpecAllOfStorage {
      * @memberof SupersetSpecAllOfStorage
      */
     'nfs'?: Array<NfsInstance> | null;
+    /**
+     * OCI images to mount in the workload.
+     * @type {Array<OciInstance>}
+     * @memberof SupersetSpecAllOfStorage
+     */
+    'oci'?: Array<OciInstance> | null;
     /**
      * Set of pvc persistent volume claims to use in the workload.
      * @type {Array<PvcInstance>}

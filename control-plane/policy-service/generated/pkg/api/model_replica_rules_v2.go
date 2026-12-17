@@ -163,8 +163,8 @@ type ReplicaRulesV2 struct {
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
 
 	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
-	//Storage *SupersetRulesAllOfStorage `json:"storage,omitempty"`
-	Storage *SupersetRulesAllOfStorage `json:"storage,omitempty" gorm:"serializer:json; type:jsonb;"`
+	//Storage *TrainingPolicyRulesV2AllOfStorage `json:"storage,omitempty"`
+	Storage *TrainingPolicyRulesV2AllOfStorage `json:"storage,omitempty" gorm:"serializer:json; type:jsonb;"`
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
 
 	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
@@ -336,7 +336,7 @@ func AssertReplicaRulesV2Required(obj ReplicaRulesV2) error {
 		}
 	}
 	if obj.Storage != nil {
-		if err := AssertSupersetRulesAllOfStorageRequired(*obj.Storage); err != nil {
+		if err := AssertTrainingPolicyRulesV2AllOfStorageRequired(*obj.Storage); err != nil {
 			return err
 		}
 	}
@@ -656,7 +656,7 @@ func AssertReplicaRulesV2Constraints(obj ReplicaRulesV2) error {
 
 	//////////////////////// RUNAI END //////////////////////////
 	if obj.Storage != nil {
-		if err := AssertSupersetRulesAllOfStorageConstraints(*obj.Storage); err != nil {
+		if err := AssertTrainingPolicyRulesV2AllOfStorageConstraints(*obj.Storage); err != nil {
 			return err
 		}
 	}

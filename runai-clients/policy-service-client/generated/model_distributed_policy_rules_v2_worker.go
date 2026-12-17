@@ -22,48 +22,48 @@ var _ MappedNullable = &DistributedPolicyRulesV2Worker{}
 
 // DistributedPolicyRulesV2Worker struct for DistributedPolicyRulesV2Worker
 type DistributedPolicyRulesV2Worker struct {
-	Accelerator                            NullableArbitraryRules                 `json:"accelerator,omitempty"`
-	Annotations                            NullableInstancesRules                 `json:"annotations,omitempty"`
-	Args                                   NullableStringRules                    `json:"args,omitempty"`
-	AutoDeletionTimeAfterCompletionSeconds NullableIntegerRules                   `json:"autoDeletionTimeAfterCompletionSeconds,omitempty"`
-	BackoffLimit                           NullableIntegerRules                   `json:"backoffLimit,omitempty"`
-	Category                               NullableStringRules                    `json:"category,omitempty"`
-	Command                                NullableStringRules                    `json:"command,omitempty"`
-	Compute                                NullableSupersetRulesAllOfCompute      `json:"compute,omitempty"`
-	CreateHomeDir                          NullableBooleanRules                   `json:"createHomeDir,omitempty"`
-	EnvironmentVariables                   NullableInstancesRules                 `json:"environmentVariables,omitempty"`
-	ExposedUrls                            NullableExposedUrlsRules               `json:"exposedUrls,omitempty"`
-	GpuType                                NullableStringRules                    `json:"gpuType,omitempty"`
-	Image                                  NullableStringRules                    `json:"image,omitempty"`
-	ImagePullPolicy                        NullableImagePullPolicyRules           `json:"imagePullPolicy,omitempty"`
-	ImagePullSecrets                       NullableImagePullSecretsRules          `json:"imagePullSecrets,omitempty"`
-	Labels                                 NullableInstancesRules                 `json:"labels,omitempty"`
-	NodeAffinityRequired                   NullableArbitraryRules                 `json:"nodeAffinityRequired,omitempty"`
-	NodePools                              NullableArrayRules                     `json:"nodePools,omitempty"`
-	NodeType                               NullableStringRules                    `json:"nodeType,omitempty"`
-	PodAffinity                            NullablePodAffinityRules               `json:"podAffinity,omitempty"`
-	Ports                                  NullablePortsRules                     `json:"ports,omitempty"`
-	Preemptibility                         NullablePreemptibilityRules            `json:"preemptibility,omitempty"`
-	PriorityClass                          NullableStringRules                    `json:"priorityClass,omitempty"`
-	Probes                                 NullableProbesRules                    `json:"probes,omitempty"`
-	RelatedUrls                            NullableRelatedUrlsRules               `json:"relatedUrls,omitempty"`
-	RestartPolicy                          NullableRestartPolicyRule              `json:"restartPolicy,omitempty"`
-	Security                               NullableSupersetRulesAllOfSecurity     `json:"security,omitempty"`
-	Stdin                                  NullableBooleanRules                   `json:"stdin,omitempty"`
-	Storage                                NullableSupersetRulesAllOfStorage      `json:"storage,omitempty"`
-	TerminateAfterPreemption               NullableBooleanRules                   `json:"terminateAfterPreemption,omitempty"`
-	TerminationGracePeriodSeconds          NullableIntegerRules                   `json:"terminationGracePeriodSeconds,omitempty"`
-	Tolerations                            NullableTolerationsRules               `json:"tolerations,omitempty"`
-	Tty                                    NullableBooleanRules                   `json:"tty,omitempty"`
-	WorkingDir                             NullableStringRules                    `json:"workingDir,omitempty"`
-	CleanPodPolicy                         NullableCleanPodPolicyRules            `json:"cleanPodPolicy,omitempty"`
-	DistributedFramework                   NullableDistributedFrameworkRules      `json:"distributedFramework,omitempty"`
-	MaxReplicas                            NullableIntegerRules                   `json:"maxReplicas,omitempty"`
-	MinReplicas                            NullableIntegerRules                   `json:"minReplicas,omitempty"`
-	MpiLauncherCreationPolicy              NullableMpiLauncherCreationPolicyRules `json:"mpiLauncherCreationPolicy,omitempty"`
-	NumWorkers                             NullableIntegerRules                   `json:"numWorkers,omitempty"`
-	SlotsPerWorker                         NullableIntegerRules                   `json:"slotsPerWorker,omitempty"`
-	SshAuthMountPath                       NullableStringRules                    `json:"sshAuthMountPath,omitempty"`
+	Accelerator                            NullableArbitraryRules                    `json:"accelerator,omitempty"`
+	Annotations                            NullableInstancesRules                    `json:"annotations,omitempty"`
+	Args                                   NullableStringRules                       `json:"args,omitempty"`
+	AutoDeletionTimeAfterCompletionSeconds NullableIntegerRules                      `json:"autoDeletionTimeAfterCompletionSeconds,omitempty"`
+	BackoffLimit                           NullableIntegerRules                      `json:"backoffLimit,omitempty"`
+	Category                               NullableStringRules                       `json:"category,omitempty"`
+	Command                                NullableStringRules                       `json:"command,omitempty"`
+	Compute                                NullableSupersetRulesAllOfCompute         `json:"compute,omitempty"`
+	CreateHomeDir                          NullableBooleanRules                      `json:"createHomeDir,omitempty"`
+	EnvironmentVariables                   NullableInstancesRules                    `json:"environmentVariables,omitempty"`
+	ExposedUrls                            NullableExposedUrlsRules                  `json:"exposedUrls,omitempty"`
+	GpuType                                NullableStringRules                       `json:"gpuType,omitempty"`
+	Image                                  NullableStringRules                       `json:"image,omitempty"`
+	ImagePullPolicy                        NullableImagePullPolicyRules              `json:"imagePullPolicy,omitempty"`
+	ImagePullSecrets                       NullableImagePullSecretsRules             `json:"imagePullSecrets,omitempty"`
+	Labels                                 NullableInstancesRules                    `json:"labels,omitempty"`
+	NodeAffinityRequired                   NullableArbitraryRules                    `json:"nodeAffinityRequired,omitempty"`
+	NodePools                              NullableArrayRules                        `json:"nodePools,omitempty"`
+	NodeType                               NullableStringRules                       `json:"nodeType,omitempty"`
+	PodAffinity                            NullablePodAffinityRules                  `json:"podAffinity,omitempty"`
+	Ports                                  NullablePortsRules                        `json:"ports,omitempty"`
+	Preemptibility                         NullablePreemptibilityRules               `json:"preemptibility,omitempty"`
+	PriorityClass                          NullableStringRules                       `json:"priorityClass,omitempty"`
+	Probes                                 NullableProbesRules                       `json:"probes,omitempty"`
+	RelatedUrls                            NullableRelatedUrlsRules                  `json:"relatedUrls,omitempty"`
+	RestartPolicy                          NullableRestartPolicyRule                 `json:"restartPolicy,omitempty"`
+	Security                               NullableSupersetRulesAllOfSecurity        `json:"security,omitempty"`
+	Stdin                                  NullableBooleanRules                      `json:"stdin,omitempty"`
+	Storage                                NullableTrainingPolicyRulesV2AllOfStorage `json:"storage,omitempty"`
+	TerminateAfterPreemption               NullableBooleanRules                      `json:"terminateAfterPreemption,omitempty"`
+	TerminationGracePeriodSeconds          NullableIntegerRules                      `json:"terminationGracePeriodSeconds,omitempty"`
+	Tolerations                            NullableTolerationsRules                  `json:"tolerations,omitempty"`
+	Tty                                    NullableBooleanRules                      `json:"tty,omitempty"`
+	WorkingDir                             NullableStringRules                       `json:"workingDir,omitempty"`
+	CleanPodPolicy                         NullableCleanPodPolicyRules               `json:"cleanPodPolicy,omitempty"`
+	DistributedFramework                   NullableDistributedFrameworkRules         `json:"distributedFramework,omitempty"`
+	MaxReplicas                            NullableIntegerRules                      `json:"maxReplicas,omitempty"`
+	MinReplicas                            NullableIntegerRules                      `json:"minReplicas,omitempty"`
+	MpiLauncherCreationPolicy              NullableMpiLauncherCreationPolicyRules    `json:"mpiLauncherCreationPolicy,omitempty"`
+	NumWorkers                             NullableIntegerRules                      `json:"numWorkers,omitempty"`
+	SlotsPerWorker                         NullableIntegerRules                      `json:"slotsPerWorker,omitempty"`
+	SshAuthMountPath                       NullableStringRules                       `json:"sshAuthMountPath,omitempty"`
 }
 
 // NewDistributedPolicyRulesV2Worker instantiates a new DistributedPolicyRulesV2Worker object
@@ -1288,9 +1288,9 @@ func (o *DistributedPolicyRulesV2Worker) UnsetStdin() {
 }
 
 // GetStorage returns the Storage field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *DistributedPolicyRulesV2Worker) GetStorage() SupersetRulesAllOfStorage {
+func (o *DistributedPolicyRulesV2Worker) GetStorage() TrainingPolicyRulesV2AllOfStorage {
 	if o == nil || IsNil(o.Storage.Get()) {
-		var ret SupersetRulesAllOfStorage
+		var ret TrainingPolicyRulesV2AllOfStorage
 		return ret
 	}
 	return *o.Storage.Get()
@@ -1299,7 +1299,7 @@ func (o *DistributedPolicyRulesV2Worker) GetStorage() SupersetRulesAllOfStorage 
 // GetStorageOk returns a tuple with the Storage field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *DistributedPolicyRulesV2Worker) GetStorageOk() (*SupersetRulesAllOfStorage, bool) {
+func (o *DistributedPolicyRulesV2Worker) GetStorageOk() (*TrainingPolicyRulesV2AllOfStorage, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -1315,8 +1315,8 @@ func (o *DistributedPolicyRulesV2Worker) HasStorage() bool {
 	return false
 }
 
-// SetStorage gets a reference to the given NullableSupersetRulesAllOfStorage and assigns it to the Storage field.
-func (o *DistributedPolicyRulesV2Worker) SetStorage(v SupersetRulesAllOfStorage) {
+// SetStorage gets a reference to the given NullableTrainingPolicyRulesV2AllOfStorage and assigns it to the Storage field.
+func (o *DistributedPolicyRulesV2Worker) SetStorage(v TrainingPolicyRulesV2AllOfStorage) {
 	o.Storage.Set(&v)
 }
 

@@ -41,6 +41,7 @@ const (
 	ASSETKIND_DATA_VOLUME             AssetKind = "data-volume"
 	ASSETKIND_NGC_API_KEY             AssetKind = "ngcApiKey"
 	ASSETKIND_RESOURCE_CLAIM_TEMPLATE AssetKind = "resource-claim-template"
+	ASSETKIND_OCI                     AssetKind = "oci"
 )
 
 // All allowed values of AssetKind enum
@@ -63,6 +64,7 @@ var AllowedAssetKindEnumValues = []AssetKind{
 	"data-volume",
 	"ngcApiKey",
 	"resource-claim-template",
+	"oci",
 }
 
 func (v *AssetKind) UnmarshalJSON(src []byte) error {

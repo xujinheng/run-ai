@@ -17,6 +17,8 @@ properties:
     $ref: ./HostPathsDefaults.yaml
   nfs:
     $ref: ./NfssDefaults.yaml
+  oci:
+    $ref: ./OcisDefaults.yaml
   pvc:
     $ref: ./PvcsDefaults.yaml
   s3:

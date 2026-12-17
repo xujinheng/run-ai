@@ -102,6 +102,8 @@ allOf:
           $ref: ./storage/HostPathsDefaults.yaml
         nfs:
           $ref: ./storage/NfssDefaults.yaml
+        oci:
+          $ref: ./storage/OcisDefaults.yaml
         pvc:
           $ref: ./storage/PvcsDefaults.yaml
         s3:

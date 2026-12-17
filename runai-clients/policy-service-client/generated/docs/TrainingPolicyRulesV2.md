@@ -34,7 +34,7 @@ Name | Type | Description | Notes
 **RestartPolicy** | Pointer to [**NullableRestartPolicyRule**](RestartPolicyRule.md) |  | [optional] 
 **Security** | Pointer to [**NullableSupersetRulesAllOfSecurity**](SupersetRulesAllOfSecurity.md) |  | [optional] 
 **Stdin** | Pointer to [**NullableBooleanRules**](BooleanRules.md) |  | [optional] 
-**Storage** | Pointer to [**NullableSupersetRulesAllOfStorage**](SupersetRulesAllOfStorage.md) |  | [optional] 
+**Storage** | Pointer to [**NullableTrainingPolicyRulesV2AllOfStorage**](TrainingPolicyRulesV2AllOfStorage.md) |  | [optional] 
 **TerminateAfterPreemption** | Pointer to [**NullableBooleanRules**](BooleanRules.md) |  | [optional] 
 **TerminationGracePeriodSeconds** | Pointer to [**NullableIntegerRules**](IntegerRules.md) |  | [optional] 
 **Tolerations** | Pointer to [**NullableTolerationsRules**](TolerationsRules.md) |  | [optional] 
@@ -1112,20 +1112,20 @@ HasStdin returns a boolean if a field has been set.
 UnsetStdin ensures that no value is present for Stdin, not even an explicit nil
 ### GetStorage
 
-`func (o *TrainingPolicyRulesV2) GetStorage() SupersetRulesAllOfStorage`
+`func (o *TrainingPolicyRulesV2) GetStorage() TrainingPolicyRulesV2AllOfStorage`
 
 GetStorage returns the Storage field if non-nil, zero value otherwise.
 
 ### GetStorageOk
 
-`func (o *TrainingPolicyRulesV2) GetStorageOk() (*SupersetRulesAllOfStorage, bool)`
+`func (o *TrainingPolicyRulesV2) GetStorageOk() (*TrainingPolicyRulesV2AllOfStorage, bool)`
 
 GetStorageOk returns a tuple with the Storage field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetStorage
 
-`func (o *TrainingPolicyRulesV2) SetStorage(v SupersetRulesAllOfStorage)`
+`func (o *TrainingPolicyRulesV2) SetStorage(v TrainingPolicyRulesV2AllOfStorage)`
 
 SetStorage sets Storage field to given value.
 

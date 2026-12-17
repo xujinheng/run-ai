@@ -53,6 +53,11 @@ type SupersetDefaultsAllOfStorage struct {
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
 
 	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
+	//Oci *OcisDefaults `json:"oci,omitempty"`
+	Oci *OcisDefaults `json:"oci,omitempty" gorm:"serializer:json; type:jsonb;"`
+	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
+
+	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
 	//Pvc *PvcsDefaults `json:"pvc,omitempty"`
 	Pvc *PvcsDefaults `json:"pvc,omitempty" gorm:"serializer:json; type:jsonb;"`
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
@@ -97,6 +102,11 @@ func AssertSupersetDefaultsAllOfStorageRequired(obj SupersetDefaultsAllOfStorage
 	}
 	if obj.Nfs != nil {
 		if err := AssertNfssDefaultsRequired(*obj.Nfs); err != nil {
+			return err
+		}
+	}
+	if obj.Oci != nil {
+		if err := AssertOcisDefaultsRequired(*obj.Oci); err != nil {
 			return err
 		}
 	}
@@ -177,6 +187,16 @@ func AssertSupersetDefaultsAllOfStorageConstraints(obj SupersetDefaultsAllOfStor
 	//////////////////////// RUNAI END //////////////////////////
 	if obj.Nfs != nil {
 		if err := AssertNfssDefaultsConstraints(*obj.Nfs); err != nil {
+			return err
+		}
+	}
+	//////////////////////// RUNAI START (18.2) //////////////////////////
+	//////////////////////// RUNAI END //////////////////////////
+	//////////////////////// RUNAI START (2.1) //////////////////////////
+
+	//////////////////////// RUNAI END //////////////////////////
+	if obj.Oci != nil {
+		if err := AssertOcisDefaultsConstraints(*obj.Oci); err != nil {
 			return err
 		}
 	}

@@ -34,6 +34,8 @@ type SupersetSpecAllOfStorage struct {
 	HostPath []HostPathInstance `json:"hostPath,omitempty"`
 	// Set of nfs volumes to use in the workload.
 	Nfs []NfsInstance `json:"nfs,omitempty"`
+	// OCI images to mount in the workload.
+	Oci []OciInstance `json:"oci,omitempty"`
 	// Set of pvc persistent volume claims to use in the workload.
 	Pvc []PvcInstance `json:"pvc,omitempty"`
 	// Set of s3 buckets to use in the workload.
@@ -257,6 +259,39 @@ func (o *SupersetSpecAllOfStorage) SetNfs(v []NfsInstance) {
 	o.Nfs = v
 }
 
+// GetOci returns the Oci field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *SupersetSpecAllOfStorage) GetOci() []OciInstance {
+	if o == nil {
+		var ret []OciInstance
+		return ret
+	}
+	return o.Oci
+}
+
+// GetOciOk returns a tuple with the Oci field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *SupersetSpecAllOfStorage) GetOciOk() ([]OciInstance, bool) {
+	if o == nil || IsNil(o.Oci) {
+		return nil, false
+	}
+	return o.Oci, true
+}
+
+// HasOci returns a boolean if a field has been set.
+func (o *SupersetSpecAllOfStorage) HasOci() bool {
+	if o != nil && !IsNil(o.Oci) {
+		return true
+	}
+
+	return false
+}
+
+// SetOci gets a reference to the given []OciInstance and assigns it to the Oci field.
+func (o *SupersetSpecAllOfStorage) SetOci(v []OciInstance) {
+	o.Oci = v
+}
+
 // GetPvc returns the Pvc field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *SupersetSpecAllOfStorage) GetPvc() []PvcInstance {
 	if o == nil {
@@ -383,6 +418,9 @@ func (o SupersetSpecAllOfStorage) ToMap() (map[string]interface{}, error) {
 	}
 	if o.Nfs != nil {
 		toSerialize["nfs"] = o.Nfs
+	}
+	if o.Oci != nil {
+		toSerialize["oci"] = o.Oci
 	}
 	if o.Pvc != nil {
 		toSerialize["pvc"] = o.Pvc

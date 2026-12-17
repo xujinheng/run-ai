@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **Git** | Pointer to [**NullableGitsDefaults**](GitsDefaults.md) |  | [optional] 
 **HostPath** | Pointer to [**NullableHostPathsDefaults**](HostPathsDefaults.md) |  | [optional] 
 **Nfs** | Pointer to [**NullableNfssDefaults**](NfssDefaults.md) |  | [optional] 
+**Oci** | Pointer to [**NullableOcisDefaults**](OcisDefaults.md) |  | [optional] 
 **Pvc** | Pointer to [**NullablePvcsDefaults**](PvcsDefaults.md) |  | [optional] 
 **S3** | Pointer to [**NullableS3sDefaults**](S3sDefaults.md) |  | [optional] 
 **SecretVolume** | Pointer to [**NullableSecretsDefaults**](SecretsDefaults.md) |  | [optional] 
@@ -243,6 +244,41 @@ HasNfs returns a boolean if a field has been set.
 `func (o *SupersetDefaultsAllOfStorage) UnsetNfs()`
 
 UnsetNfs ensures that no value is present for Nfs, not even an explicit nil
+### GetOci
+
+`func (o *SupersetDefaultsAllOfStorage) GetOci() OcisDefaults`
+
+GetOci returns the Oci field if non-nil, zero value otherwise.
+
+### GetOciOk
+
+`func (o *SupersetDefaultsAllOfStorage) GetOciOk() (*OcisDefaults, bool)`
+
+GetOciOk returns a tuple with the Oci field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetOci
+
+`func (o *SupersetDefaultsAllOfStorage) SetOci(v OcisDefaults)`
+
+SetOci sets Oci field to given value.
+
+### HasOci
+
+`func (o *SupersetDefaultsAllOfStorage) HasOci() bool`
+
+HasOci returns a boolean if a field has been set.
+
+### SetOciNil
+
+`func (o *SupersetDefaultsAllOfStorage) SetOciNil(b bool)`
+
+ SetOciNil sets the value for Oci to be an explicit nil
+
+### UnsetOci
+`func (o *SupersetDefaultsAllOfStorage) UnsetOci()`
+
+UnsetOci ensures that no value is present for Oci, not even an explicit nil
 ### GetPvc
 
 `func (o *SupersetDefaultsAllOfStorage) GetPvc() PvcsDefaults`

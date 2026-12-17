@@ -28,6 +28,7 @@ type InferencePolicyDefaultsV2AllOfStorage struct {
 	Git             NullableGitsDefaults        `json:"git,omitempty"`
 	HostPath        NullableHostPathsDefaults   `json:"hostPath,omitempty"`
 	Nfs             NullableNfssDefaults        `json:"nfs,omitempty"`
+	Oci             NullableOcisDefaults        `json:"oci,omitempty"`
 	Pvc             NullablePvcsDefaults        `json:"pvc,omitempty"`
 	SecretVolume    NullableSecretsDefaults     `json:"secretVolume,omitempty"`
 }
@@ -307,6 +308,49 @@ func (o *InferencePolicyDefaultsV2AllOfStorage) UnsetNfs() {
 	o.Nfs.Unset()
 }
 
+// GetOci returns the Oci field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *InferencePolicyDefaultsV2AllOfStorage) GetOci() OcisDefaults {
+	if o == nil || IsNil(o.Oci.Get()) {
+		var ret OcisDefaults
+		return ret
+	}
+	return *o.Oci.Get()
+}
+
+// GetOciOk returns a tuple with the Oci field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *InferencePolicyDefaultsV2AllOfStorage) GetOciOk() (*OcisDefaults, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Oci.Get(), o.Oci.IsSet()
+}
+
+// HasOci returns a boolean if a field has been set.
+func (o *InferencePolicyDefaultsV2AllOfStorage) HasOci() bool {
+	if o != nil && o.Oci.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetOci gets a reference to the given NullableOcisDefaults and assigns it to the Oci field.
+func (o *InferencePolicyDefaultsV2AllOfStorage) SetOci(v OcisDefaults) {
+	o.Oci.Set(&v)
+}
+
+// SetOciNil sets the value for Oci to be an explicit nil
+func (o *InferencePolicyDefaultsV2AllOfStorage) SetOciNil() {
+	o.Oci.Set(nil)
+}
+
+// UnsetOci ensures that no value is present for Oci, not even an explicit nil
+func (o *InferencePolicyDefaultsV2AllOfStorage) UnsetOci() {
+	o.Oci.Unset()
+}
+
 // GetPvc returns the Pvc field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *InferencePolicyDefaultsV2AllOfStorage) GetPvc() PvcsDefaults {
 	if o == nil || IsNil(o.Pvc.Get()) {
@@ -420,6 +464,9 @@ func (o InferencePolicyDefaultsV2AllOfStorage) ToMap() (map[string]interface{}, 
 	}
 	if o.Nfs.IsSet() {
 		toSerialize["nfs"] = o.Nfs.Get()
+	}
+	if o.Oci.IsSet() {
+		toSerialize["oci"] = o.Oci.Get()
 	}
 	if o.Pvc.IsSet() {
 		toSerialize["pvc"] = o.Pvc.Get()

@@ -1252,7 +1252,8 @@ export const AssetKind = {
     SecretVolume: 'secret-volume',
     DataVolume: 'data-volume',
     NgcApiKey: 'ngcApiKey',
-    ResourceClaimTemplate: 'resource-claim-template'
+    ResourceClaimTemplate: 'resource-claim-template',
+    Oci: 'oci'
 } as const;
 
 export type AssetKind = typeof AssetKind[keyof typeof AssetKind];
@@ -10679,6 +10680,12 @@ export interface InferenceSpecSpecAllOfStorage {
      */
     'nfs'?: Array<NfsInstance> | null;
     /**
+     * OCI images to mount in the workload.
+     * @type {Array<OciInstance>}
+     * @memberof InferenceSpecSpecAllOfStorage
+     */
+    'oci'?: Array<OciInstance> | null;
+    /**
      * Set of pvc persistent volume claims to use in the workload.
      * @type {Array<PvcInstance>}
      * @memberof InferenceSpecSpecAllOfStorage
@@ -12151,7 +12158,7 @@ export interface ManifestSnapshotResponse {
     'configuration'?: string;
 }
 /**
- *
+ * 
  * @export
  * @interface MasterSpec
  */
@@ -13046,6 +13053,149 @@ export interface NumberRules {
      * @memberof NumberRules
      */
     'defaultFrom'?: DefaultFromRule | null;
+}
+/**
+ * 
+ * @export
+ * @interface OciInstance
+ */
+export interface OciInstance {
+    /**
+     * unique name to identify the instance. primarily used for policy locked rules.
+     * @type {string}
+     * @memberof OciInstance
+     */
+    'name'?: string | null;
+    /**
+     * Use \'true\' in case the item is defined in defaults of the policy, and you wish to exclude it from the workload.
+     * @type {boolean}
+     * @memberof OciInstance
+     */
+    'exclude'?: boolean | null;
+    /**
+     * OCI image reference.
+     * @type {string}
+     * @memberof OciInstance
+     */
+    'reference'?: string | null;
+    /**
+     * Mount path inside the container.
+     * @type {string}
+     * @memberof OciInstance
+     */
+    'path'?: string | null;
+    /**
+     * 
+     * @type {ImagePullPolicy}
+     * @memberof OciInstance
+     */
+    'pullPolicy'?: ImagePullPolicy | null;
+    /**
+     * Name of the shared Secret used to pull the image.
+     * @type {string}
+     * @memberof OciInstance
+     */
+    'imagePullSecret'?: string | null;
+}
+/**
+ * 
+ * @export
+ * @interface OciInstanceAllOf
+ */
+export interface OciInstanceAllOf {
+    /**
+     * OCI image reference.
+     * @type {string}
+     * @memberof OciInstanceAllOf
+     */
+    'reference'?: string | null;
+    /**
+     * Mount path inside the container.
+     * @type {string}
+     * @memberof OciInstanceAllOf
+     */
+    'path'?: string | null;
+    /**
+     * 
+     * @type {ImagePullPolicy}
+     * @memberof OciInstanceAllOf
+     */
+    'pullPolicy'?: ImagePullPolicy | null;
+    /**
+     * Name of the shared Secret used to pull the image.
+     * @type {string}
+     * @memberof OciInstanceAllOf
+     */
+    'imagePullSecret'?: string | null;
+}
+/**
+ * 
+ * @export
+ * @interface OciRules
+ */
+export interface OciRules {
+    /**
+     * 
+     * @type {StringRules}
+     * @memberof OciRules
+     */
+    'reference'?: StringRules | null;
+    /**
+     * 
+     * @type {StringRules}
+     * @memberof OciRules
+     */
+    'path'?: StringRules | null;
+    /**
+     * 
+     * @type {ImagePullPolicyRules}
+     * @memberof OciRules
+     */
+    'pullPolicy'?: ImagePullPolicyRules | null;
+    /**
+     * 
+     * @type {StringRules}
+     * @memberof OciRules
+     */
+    'imagePullSecret'?: StringRules | null;
+}
+/**
+ * 
+ * @export
+ * @interface OcisDefaults
+ */
+export interface OcisDefaults {
+    /**
+     * 
+     * @type {OciInstance}
+     * @memberof OcisDefaults
+     */
+    'attributes'?: OciInstance | null;
+    /**
+     * OCI images to mount in the workload.
+     * @type {Array<OciInstance>}
+     * @memberof OcisDefaults
+     */
+    'instances'?: Array<OciInstance> | null;
+}
+/**
+ * 
+ * @export
+ * @interface OcisRules
+ */
+export interface OcisRules {
+    /**
+     * 
+     * @type {OciRules}
+     * @memberof OcisRules
+     */
+    'attributes'?: OciRules | null;
+    /**
+     * 
+     * @type {ItemRules}
+     * @memberof OcisRules
+     */
+    'instances'?: ItemRules | null;
 }
 /**
  * 
@@ -17736,6 +17886,12 @@ export interface SupersetDefaultsAllOfStorage {
     'nfs'?: NfssDefaults | null;
     /**
      * 
+     * @type {OcisDefaults}
+     * @memberof SupersetDefaultsAllOfStorage
+     */
+    'oci'?: OcisDefaults | null;
+    /**
+     * 
      * @type {PvcsDefaults}
      * @memberof SupersetDefaultsAllOfStorage
      */
@@ -18626,6 +18782,12 @@ export interface SupersetRulesAllOfStorage {
     'nfs'?: NfssRules | null;
     /**
      * 
+     * @type {OcisRules}
+     * @memberof SupersetRulesAllOfStorage
+     */
+    'oci'?: OcisRules | null;
+    /**
+     * 
      * @type {PvcsRules}
      * @memberof SupersetRulesAllOfStorage
      */
@@ -19062,10 +19224,10 @@ export interface SupersetSpec {
     'stdin'?: boolean | null;
     /**
      * 
-     * @type {WorkspaceSpecSpecAllOfStorage}
+     * @type {SupersetSpecAllOfStorage}
      * @memberof SupersetSpec
      */
-    'storage'?: WorkspaceSpecSpecAllOfStorage | null;
+    'storage'?: SupersetSpecAllOfStorage | null;
     /**
      * Indicates if the job should be terminated by the system after it has been preempted.
      * @type {boolean}
@@ -19346,10 +19508,10 @@ export interface SupersetSpecAllOf {
     'stdin'?: boolean | null;
     /**
      * 
-     * @type {WorkspaceSpecSpecAllOfStorage}
+     * @type {SupersetSpecAllOfStorage}
      * @memberof SupersetSpecAllOf
      */
-    'storage'?: WorkspaceSpecSpecAllOfStorage | null;
+    'storage'?: SupersetSpecAllOfStorage | null;
     /**
      * Indicates if the job should be terminated by the system after it has been preempted.
      * @type {boolean}
@@ -19380,6 +19542,73 @@ export interface SupersetSpecAllOf {
      * @memberof SupersetSpecAllOf
      */
     'workingDir'?: string | null;
+}
+/**
+ * 
+ * @export
+ * @interface SupersetSpecAllOfStorage
+ */
+export interface SupersetSpecAllOfStorage {
+    /**
+     * Set of config map volumes to use in the workload
+     * @type {Array<ConfigMapInstance>}
+     * @memberof SupersetSpecAllOfStorage
+     */
+    'configMapVolume'?: Array<ConfigMapInstance> | null;
+    /**
+     * Set of data volumes to use in the workload.
+     * @type {Array<DataVolumeInstance>}
+     * @memberof SupersetSpecAllOfStorage
+     */
+    'dataVolume'?: Array<DataVolumeInstance> | null;
+    /**
+     * A list of emptyDir volumes to mount in the workload.
+     * @type {Array<EmptyDirInstance>}
+     * @memberof SupersetSpecAllOfStorage
+     */
+    'emptyDirVolume'?: Array<EmptyDirInstance> | null;
+    /**
+     * Set of git repositories to use in the workload.
+     * @type {Array<GitInstance>}
+     * @memberof SupersetSpecAllOfStorage
+     */
+    'git'?: Array<GitInstance> | null;
+    /**
+     * Set of host paths to use in the workload.
+     * @type {Array<HostPathInstance>}
+     * @memberof SupersetSpecAllOfStorage
+     */
+    'hostPath'?: Array<HostPathInstance> | null;
+    /**
+     * Set of nfs volumes to use in the workload.
+     * @type {Array<NfsInstance>}
+     * @memberof SupersetSpecAllOfStorage
+     */
+    'nfs'?: Array<NfsInstance> | null;
+    /**
+     * OCI images to mount in the workload.
+     * @type {Array<OciInstance>}
+     * @memberof SupersetSpecAllOfStorage
+     */
+    'oci'?: Array<OciInstance> | null;
+    /**
+     * Set of pvc persistent volume claims to use in the workload.
+     * @type {Array<PvcInstance>}
+     * @memberof SupersetSpecAllOfStorage
+     */
+    'pvc'?: Array<PvcInstance> | null;
+    /**
+     * Set of s3 buckets to use in the workload.
+     * @type {Array<S3Instance>}
+     * @memberof SupersetSpecAllOfStorage
+     */
+    's3'?: Array<S3Instance> | null;
+    /**
+     * Set of secret volumes to use in the workload
+     * @type {Array<SecretInstance>}
+     * @memberof SupersetSpecAllOfStorage
+     */
+    'secretVolume'?: Array<SecretInstance> | null;
 }
 /**
  * 
@@ -23081,10 +23310,10 @@ export interface UnifiedSpecWorker {
     'stdin'?: boolean | null;
     /**
      * 
-     * @type {WorkspaceSpecSpecAllOfStorage}
+     * @type {SupersetSpecAllOfStorage}
      * @memberof UnifiedSpecWorker
      */
-    'storage'?: WorkspaceSpecSpecAllOfStorage | null;
+    'storage'?: SupersetSpecAllOfStorage | null;
     /**
      * Indicates if the job should be terminated by the system after it has been preempted.
      * @type {boolean}
@@ -26529,7 +26758,7 @@ export interface WorkloadSyncFields {
      */
     'conditions'?: Array<Condition>;
     /**
-     *
+     * 
      * @type {WorkloadSyncFieldsUpdateResult}
      * @memberof WorkloadSyncFields
      */
@@ -26723,19 +26952,19 @@ export interface WorkloadSyncFieldsTopology {
     'requiredPlacement'?: string;
 }
 /**
- *
+ * 
  * @export
  * @interface WorkloadSyncFieldsUpdateResult
  */
 export interface WorkloadSyncFieldsUpdateResult {
     /**
-     *
+     * 
      * @type {string}
      * @memberof WorkloadSyncFieldsUpdateResult
      */
     'runnerUid': string;
     /**
-     *
+     * 
      * @type {number}
      * @memberof WorkloadSyncFieldsUpdateResult
      */
@@ -26747,19 +26976,19 @@ export interface WorkloadSyncFieldsUpdateResult {
      */
     'observedGeneration'?: number | null;
     /**
-     *
+     * 
      * @type {WorkloadUpdateReportState}
      * @memberof WorkloadSyncFieldsUpdateResult
      */
     'state': WorkloadUpdateReportState;
     /**
-     *
+     * 
      * @type {string}
      * @memberof WorkloadSyncFieldsUpdateResult
      */
     'reason'?: string;
     /**
-     *
+     * 
      * @type {string}
      * @memberof WorkloadSyncFieldsUpdateResult
      */
@@ -27439,13 +27668,13 @@ export interface WorkloadTypesForSync {
  */
 export interface WorkloadUpdateReport {
     /**
-     *
+     * 
      * @type {string}
      * @memberof WorkloadUpdateReport
      */
     'runnerUid': string;
     /**
-     *
+     * 
      * @type {number}
      * @memberof WorkloadUpdateReport
      */
@@ -27457,26 +27686,26 @@ export interface WorkloadUpdateReport {
      */
     'observedGeneration'?: number | null;
     /**
-     *
+     * 
      * @type {WorkloadUpdateReportState}
      * @memberof WorkloadUpdateReport
      */
     'state': WorkloadUpdateReportState;
     /**
-     *
+     * 
      * @type {string}
      * @memberof WorkloadUpdateReport
      */
     'reason'?: string;
     /**
-     *
+     * 
      * @type {string}
      * @memberof WorkloadUpdateReport
      */
     'message'?: string;
 }
 /**
- *
+ * 
  * @export
  * @enum {string}
  */
@@ -41067,7 +41296,7 @@ export const WorkloadsApiAxiosParamCreator = function (configuration?: Configura
             };
         },
         /**
-         *
+         * 
          * @summary Get the archived YAML configuration for a workload and queue count.
          * @param {string} workloadId The  Universally Unique Identifier (UUID) of the workload.
          * @param {number} updateCount Queue count assigned to the archived configuration.
@@ -41098,7 +41327,7 @@ export const WorkloadsApiAxiosParamCreator = function (configuration?: Configura
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-
+    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -41876,7 +42105,7 @@ export const WorkloadsApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
-         *
+         * 
          * @summary Get the archived YAML configuration for a workload and queue count.
          * @param {string} workloadId The  Universally Unique Identifier (UUID) of the workload.
          * @param {number} updateCount Queue count assigned to the archived configuration.
@@ -42254,7 +42483,7 @@ export const WorkloadsApiFactory = function (configuration?: Configuration, base
             return localVarFp.internalEnrichOrgUnitRanking(internalEnrichOrgUnitRankingRequest, options).then((request) => request(axios, basePath));
         },
         /**
-         *
+         * 
          * @summary Get the archived YAML configuration for a workload and queue count.
          * @param {string} workloadId The  Universally Unique Identifier (UUID) of the workload.
          * @param {number} updateCount Queue count assigned to the archived configuration.
@@ -42653,7 +42882,7 @@ export class WorkloadsApi extends BaseAPI {
     }
 
     /**
-     *
+     * 
      * @summary Get the archived YAML configuration for a workload and queue count.
      * @param {string} workloadId The  Universally Unique Identifier (UUID) of the workload.
      * @param {number} updateCount Queue count assigned to the archived configuration.

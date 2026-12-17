@@ -92,6 +92,8 @@ allOf:
           $ref: ../../../../../infra/openapi/docs/schemas/workloads_spec/storage/HostPathsRules.yaml
         nfs:
           $ref: ../../../../../infra/openapi/docs/schemas/workloads_spec/storage/NfssRules.yaml
+        oci:
+          $ref: ../../../../../infra/openapi/docs/schemas/workloads_spec/storage/OcisRules.yaml
         pvc:
           $ref: ../../../../../infra/openapi/docs/schemas/workloads_spec/storage/PvcsRules.yaml
         secretVolume:

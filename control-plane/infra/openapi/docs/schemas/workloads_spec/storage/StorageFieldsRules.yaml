@@ -17,6 +17,8 @@ properties:
     $ref: ./HostPathsRules.yaml
   nfs:
     $ref: ./NfssRules.yaml
+  oci:
+    $ref: ./OcisRules.yaml
   pvc:
     $ref: ./PvcsRules.yaml
   s3:

@@ -32777,6 +32777,47 @@ components:
       nullable: true
       pattern: .*
       type: string
+    OciInstance:
+      allOf:
+      - $ref: '#/components/schemas/StorageInstanceName'
+      - $ref: '#/components/schemas/ExcludeField'
+      - nullable: true
+        properties:
+          reference:
+            description: OCI image reference.
+            maxLength: 2048
+            minLength: 1
+            nullable: true
+            type: string
+          path:
+            description: Mount path inside the container.
+            maxLength: 4096
+            minLength: 1
+            nullable: true
+            type: string
+          pullPolicy:
+            $ref: '#/components/schemas/ImagePullPolicy'
+          imagePullSecret:
+            description: Name of the shared Secret used to pull the image.
+            maxLength: 253
+            nullable: true
+            type: string
+        type: object
+      example:
+        reference: reference
+        path: path
+        imagePullSecret: imagePullSecret
+        name: storage-instance-a
+        exclude: false
+        pullPolicy: null
+      nullable: true
+      type: object
+    OciItems:
+      description: OCI images to mount in the workload.
+      items:
+        $ref: '#/components/schemas/OciInstance'
+      nullable: true
+      type: array
     SupersetSpec:
       allOf:
       - $ref: '#/components/schemas/DistributedInferenceLeaderSpecFields'
@@ -32866,7 +32907,7 @@ components:
           stdin:
             $ref: '#/components/schemas/Stdin'
           storage:
-            $ref: '#/components/schemas/WorkspaceSpecSpec_allOf_storage'
+            $ref: '#/components/schemas/SupersetSpec_allOf_storage'
           terminateAfterPreemption:
             $ref: '#/components/schemas/TerminateAfterPreemption'
           terminationGracePeriodSeconds:
@@ -33474,6 +33515,19 @@ components:
             repository: https://github.com/my-git/my-repo
             branch: main
             revision: revision
+          oci:
+          - reference: reference
+            path: path
+            imagePullSecret: imagePullSecret
+            name: storage-instance-a
+            exclude: false
+            pullPolicy: null
+          - reference: reference
+            path: path
+            imagePullSecret: imagePullSecret
+            name: storage-instance-a
+            exclude: false
+            pullPolicy: null
           dataVolume:
           - mountPath: /mnt/data
             exclude: false
@@ -35122,6 +35176,7 @@ components:
       - data-volume
       - ngcApiKey
       - resource-claim-template
+      - oci
       minLength: 1
       type: string
     AssetsMapping:
@@ -36720,6 +36775,19 @@ components:
               repository: https://github.com/my-git/my-repo
               branch: main
               revision: revision
+            oci:
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
             dataVolume:
             - mountPath: /mnt/data
               exclude: false
@@ -38696,6 +38764,19 @@ components:
                 repository: https://github.com/my-git/my-repo
                 branch: main
                 revision: revision
+              oci:
+              - reference: reference
+                path: path
+                imagePullSecret: imagePullSecret
+                name: storage-instance-a
+                exclude: false
+                pullPolicy: null
+              - reference: reference
+                path: path
+                imagePullSecret: imagePullSecret
+                name: storage-instance-a
+                exclude: false
+                pullPolicy: null
               dataVolume:
               - mountPath: /mnt/data
                 exclude: false
@@ -40683,6 +40764,19 @@ components:
                   repository: https://github.com/my-git/my-repo
                   branch: main
                   revision: revision
+                oci:
+                - reference: reference
+                  path: path
+                  imagePullSecret: imagePullSecret
+                  name: storage-instance-a
+                  exclude: false
+                  pullPolicy: null
+                - reference: reference
+                  path: path
+                  imagePullSecret: imagePullSecret
+                  name: storage-instance-a
+                  exclude: false
+                  pullPolicy: null
                 dataVolume:
                 - mountPath: /mnt/data
                   exclude: false
@@ -42657,6 +42751,19 @@ components:
                   repository: https://github.com/my-git/my-repo
                   branch: main
                   revision: revision
+                oci:
+                - reference: reference
+                  path: path
+                  imagePullSecret: imagePullSecret
+                  name: storage-instance-a
+                  exclude: false
+                  pullPolicy: null
+                - reference: reference
+                  path: path
+                  imagePullSecret: imagePullSecret
+                  name: storage-instance-a
+                  exclude: false
+                  pullPolicy: null
                 dataVolume:
                 - mountPath: /mnt/data
                   exclude: false
@@ -51597,6 +51704,19 @@ components:
             repository: https://github.com/my-git/my-repo
             branch: main
             revision: revision
+          oci:
+          - reference: reference
+            path: path
+            imagePullSecret: imagePullSecret
+            name: storage-instance-a
+            exclude: false
+            pullPolicy: null
+          - reference: reference
+            path: path
+            imagePullSecret: imagePullSecret
+            name: storage-instance-a
+            exclude: false
+            pullPolicy: null
           dataVolume:
           - mountPath: /mnt/data
             exclude: false
@@ -52568,6 +52688,19 @@ components:
               repository: https://github.com/my-git/my-repo
               branch: main
               revision: revision
+            oci:
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
             dataVolume:
             - mountPath: /mnt/data
               exclude: false
@@ -53531,6 +53664,19 @@ components:
               repository: https://github.com/my-git/my-repo
               branch: main
               revision: revision
+            oci:
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
             dataVolume:
             - mountPath: /mnt/data
               exclude: false
@@ -76787,6 +76933,19 @@ components:
               repository: https://github.com/my-git/my-repo
               branch: main
               revision: revision
+            oci:
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
             dataVolume:
             - mountPath: /mnt/data
               exclude: false
@@ -78724,6 +78883,19 @@ components:
               repository: https://github.com/my-git/my-repo
               branch: main
               revision: revision
+            oci:
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
             dataVolume:
             - mountPath: /mnt/data
               exclude: false
@@ -80706,6 +80878,19 @@ components:
                 repository: https://github.com/my-git/my-repo
                 branch: main
                 revision: revision
+              oci:
+              - reference: reference
+                path: path
+                imagePullSecret: imagePullSecret
+                name: storage-instance-a
+                exclude: false
+                pullPolicy: null
+              - reference: reference
+                path: path
+                imagePullSecret: imagePullSecret
+                name: storage-instance-a
+                exclude: false
+                pullPolicy: null
               dataVolume:
               - mountPath: /mnt/data
                 exclude: false
@@ -82643,6 +82828,19 @@ components:
                 repository: https://github.com/my-git/my-repo
                 branch: main
                 revision: revision
+              oci:
+              - reference: reference
+                path: path
+                imagePullSecret: imagePullSecret
+                name: storage-instance-a
+                exclude: false
+                pullPolicy: null
+              - reference: reference
+                path: path
+                imagePullSecret: imagePullSecret
+                name: storage-instance-a
+                exclude: false
+                pullPolicy: null
               dataVolume:
               - mountPath: /mnt/data
                 exclude: false
@@ -84604,6 +84802,19 @@ components:
                 repository: https://github.com/my-git/my-repo
                 branch: main
                 revision: revision
+              oci:
+              - reference: reference
+                path: path
+                imagePullSecret: imagePullSecret
+                name: storage-instance-a
+                exclude: false
+                pullPolicy: null
+              - reference: reference
+                path: path
+                imagePullSecret: imagePullSecret
+                name: storage-instance-a
+                exclude: false
+                pullPolicy: null
               dataVolume:
               - mountPath: /mnt/data
                 exclude: false
@@ -86541,6 +86752,19 @@ components:
                 repository: https://github.com/my-git/my-repo
                 branch: main
                 revision: revision
+              oci:
+              - reference: reference
+                path: path
+                imagePullSecret: imagePullSecret
+                name: storage-instance-a
+                exclude: false
+                pullPolicy: null
+              - reference: reference
+                path: path
+                imagePullSecret: imagePullSecret
+                name: storage-instance-a
+                exclude: false
+                pullPolicy: null
               dataVolume:
               - mountPath: /mnt/data
                 exclude: false
@@ -132316,6 +132540,19 @@ components:
             repository: https://github.com/my-git/my-repo
             branch: main
             revision: revision
+          oci:
+          - reference: reference
+            path: path
+            imagePullSecret: imagePullSecret
+            name: storage-instance-a
+            exclude: false
+            pullPolicy: null
+          - reference: reference
+            path: path
+            imagePullSecret: imagePullSecret
+            name: storage-instance-a
+            exclude: false
+            pullPolicy: null
           dataVolume:
           - mountPath: /mnt/data
             exclude: false
@@ -133287,6 +133524,19 @@ components:
               repository: https://github.com/my-git/my-repo
               branch: main
               revision: revision
+            oci:
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
             dataVolume:
             - mountPath: /mnt/data
               exclude: false
@@ -134219,6 +134469,19 @@ components:
               repository: https://github.com/my-git/my-repo
               branch: main
               revision: revision
+            oci:
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
             dataVolume:
             - mountPath: /mnt/data
               exclude: false
@@ -135186,6 +135449,19 @@ components:
               repository: https://github.com/my-git/my-repo
               branch: main
               revision: revision
+            oci:
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
             dataVolume:
             - mountPath: /mnt/data
               exclude: false
@@ -136118,6 +136394,19 @@ components:
               repository: https://github.com/my-git/my-repo
               branch: main
               revision: revision
+            oci:
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
             dataVolume:
             - mountPath: /mnt/data
               exclude: false
@@ -137083,6 +137372,19 @@ components:
                 repository: https://github.com/my-git/my-repo
                 branch: main
                 revision: revision
+              oci:
+              - reference: reference
+                path: path
+                imagePullSecret: imagePullSecret
+                name: storage-instance-a
+                exclude: false
+                pullPolicy: null
+              - reference: reference
+                path: path
+                imagePullSecret: imagePullSecret
+                name: storage-instance-a
+                exclude: false
+                pullPolicy: null
               dataVolume:
               - mountPath: /mnt/data
                 exclude: false
@@ -138015,6 +138317,19 @@ components:
                 repository: https://github.com/my-git/my-repo
                 branch: main
                 revision: revision
+              oci:
+              - reference: reference
+                path: path
+                imagePullSecret: imagePullSecret
+                name: storage-instance-a
+                exclude: false
+                pullPolicy: null
+              - reference: reference
+                path: path
+                imagePullSecret: imagePullSecret
+                name: storage-instance-a
+                exclude: false
+                pullPolicy: null
               dataVolume:
               - mountPath: /mnt/data
                 exclude: false
@@ -138977,6 +139292,19 @@ components:
                 repository: https://github.com/my-git/my-repo
                 branch: main
                 revision: revision
+              oci:
+              - reference: reference
+                path: path
+                imagePullSecret: imagePullSecret
+                name: storage-instance-a
+                exclude: false
+                pullPolicy: null
+              - reference: reference
+                path: path
+                imagePullSecret: imagePullSecret
+                name: storage-instance-a
+                exclude: false
+                pullPolicy: null
               dataVolume:
               - mountPath: /mnt/data
                 exclude: false
@@ -139909,6 +140237,19 @@ components:
                 repository: https://github.com/my-git/my-repo
                 branch: main
                 revision: revision
+              oci:
+              - reference: reference
+                path: path
+                imagePullSecret: imagePullSecret
+                name: storage-instance-a
+                exclude: false
+                pullPolicy: null
+              - reference: reference
+                path: path
+                imagePullSecret: imagePullSecret
+                name: storage-instance-a
+                exclude: false
+                pullPolicy: null
               dataVolume:
               - mountPath: /mnt/data
                 exclude: false
@@ -140872,6 +141213,19 @@ components:
               repository: https://github.com/my-git/my-repo
               branch: main
               revision: revision
+            oci:
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
             dataVolume:
             - mountPath: /mnt/data
               exclude: false
@@ -141822,6 +142176,19 @@ components:
               repository: https://github.com/my-git/my-repo
               branch: main
               revision: revision
+            oci:
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
             dataVolume:
             - mountPath: /mnt/data
               exclude: false
@@ -142776,6 +143143,19 @@ components:
               repository: https://github.com/my-git/my-repo
               branch: main
               revision: revision
+            oci:
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
+            - reference: reference
+              path: path
+              imagePullSecret: imagePullSecret
+              name: storage-instance-a
+              exclude: false
+              pullPolicy: null
             dataVolume:
             - mountPath: /mnt/data
               exclude: false
@@ -144869,6 +145249,18 @@ components:
           nullable: true
           type: array
       type: object
+    OcisDefaults:
+      nullable: true
+      properties:
+        attributes:
+          $ref: '#/components/schemas/OciInstance'
+        instances:
+          description: OCI images to mount in the workload.
+          items:
+            $ref: '#/components/schemas/OciInstance'
+          nullable: true
+          type: array
+      type: object
     S3sDefaults:
       nullable: true
       properties:
@@ -146159,6 +146551,26 @@ components:
       properties:
         attributes:
           $ref: '#/components/schemas/NfsRules'
+        instances:
+          $ref: '#/components/schemas/ItemRules'
+      type: object
+    OciRules:
+      nullable: true
+      properties:
+        reference:
+          $ref: '#/components/schemas/StringRules'
+        path:
+          $ref: '#/components/schemas/StringRules'
+        pullPolicy:
+          $ref: '#/components/schemas/ImagePullPolicyRules'
+        imagePullSecret:
+          $ref: '#/components/schemas/StringRules'
+      type: object
+    OcisRules:
+      nullable: true
+      properties:
+        attributes:
+          $ref: '#/components/schemas/OciRules'
         instances:
           $ref: '#/components/schemas/ItemRules'
       type: object
@@ -153462,6 +153874,463 @@ components:
           nullable: true
           type: array
       type: object
+    SupersetSpec_allOf_storage:
+      example:
+        configMapVolume:
+        - mountPath: mountPath
+          defaultMode: "0644"
+          configMap: configMap
+          name: storage-instance-a
+          exclude: false
+          subPath: subPath
+        - mountPath: mountPath
+          defaultMode: "0644"
+          configMap: configMap
+          name: storage-instance-a
+          exclude: false
+          subPath: subPath
+        - mountPath: mountPath
+          defaultMode: "0644"
+          configMap: configMap
+          name: storage-instance-a
+          exclude: false
+          subPath: subPath
+        - mountPath: mountPath
+          defaultMode: "0644"
+          configMap: configMap
+          name: storage-instance-a
+          exclude: false
+          subPath: subPath
+        - mountPath: mountPath
+          defaultMode: "0644"
+          configMap: configMap
+          name: storage-instance-a
+          exclude: false
+          subPath: subPath
+        s3:
+        - bucket: my-bucket
+          secretKeyOfAccessKeyId: AccessKeyId
+          path: /container/my-bucket
+          accessKeySecret: my-access-key-secret
+          secretKeyOfSecretKey: SecretKey
+          name: storage-instance-a
+          exclude: false
+          url: https://s3.amazonaws.com
+          awsSessionToken: awsSessionToken
+        - bucket: my-bucket
+          secretKeyOfAccessKeyId: AccessKeyId
+          path: /container/my-bucket
+          accessKeySecret: my-access-key-secret
+          secretKeyOfSecretKey: SecretKey
+          name: storage-instance-a
+          exclude: false
+          url: https://s3.amazonaws.com
+          awsSessionToken: awsSessionToken
+        emptyDirVolume:
+        - path: /mnt/emptydir
+          sizeLimit: 1G
+          name: storage-instance-a
+          exclude: false
+          medium: medium
+        - path: /mnt/emptydir
+          sizeLimit: 1G
+          name: storage-instance-a
+          exclude: false
+          medium: medium
+        - path: /mnt/emptydir
+          sizeLimit: 1G
+          name: storage-instance-a
+          exclude: false
+          medium: medium
+        - path: /mnt/emptydir
+          sizeLimit: 1G
+          name: storage-instance-a
+          exclude: false
+          medium: medium
+        - path: /mnt/emptydir
+          sizeLimit: 1G
+          name: storage-instance-a
+          exclude: false
+          medium: medium
+        git:
+        - secretKeyOfPassword: Password
+          path: /container/my-repository
+          secretKeyOfUser: User
+          passwordSecret: my-password-secret
+          name: storage-instance-a
+          secretRef:
+            secretKeyOfPassword: Password
+            authenticationMethod: password
+            secretKeyOfUser: User
+            name: my-password-secret
+          exclude: false
+          repository: https://github.com/my-git/my-repo
+          branch: main
+          revision: revision
+        - secretKeyOfPassword: Password
+          path: /container/my-repository
+          secretKeyOfUser: User
+          passwordSecret: my-password-secret
+          name: storage-instance-a
+          secretRef:
+            secretKeyOfPassword: Password
+            authenticationMethod: password
+            secretKeyOfUser: User
+            name: my-password-secret
+          exclude: false
+          repository: https://github.com/my-git/my-repo
+          branch: main
+          revision: revision
+        - secretKeyOfPassword: Password
+          path: /container/my-repository
+          secretKeyOfUser: User
+          passwordSecret: my-password-secret
+          name: storage-instance-a
+          secretRef:
+            secretKeyOfPassword: Password
+            authenticationMethod: password
+            secretKeyOfUser: User
+            name: my-password-secret
+          exclude: false
+          repository: https://github.com/my-git/my-repo
+          branch: main
+          revision: revision
+        - secretKeyOfPassword: Password
+          path: /container/my-repository
+          secretKeyOfUser: User
+          passwordSecret: my-password-secret
+          name: storage-instance-a
+          secretRef:
+            secretKeyOfPassword: Password
+            authenticationMethod: password
+            secretKeyOfUser: User
+            name: my-password-secret
+          exclude: false
+          repository: https://github.com/my-git/my-repo
+          branch: main
+          revision: revision
+        - secretKeyOfPassword: Password
+          path: /container/my-repository
+          secretKeyOfUser: User
+          passwordSecret: my-password-secret
+          name: storage-instance-a
+          secretRef:
+            secretKeyOfPassword: Password
+            authenticationMethod: password
+            secretKeyOfUser: User
+            name: my-password-secret
+          exclude: false
+          repository: https://github.com/my-git/my-repo
+          branch: main
+          revision: revision
+        oci:
+        - reference: reference
+          path: path
+          imagePullSecret: imagePullSecret
+          name: storage-instance-a
+          exclude: false
+          pullPolicy: null
+        - reference: reference
+          path: path
+          imagePullSecret: imagePullSecret
+          name: storage-instance-a
+          exclude: false
+          pullPolicy: null
+        dataVolume:
+        - mountPath: /mnt/data
+          exclude: false
+          id: 123e4567-e89b-12d3-a456-426614174000
+        - mountPath: /mnt/data
+          exclude: false
+          id: 123e4567-e89b-12d3-a456-426614174000
+        - mountPath: /mnt/data
+          exclude: false
+          id: 123e4567-e89b-12d3-a456-426614174000
+        - mountPath: /mnt/data
+          exclude: false
+          id: 123e4567-e89b-12d3-a456-426614174000
+        - mountPath: /mnt/data
+          exclude: false
+          id: 123e4567-e89b-12d3-a456-426614174000
+        nfs:
+        - path: /container/nfs
+          server: my.nfs.com
+          mountPath: /local/nfs
+          name: storage-instance-a
+          readOnly: true
+          exclude: false
+        - path: /container/nfs
+          server: my.nfs.com
+          mountPath: /local/nfs
+          name: storage-instance-a
+          readOnly: true
+          exclude: false
+        - path: /container/nfs
+          server: my.nfs.com
+          mountPath: /local/nfs
+          name: storage-instance-a
+          readOnly: true
+          exclude: false
+        - path: /container/nfs
+          server: my.nfs.com
+          mountPath: /local/nfs
+          name: storage-instance-a
+          readOnly: true
+          exclude: false
+        - path: /container/nfs
+          server: my.nfs.com
+          mountPath: /local/nfs
+          name: storage-instance-a
+          readOnly: true
+          exclude: false
+        secretVolume:
+        - mountPath: mountPath
+          defaultMode: "0644"
+          name: storage-instance-a
+          exclude: false
+          secret: secret
+        - mountPath: mountPath
+          defaultMode: "0644"
+          name: storage-instance-a
+          exclude: false
+          secret: secret
+        pvc:
+        - path: /container/my-claim
+          claimName: my-claim
+          dataSharing: false
+          name: storage-instance-a
+          claimInfo:
+            storageClass: my-storage-class
+            addedAttrValues:
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            size: 1G
+            accessModes:
+              readOnlyMany: false
+              readWriteMany: false
+              readWriteOnce: true
+            volumeMode: Filesystem
+          ephemeral: false
+          readOnly: false
+          exclude: false
+          existingPvc: false
+        - path: /container/my-claim
+          claimName: my-claim
+          dataSharing: false
+          name: storage-instance-a
+          claimInfo:
+            storageClass: my-storage-class
+            addedAttrValues:
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            size: 1G
+            accessModes:
+              readOnlyMany: false
+              readWriteMany: false
+              readWriteOnce: true
+            volumeMode: Filesystem
+          ephemeral: false
+          readOnly: false
+          exclude: false
+          existingPvc: false
+        - path: /container/my-claim
+          claimName: my-claim
+          dataSharing: false
+          name: storage-instance-a
+          claimInfo:
+            storageClass: my-storage-class
+            addedAttrValues:
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            size: 1G
+            accessModes:
+              readOnlyMany: false
+              readWriteMany: false
+              readWriteOnce: true
+            volumeMode: Filesystem
+          ephemeral: false
+          readOnly: false
+          exclude: false
+          existingPvc: false
+        - path: /container/my-claim
+          claimName: my-claim
+          dataSharing: false
+          name: storage-instance-a
+          claimInfo:
+            storageClass: my-storage-class
+            addedAttrValues:
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            size: 1G
+            accessModes:
+              readOnlyMany: false
+              readWriteMany: false
+              readWriteOnce: true
+            volumeMode: Filesystem
+          ephemeral: false
+          readOnly: false
+          exclude: false
+          existingPvc: false
+        - path: /container/my-claim
+          claimName: my-claim
+          dataSharing: false
+          name: storage-instance-a
+          claimInfo:
+            storageClass: my-storage-class
+            addedAttrValues:
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            - value: my.dns.com
+              key: dnsname
+            size: 1G
+            accessModes:
+              readOnlyMany: false
+              readWriteMany: false
+              readWriteOnce: true
+            volumeMode: Filesystem
+          ephemeral: false
+          readOnly: false
+          exclude: false
+          existingPvc: false
+        hostPath:
+        - path: /container/directory
+          mountPath: /local/directory
+          mountPropagation: None
+          name: storage-instance-a
+          readOnly: true
+          exclude: false
+        - path: /container/directory
+          mountPath: /local/directory
+          mountPropagation: None
+          name: storage-instance-a
+          readOnly: true
+          exclude: false
+        - path: /container/directory
+          mountPath: /local/directory
+          mountPropagation: None
+          name: storage-instance-a
+          readOnly: true
+          exclude: false
+        - path: /container/directory
+          mountPath: /local/directory
+          mountPropagation: None
+          name: storage-instance-a
+          readOnly: true
+          exclude: false
+        - path: /container/directory
+          mountPath: /local/directory
+          mountPropagation: None
+          name: storage-instance-a
+          readOnly: true
+          exclude: false
+      nullable: true
+      properties:
+        configMapVolume:
+          description: Set of config map volumes to use in the workload
+          items:
+            $ref: '#/components/schemas/ConfigMapInstance'
+          maxItems: 1000
+          nullable: true
+          type: array
+        dataVolume:
+          description: Set of data volumes to use in the workload.
+          items:
+            $ref: '#/components/schemas/DataVolumeInstance'
+          maxItems: 1000
+          nullable: true
+          type: array
+        emptyDirVolume:
+          description: A list of emptyDir volumes to mount in the workload.
+          items:
+            $ref: '#/components/schemas/EmptyDirInstance'
+          maxItems: 1000
+          nullable: true
+          type: array
+        git:
+          description: Set of git repositories to use in the workload.
+          items:
+            $ref: '#/components/schemas/GitInstance'
+          maxItems: 1000
+          nullable: true
+          type: array
+        hostPath:
+          description: Set of host paths to use in the workload.
+          items:
+            $ref: '#/components/schemas/HostPathInstance'
+          maxItems: 1000
+          nullable: true
+          type: array
+        nfs:
+          description: Set of nfs volumes to use in the workload.
+          items:
+            $ref: '#/components/schemas/NfsInstance'
+          maxItems: 1000
+          nullable: true
+          type: array
+        oci:
+          description: OCI images to mount in the workload.
+          items:
+            $ref: '#/components/schemas/OciInstance'
+          nullable: true
+          type: array
+        pvc:
+          description: Set of pvc persistent volume claims to use in the workload.
+          items:
+            $ref: '#/components/schemas/PvcInstance'
+          maxItems: 1000
+          nullable: true
+          type: array
+        s3:
+          description: Set of s3 buckets to use in the workload.
+          items:
+            $ref: '#/components/schemas/S3Instance'
+          nullable: true
+          type: array
+        secretVolume:
+          description: Set of secret volumes to use in the workload
+          items:
+            $ref: '#/components/schemas/SecretInstance'
+          nullable: true
+          type: array
+      type: object
     DistributedInferenceAssets_assets:
       example:
         leader:
@@ -153836,6 +154705,19 @@ components:
           repository: https://github.com/my-git/my-repo
           branch: main
           revision: revision
+        oci:
+        - reference: reference
+          path: path
+          imagePullSecret: imagePullSecret
+          name: storage-instance-a
+          exclude: false
+          pullPolicy: null
+        - reference: reference
+          path: path
+          imagePullSecret: imagePullSecret
+          name: storage-instance-a
+          exclude: false
+          pullPolicy: null
         dataVolume:
         - mountPath: /mnt/data
           exclude: false
@@ -154103,6 +154985,12 @@ components:
           items:
             $ref: '#/components/schemas/NfsInstance'
           maxItems: 1000
+          nullable: true
+          type: array
+        oci:
+          description: OCI images to mount in the workload.
+          items:
+            $ref: '#/components/schemas/OciInstance'
           nullable: true
           type: array
         pvc:
@@ -156685,6 +157573,8 @@ components:
           $ref: '#/components/schemas/HostPathsDefaults'
         nfs:
           $ref: '#/components/schemas/NfssDefaults'
+        oci:
+          $ref: '#/components/schemas/OcisDefaults'
         pvc:
           $ref: '#/components/schemas/PvcsDefaults'
         s3:
@@ -156960,6 +157850,8 @@ components:
           $ref: '#/components/schemas/HostPathsRules'
         nfs:
           $ref: '#/components/schemas/NfssRules'
+        oci:
+          $ref: '#/components/schemas/OcisRules'
         pvc:
           $ref: '#/components/schemas/PvcsRules'
         s3:

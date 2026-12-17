@@ -300,8 +300,8 @@ type SupersetSpec struct {
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
 
 	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
-	//Storage *WorkspaceSpecSpecAllOfStorage `json:"storage,omitempty"`
-	Storage *WorkspaceSpecSpecAllOfStorage `json:"storage,omitempty" gorm:"serializer:json; type:jsonb;"`
+	//Storage *SupersetSpecAllOfStorage `json:"storage,omitempty"`
+	Storage *SupersetSpecAllOfStorage `json:"storage,omitempty" gorm:"serializer:json; type:jsonb;"`
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
 
 	// Indicates if the job should be terminated by the system after it has been preempted.
@@ -442,7 +442,7 @@ func AssertSupersetSpecRequired(obj SupersetSpec) error {
 		}
 	}
 	if obj.Storage != nil {
-		if err := AssertWorkspaceSpecSpecAllOfStorageRequired(*obj.Storage); err != nil {
+		if err := AssertSupersetSpecAllOfStorageRequired(*obj.Storage); err != nil {
 			return err
 		}
 	}
@@ -943,7 +943,7 @@ func AssertSupersetSpecConstraints(obj SupersetSpec) error {
 
 	//////////////////////// RUNAI END //////////////////////////
 	if obj.Storage != nil {
-		if err := AssertWorkspaceSpecSpecAllOfStorageConstraints(*obj.Storage); err != nil {
+		if err := AssertSupersetSpecAllOfStorageConstraints(*obj.Storage); err != nil {
 			return err
 		}
 	}

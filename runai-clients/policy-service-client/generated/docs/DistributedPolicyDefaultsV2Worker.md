@@ -32,7 +32,7 @@ Name | Type | Description | Notes
 **RestartPolicy** | Pointer to [**NullableRestartPolicy**](RestartPolicy.md) |  | [optional] 
 **Security** | Pointer to [**NullableSupersetDefaultsAllOfSecurity**](SupersetDefaultsAllOfSecurity.md) |  | [optional] 
 **Stdin** | Pointer to **NullableBool** | Whether this container should allocate a buffer for stdin in the container runtime. If this is not set, reads from stdin in the container will always result in EOF | [optional] 
-**Storage** | Pointer to [**NullableSupersetDefaultsAllOfStorage**](SupersetDefaultsAllOfStorage.md) |  | [optional] 
+**Storage** | Pointer to [**NullableTrainingPolicyDefaultsV2AllOfStorage**](TrainingPolicyDefaultsV2AllOfStorage.md) |  | [optional] 
 **TerminateAfterPreemption** | Pointer to **NullableBool** | Indicates if the job should be terminated by the system after it has been preempted. | [optional] 
 **TerminationGracePeriodSeconds** | Pointer to **NullableInt64** | Duration in seconds the pod needs to terminate gracefully upon probe failure. The grace period is the duration in seconds after the processes running in the pod are sent a termination signal and the time when the processes are forcibly halted with a kill signal. Set this value longer than the expected cleanup time for your process. Value must be non-negative integer. The value zero indicates stop immediately via the kill signal (no opportunity to shut down). | [optional] 
 **Tolerations** | Pointer to [**NullableTolerationsDefaults**](TolerationsDefaults.md) |  | [optional] 
@@ -1048,20 +1048,20 @@ HasStdin returns a boolean if a field has been set.
 UnsetStdin ensures that no value is present for Stdin, not even an explicit nil
 ### GetStorage
 
-`func (o *DistributedPolicyDefaultsV2Worker) GetStorage() SupersetDefaultsAllOfStorage`
+`func (o *DistributedPolicyDefaultsV2Worker) GetStorage() TrainingPolicyDefaultsV2AllOfStorage`
 
 GetStorage returns the Storage field if non-nil, zero value otherwise.
 
 ### GetStorageOk
 
-`func (o *DistributedPolicyDefaultsV2Worker) GetStorageOk() (*SupersetDefaultsAllOfStorage, bool)`
+`func (o *DistributedPolicyDefaultsV2Worker) GetStorageOk() (*TrainingPolicyDefaultsV2AllOfStorage, bool)`
 
 GetStorageOk returns a tuple with the Storage field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetStorage
 
-`func (o *DistributedPolicyDefaultsV2Worker) SetStorage(v SupersetDefaultsAllOfStorage)`
+`func (o *DistributedPolicyDefaultsV2Worker) SetStorage(v TrainingPolicyDefaultsV2AllOfStorage)`
 
 SetStorage sets Storage field to given value.
 

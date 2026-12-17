@@ -236,6 +236,7 @@ docs/K8sObjectsUpdatesResp.md
 docs/KeyValuePair.md
 docs/Label.md
 docs/MasterSpec.md
+docs/MasterSpecStorage.md
 docs/MatchExpression.md
 docs/MatchExpressionOperator.md
 docs/MetricThresholdField.md
@@ -266,6 +267,7 @@ docs/NodeAffinityRequired.md
 docs/NodePortInfo.md
 docs/NodeSelectorTerm.md
 docs/NonOverridableSpecFields.md
+docs/OciInstance.md
 docs/OverridableSpecFields.md
 docs/PVCAPI.md
 docs/PVCAsset.md
@@ -589,6 +591,7 @@ model_k8s_objects_updates_resp.go
 model_key_value_pair.go
 model_label.go
 model_master_spec.go
+model_master_spec_storage.go
 model_match_expression.go
 model_match_expression_operator.go
 model_metric_threshold_field.go
@@ -617,6 +620,7 @@ model_node_affinity_required.go
 model_node_port_info.go
 model_node_selector_term.go
 model_non_overridable_spec_fields.go
+model_oci_instance.go
 model_overridable_spec_fields.go
 model_password.go
 model_password_creation_request.go

@@ -28,6 +28,7 @@ type SupersetRulesAllOfStorage struct {
 	Git             NullableGitsRules        `json:"git,omitempty"`
 	HostPath        NullableHostPathsRules   `json:"hostPath,omitempty"`
 	Nfs             NullableNfssRules        `json:"nfs,omitempty"`
+	Oci             NullableOcisRules        `json:"oci,omitempty"`
 	Pvc             NullablePvcsRules        `json:"pvc,omitempty"`
 	S3              NullableS3sRules         `json:"s3,omitempty"`
 	SecretVolume    NullableSecretsRules     `json:"secretVolume,omitempty"`
@@ -308,6 +309,49 @@ func (o *SupersetRulesAllOfStorage) UnsetNfs() {
 	o.Nfs.Unset()
 }
 
+// GetOci returns the Oci field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *SupersetRulesAllOfStorage) GetOci() OcisRules {
+	if o == nil || IsNil(o.Oci.Get()) {
+		var ret OcisRules
+		return ret
+	}
+	return *o.Oci.Get()
+}
+
+// GetOciOk returns a tuple with the Oci field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *SupersetRulesAllOfStorage) GetOciOk() (*OcisRules, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Oci.Get(), o.Oci.IsSet()
+}
+
+// HasOci returns a boolean if a field has been set.
+func (o *SupersetRulesAllOfStorage) HasOci() bool {
+	if o != nil && o.Oci.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetOci gets a reference to the given NullableOcisRules and assigns it to the Oci field.
+func (o *SupersetRulesAllOfStorage) SetOci(v OcisRules) {
+	o.Oci.Set(&v)
+}
+
+// SetOciNil sets the value for Oci to be an explicit nil
+func (o *SupersetRulesAllOfStorage) SetOciNil() {
+	o.Oci.Set(nil)
+}
+
+// UnsetOci ensures that no value is present for Oci, not even an explicit nil
+func (o *SupersetRulesAllOfStorage) UnsetOci() {
+	o.Oci.Unset()
+}
+
 // GetPvc returns the Pvc field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *SupersetRulesAllOfStorage) GetPvc() PvcsRules {
 	if o == nil || IsNil(o.Pvc.Get()) {
@@ -464,6 +508,9 @@ func (o SupersetRulesAllOfStorage) ToMap() (map[string]interface{}, error) {
 	}
 	if o.Nfs.IsSet() {
 		toSerialize["nfs"] = o.Nfs.Get()
+	}
+	if o.Oci.IsSet() {
+		toSerialize["oci"] = o.Oci.Get()
 	}
 	if o.Pvc.IsSet() {
 		toSerialize["pvc"] = o.Pvc.Get()

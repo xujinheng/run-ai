@@ -121,6 +121,8 @@ allOf:
           $ref: ../workloads_spec/storage/HostPathItems.yaml
         nfs:
           $ref: ../workloads_spec/storage/NfsItems.yaml
+        oci:
+          $ref: ../workloads_spec/storage/OciItems.yaml
         pvc:
           $ref: ../workloads_spec/storage/PvcItems.yaml
         secretVolume:

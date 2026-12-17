@@ -12120,6 +12120,40 @@ components:
       nullable: true
       default: /root/.ssh
       pattern: .*
+    OciInstance:
+      type: object
+      nullable: true
+      allOf:
+        - $ref: '#/components/schemas/StorageInstanceName'
+        - $ref: '#/components/schemas/ExcludeField'
+        - type: object
+          nullable: true
+          properties:
+            reference:
+              description: OCI image reference.
+              type: string
+              minLength: 1
+              maxLength: 2048
+              nullable: true
+            path:
+              description: Mount path inside the container.
+              type: string
+              minLength: 1
+              maxLength: 4096
+              nullable: true
+            pullPolicy:
+              $ref: '#/components/schemas/ImagePullPolicy'
+            imagePullSecret:
+              description: Name of the shared Secret used to pull the image.
+              type: string
+              maxLength: 253
+              nullable: true
+    OciItems:
+      description: OCI images to mount in the workload.
+      type: array
+      items:
+        $ref: '#/components/schemas/OciInstance'
+      nullable: true
     SupersetSpec:
       allOf:
         - $ref: '#/components/schemas/DistributedInferenceLeaderSpecFields'
@@ -12283,6 +12317,8 @@ components:
                   $ref: '#/components/schemas/HostPathItems'
                 nfs:
                   $ref: '#/components/schemas/NfsItems'
+                oci:
+                  $ref: '#/components/schemas/OciItems'
                 pvc:
                   $ref: '#/components/schemas/PvcItems'
                 s3:
@@ -12508,6 +12544,7 @@ components:
         - data-volume
         - ngcApiKey
         - resource-claim-template
+        - oci
     AssetsMapping:
       type: object
       properties:
@@ -13256,6 +13293,8 @@ components:
                   $ref: '#/components/schemas/HostPathItems'
                 nfs:
                   $ref: '#/components/schemas/NfsItems'
+                oci:
+                  $ref: '#/components/schemas/OciItems'
                 pvc:
                   $ref: '#/components/schemas/PvcItems'
                 secretVolume:
@@ -15296,6 +15335,8 @@ components:
                   $ref: '#/components/schemas/HostPathItems'
                 nfs:
                   $ref: '#/components/schemas/NfsItems'
+                oci:
+                  $ref: '#/components/schemas/OciItems'
                 pvc:
                   $ref: '#/components/schemas/PvcItems'
                 secretVolume:
@@ -15876,6 +15917,14 @@ components:
           $ref: '#/components/schemas/NfsItems'
       nullable: true
       type: object
+    OcisDefaults:
+      properties:
+        attributes:
+          $ref: '#/components/schemas/OciInstance'
+        instances:
+          $ref: '#/components/schemas/OciItems'
+      nullable: true
+      type: object
     S3sDefaults:
       properties:
         attributes:
@@ -15985,6 +16034,8 @@ components:
                   $ref: '#/components/schemas/HostPathsDefaults'
                 nfs:
                   $ref: '#/components/schemas/NfssDefaults'
+                oci:
+                  $ref: '#/components/schemas/OcisDefaults'
                 pvc:
                   $ref: '#/components/schemas/PvcsDefaults'
                 s3:
@@ -17337,6 +17388,26 @@ components:
           $ref: '#/components/schemas/ItemRules'
       nullable: true
       type: object
+    OciRules:
+      properties:
+        reference:
+          $ref: '#/components/schemas/StringRules'
+        path:
+          $ref: '#/components/schemas/StringRules'
+        pullPolicy:
+          $ref: '#/components/schemas/ImagePullPolicyRules'
+        imagePullSecret:
+          $ref: '#/components/schemas/StringRules'
+      nullable: true
+      type: object
+    OcisRules:
+      properties:
+        attributes:
+          $ref: '#/components/schemas/OciRules'
+        instances:
+          $ref: '#/components/schemas/ItemRules'
+      nullable: true
+      type: object
     S3Rules:
       properties:
         bucket:
@@ -17456,6 +17527,8 @@ components:
                   $ref: '#/components/schemas/HostPathsRules'
                 nfs:
                   $ref: '#/components/schemas/NfssRules'
+                oci:
+                  $ref: '#/components/schemas/OcisRules'
                 pvc:
                   $ref: '#/components/schemas/PvcsRules'
                 s3:

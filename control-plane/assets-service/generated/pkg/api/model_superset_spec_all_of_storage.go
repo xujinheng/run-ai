@@ -58,6 +58,12 @@ type SupersetSpecAllOfStorage struct {
 	Nfs *[]NfsInstance `json:"nfs,omitempty" gorm:"serializer:json; type:jsonb;"`
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
 
+	// OCI images to mount in the workload.
+	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
+	//Oci *[]OciInstance `json:"oci,omitempty"`
+	Oci *[]OciInstance `json:"oci,omitempty" gorm:"serializer:json; type:jsonb;"`
+	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
+
 	// Set of pvc persistent volume claims to use in the workload.
 	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
 	//Pvc *[]PvcInstance `json:"pvc,omitempty"`
@@ -117,6 +123,13 @@ func AssertSupersetSpecAllOfStorageRequired(obj SupersetSpecAllOfStorage) error 
 	if obj.Nfs != nil {
 		for _, el := range *obj.Nfs {
 			if err := AssertNfsInstanceRequired(el); err != nil {
+				return err
+			}
+		}
+	}
+	if obj.Oci != nil {
+		for _, el := range *obj.Oci {
+			if err := AssertOciInstanceRequired(el); err != nil {
 				return err
 			}
 		}
@@ -233,6 +246,18 @@ func AssertSupersetSpecAllOfStorageConstraints(obj SupersetSpecAllOfStorage) err
 	if obj.Nfs != nil {
 		for _, el := range *obj.Nfs {
 			if err := AssertNfsInstanceConstraints(el); err != nil {
+				return err
+			}
+		}
+	}
+	//////////////////////// RUNAI START (18.2) //////////////////////////
+	//////////////////////// RUNAI END //////////////////////////
+	//////////////////////// RUNAI START (2.1) //////////////////////////
+
+	//////////////////////// RUNAI END //////////////////////////
+	if obj.Oci != nil {
+		for _, el := range *obj.Oci {
+			if err := AssertOciInstanceConstraints(el); err != nil {
 				return err
 			}
 		}

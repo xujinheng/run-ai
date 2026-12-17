@@ -7486,6 +7486,67 @@
         "nullable": true,
         "type": "object"
       },
+      "OciInstance": {
+        "type": "object",
+        "nullable": true,
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/StorageInstanceName"
+          },
+          {
+            "$ref": "#/components/schemas/ExcludeField"
+          },
+          {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "reference": {
+                "description": "OCI image reference.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048,
+                "nullable": true
+              },
+              "path": {
+                "description": "Mount path inside the container.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "nullable": true
+              },
+              "pullPolicy": {
+                "$ref": "#/components/schemas/ImagePullPolicy"
+              },
+              "imagePullSecret": {
+                "description": "Name of the shared Secret used to pull the image.",
+                "type": "string",
+                "maxLength": 253,
+                "nullable": true
+              }
+            }
+          }
+        ]
+      },
+      "OciItems": {
+        "description": "OCI images to mount in the workload.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OciInstance"
+        },
+        "nullable": true
+      },
+      "OcisDefaults": {
+        "properties": {
+          "attributes": {
+            "$ref": "#/components/schemas/OciInstance"
+          },
+          "instances": {
+            "$ref": "#/components/schemas/OciItems"
+          }
+        },
+        "nullable": true,
+        "type": "object"
+      },
       "S3Common": {
         "properties": {
           "bucket": {
@@ -7762,6 +7823,9 @@
                   },
                   "nfs": {
                     "$ref": "#/components/schemas/NfssDefaults"
+                  },
+                  "oci": {
+                    "$ref": "#/components/schemas/OcisDefaults"
                   },
                   "pvc": {
                     "$ref": "#/components/schemas/PvcsDefaults"
@@ -9814,6 +9878,36 @@
         "nullable": true,
         "type": "object"
       },
+      "OciRules": {
+        "properties": {
+          "reference": {
+            "$ref": "#/components/schemas/StringRules"
+          },
+          "path": {
+            "$ref": "#/components/schemas/StringRules"
+          },
+          "pullPolicy": {
+            "$ref": "#/components/schemas/ImagePullPolicyRules"
+          },
+          "imagePullSecret": {
+            "$ref": "#/components/schemas/StringRules"
+          }
+        },
+        "nullable": true,
+        "type": "object"
+      },
+      "OcisRules": {
+        "properties": {
+          "attributes": {
+            "$ref": "#/components/schemas/OciRules"
+          },
+          "instances": {
+            "$ref": "#/components/schemas/ItemRules"
+          }
+        },
+        "nullable": true,
+        "type": "object"
+      },
       "S3Rules": {
         "properties": {
           "bucket": {
@@ -9995,6 +10089,9 @@
                   },
                   "nfs": {
                     "$ref": "#/components/schemas/NfssRules"
+                  },
+                  "oci": {
+                    "$ref": "#/components/schemas/OcisRules"
                   },
                   "pvc": {
                     "$ref": "#/components/schemas/PvcsRules"
@@ -11773,6 +11870,9 @@
                   "nfs": {
                     "$ref": "#/components/schemas/NfssDefaults"
                   },
+                  "oci": {
+                    "$ref": "#/components/schemas/OcisDefaults"
+                  },
                   "pvc": {
                     "$ref": "#/components/schemas/PvcsDefaults"
                   },
@@ -12029,6 +12129,9 @@
                   },
                   "nfs": {
                     "$ref": "#/components/schemas/NfssRules"
+                  },
+                  "oci": {
+                    "$ref": "#/components/schemas/OcisRules"
                   },
                   "pvc": {
                     "$ref": "#/components/schemas/PvcsRules"
