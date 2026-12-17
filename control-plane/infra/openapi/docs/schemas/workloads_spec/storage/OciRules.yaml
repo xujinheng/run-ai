@@ -1,0 +1,11 @@
+properties:
+  reference:
+    $ref: "../../policy_rules/StringRules.yaml"
+  path:
+    $ref: "../../policy_rules/StringRules.yaml"
+  pullPolicy:
+    $ref: "../container/ImagePullPolicyRules.yaml"
+  imagePullSecret:
+    $ref: "../../policy_rules/StringRules.yaml"
+nullable: true
+type: object

@@ -254,13 +254,13 @@ func (ts *TemplatesService) CreateTemplate(ctx context.Context, request *Unified
 	//
 	//   some fields are forbidden for templates. make sure they are not included in the spec or master spec
 	//
-	err := validateForbiddenFieldsForTemplate(template.CombinedSpec.EnvironmentVariables, template.CombinedSpec.Storage)
+	err := validateForbiddenFieldsForTemplate(template.CombinedSpec.EnvironmentVariables, convutils.Deref(template.CombinedSpec.Storage, api.SupersetSpecAllOfStorage{}).Git)
 	if err != nil {
 		return err
 	}
 
 	if template.CombinedMasterSpec != nil {
-		err = validateForbiddenFieldsForTemplate(template.CombinedMasterSpec.EnvironmentVariables, template.CombinedMasterSpec.Storage)
+		err = validateForbiddenFieldsForTemplate(template.CombinedMasterSpec.EnvironmentVariables, convutils.Deref(template.CombinedMasterSpec.Storage, api.WorkspaceSpecSpecAllOfStorage{}).Git)
 		if err != nil {
 			return err
 		}
@@ -714,7 +714,7 @@ func getClusterAncestors(ctx context.Context, filters []queryapi.Filter) ([]quer
 	return updatedFilters, ancestors, nil
 }
 
-func validateForbiddenFieldsForTemplate(envVars *[]api.EnvironmentVariable, storage *api.WorkspaceSpecSpecAllOfStorage) *api.Error {
+func validateForbiddenFieldsForTemplate(envVars *[]api.EnvironmentVariable, gitItems *[]api.GitInstance) *api.Error {
 	if envVars != nil {
 		for _, envVar := range *envVars {
 			if envVar.UserCredential != nil {
@@ -724,8 +724,8 @@ func validateForbiddenFieldsForTemplate(envVars *[]api.EnvironmentVariable, stor
 		}
 	}
 
-	if storage != nil && storage.Git != nil {
-		for _, gitItem := range *storage.Git {
+	if gitItems != nil {
+		for _, gitItem := range *gitItems {
 			if gitItem.SecretRef != nil {
 				name := convutils.Deref(gitItem.Name, "git")
 				return api.NewValidationError(fmt.Sprintf("%v: cannot reference user credentials within a template", name))

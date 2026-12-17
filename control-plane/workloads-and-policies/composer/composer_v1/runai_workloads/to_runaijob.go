@@ -270,7 +270,7 @@ func (jsw *JobSpecComposer) InjectJupyterPortEnv(src *int32,
 	}
 }
 
-func (jsw *JobSpecComposer) ComposeStorage(_ context.Context, src *workloadsApi.WorkspaceSpecSpecAllOfStorage,
+func (jsw *JobSpecComposer) ComposeStorage(_ context.Context, src *workloadsApi.SupersetSpecAllOfStorage,
 	target *jobs.JobSpec, uidGid composer.UidGid,
 ) func() *workloadsApi.Error {
 	return func() *workloadsApi.Error {

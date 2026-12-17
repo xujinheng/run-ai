@@ -792,7 +792,7 @@ var _ = Describe("ApplyTest", func() {
 					},
 					Policy: &api.WorkspacePolicyDefaultsAndRulesV2{
 						Rules: &api.WorkspacePolicyRulesV2{
-							Storage: &api.SupersetRulesAllOfStorage{
+							Storage: &api.TrainingPolicyRulesV2AllOfStorage{
 								Pvc: &api.PvcsRules{
 									Instances: &api.ItemRules{
 										CanAdd: convutils.Ref(false),

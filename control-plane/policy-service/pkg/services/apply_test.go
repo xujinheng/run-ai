@@ -411,7 +411,7 @@ var _ = Describe("ApplyTest", Ordered, func() {
 								},
 							},
 						},
-						Storage: &api.SupersetDefaultsAllOfStorage{
+						Storage: &api.TrainingPolicyDefaultsV2AllOfStorage{
 							Git: &api.GitsDefaults{
 								Attributes: &api.GitInstance{
 									Branch: convutils.Ref("hello"),
@@ -472,7 +472,7 @@ var _ = Describe("ApplyTest", Ordered, func() {
 							},
 						},
 						Master: &api.ReplicaDefaultsV2{
-							Storage: &api.SupersetDefaultsAllOfStorage{
+							Storage: &api.TrainingPolicyDefaultsV2AllOfStorage{
 								Git: &api.GitsDefaults{
 									Attributes: &api.GitInstance{
 										Branch: convutils.Ref("hello"),
@@ -1549,7 +1549,7 @@ var _ = Describe("ApplyTest", Ordered, func() {
 				},
 				Policy: &api.WorkspacePolicyDefaultsAndRulesV2{
 					Rules: &api.WorkspacePolicyRulesV2{
-						Storage: &api.SupersetRulesAllOfStorage{
+						Storage: &api.TrainingPolicyRulesV2AllOfStorage{
 							Pvc: &api.PvcsRules{
 								Attributes: &api.PvcRules{
 									Path: &api.StringRules{
@@ -2026,7 +2026,7 @@ var _ = Describe("ApplyTest", Ordered, func() {
 							Required: convutils.Ref(true),
 						},
 
-						Storage: &api.SupersetRulesAllOfStorage{
+						Storage: &api.TrainingPolicyRulesV2AllOfStorage{
 							Git: &api.GitsRules{
 								Instances: &api.ItemRules{
 									CanAdd: convutils.Ref(false),
@@ -2079,7 +2079,7 @@ var _ = Describe("ApplyTest", Ordered, func() {
 				Image:         bodyTenantA.Policy.Rules.Image,
 				WorkingDir:    bodyTenantA.Policy.Rules.WorkingDir,
 				CreateHomeDir: bodyTenantA.Policy.Rules.CreateHomeDir,
-				Storage: &api.SupersetRulesAllOfStorage{
+				Storage: &api.TrainingPolicyRulesV2AllOfStorage{
 					Git: &api.GitsRules{
 						Instances: bodyTenantA.Policy.Rules.Storage.Git.Instances,
 						Attributes: &api.GitRules{
@@ -2127,7 +2127,7 @@ var _ = Describe("ApplyTest", Ordered, func() {
 						BackoffLimit: &api.IntegerRules{
 							Max: convutils.Ref(int32(4)),
 						},
-						Storage: &api.SupersetRulesAllOfStorage{
+						Storage: &api.TrainingPolicyRulesV2AllOfStorage{
 							Git: &api.GitsRules{
 								Instances: &api.ItemRules{
 									CanAdd: convutils.Ref(true),
@@ -2170,7 +2170,7 @@ var _ = Describe("ApplyTest", Ordered, func() {
 				CreateHomeDir: bodyTenantA.Policy.Rules.CreateHomeDir,
 				BackoffLimit:  bodyDeptA.Policy.Rules.BackoffLimit,
 
-				Storage: &api.SupersetRulesAllOfStorage{
+				Storage: &api.TrainingPolicyRulesV2AllOfStorage{
 					Git: &api.GitsRules{
 						Instances: bodyDeptA.Policy.Rules.Storage.Git.Instances,
 						Attributes: &api.GitRules{
@@ -2244,7 +2244,7 @@ var _ = Describe("ApplyTest", Ordered, func() {
 				CreateHomeDir: bodyTenantA.Policy.Rules.CreateHomeDir,
 				BackoffLimit:  bodyDeptA.Policy.Rules.BackoffLimit,
 
-				Storage: &api.SupersetRulesAllOfStorage{
+				Storage: &api.TrainingPolicyRulesV2AllOfStorage{
 					Git: &api.GitsRules{
 						Instances: bodyDeptA.Policy.Rules.Storage.Git.Instances,
 						Attributes: &api.GitRules{
@@ -3514,7 +3514,7 @@ var _ = Describe("ApplyTest", Ordered, func() {
 				},
 				Policy: &api.TrainingPolicyDefaultsAndRulesV2{
 					Rules: &api.TrainingPolicyRulesV2{
-						Storage: &api.SupersetRulesAllOfStorage{
+						Storage: &api.TrainingPolicyRulesV2AllOfStorage{
 							Pvc: &api.PvcsRules{
 								Attributes: &api.PvcRules{
 									Path: &api.StringRules{
@@ -3535,7 +3535,7 @@ var _ = Describe("ApplyTest", Ordered, func() {
 						},
 					},
 					Defaults: &api.TrainingPolicyDefaultsV2{
-						Storage: &api.SupersetDefaultsAllOfStorage{
+						Storage: &api.TrainingPolicyDefaultsV2AllOfStorage{
 							Pvc: &api.PvcsDefaults{
 								Attributes: &api.PvcInstance{
 									Path:      convutils.Ref("/default/path"),
@@ -3591,7 +3591,7 @@ var _ = Describe("ApplyTest", Ordered, func() {
 				},
 				Policy: &api.TrainingPolicyDefaultsAndRulesV2{
 					Rules: &api.TrainingPolicyRulesV2{
-						Storage: &api.SupersetRulesAllOfStorage{
+						Storage: &api.TrainingPolicyRulesV2AllOfStorage{
 							Pvc: &api.PvcsRules{
 								Attributes: &api.PvcRules{
 									Path: &api.StringRules{
@@ -3602,7 +3602,7 @@ var _ = Describe("ApplyTest", Ordered, func() {
 						},
 					},
 					Defaults: &api.TrainingPolicyDefaultsV2{
-						Storage: &api.SupersetDefaultsAllOfStorage{
+						Storage: &api.TrainingPolicyDefaultsV2AllOfStorage{
 							Pvc: &api.PvcsDefaults{
 								Attributes: &api.PvcInstance{
 									Path: convutils.Ref("/default/path"),

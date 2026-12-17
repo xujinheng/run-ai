@@ -191,7 +191,7 @@ var _ = Describe("templates assets test", func() {
 					ScopeId:   randoms.ProjectIdStr,
 				},
 				Spec: api.SupersetSpec{
-					Storage: &api.WorkspaceSpecSpecAllOfStorage{
+					Storage: &api.SupersetSpecAllOfStorage{
 						HostPath: &[]api.HostPathInstance{
 							{
 								Path: convutils.Ref("/another/worker/path"),
@@ -336,7 +336,7 @@ var _ = Describe("templates assets test", func() {
 				Image:         convutils.Ref("ubuntu-updated"),
 				CreateHomeDir: convutils.Ref(false),
 
-				Storage: &api.WorkspaceSpecSpecAllOfStorage{
+				Storage: &api.SupersetSpecAllOfStorage{
 					HostPath: &[]api.HostPathInstance{
 						{
 							Path: convutils.Ref("/another/worker/path"),
@@ -433,7 +433,7 @@ var _ = Describe("templates assets test", func() {
 			//  validate master spec of template #1
 			//
 			expectedDest1Spec = api.SupersetSpec{
-				Storage: &api.WorkspaceSpecSpecAllOfStorage{
+				Storage: &api.SupersetSpecAllOfStorage{
 					HostPath: &[]api.HostPathInstance{
 						{
 							Path: convutils.Ref("/another/worker/path"),

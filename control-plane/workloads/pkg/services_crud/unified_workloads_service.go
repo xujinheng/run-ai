@@ -158,7 +158,7 @@ func (req UnifiedWorkloadRequest) Exec(ctx context.Context) (*workloadsApi.Unifi
 		if assetFlat.Worker.Storage.Get() == nil {
 			assetFlat.Worker.Storage = *assetsApi.NewNullableSupersetSpecAllOfStorage(&assetsApi.SupersetSpecAllOfStorage{})
 			if req.WorkloadType == api.WORKLOADTYPE_DISTRIBUTED {
-				assetFlat.Master.Get().Storage = *assetsApi.NewNullableSupersetSpecAllOfStorage(&assetsApi.SupersetSpecAllOfStorage{})
+				assetFlat.Master.Get().Storage = *assetsApi.NewNullableMasterSpecStorage(&assetsApi.MasterSpecStorage{})
 			}
 		}
 

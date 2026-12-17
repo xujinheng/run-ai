@@ -615,7 +615,7 @@ var _ = Describe("Workload composer validations", func() {
 				Compute: &api.WorkspaceSpecSpecAllOfCompute{
 					GpuDevicesRequest: convutils.Ref(int32(12)),
 				},
-				Storage: &api.WorkspaceSpecSpecAllOfStorage{
+				Storage: &api.SupersetSpecAllOfStorage{
 					ConfigMapVolume: &[]api.ConfigMapInstance{
 						{
 							Name: convutils.Ref("my-cm"),
@@ -639,7 +639,7 @@ var _ = Describe("Workload composer validations", func() {
 			Expect(err).To(BeNil())
 
 			expectedPayload := api.SupersetSpec{
-				Storage: &api.WorkspaceSpecSpecAllOfStorage{
+				Storage: &api.SupersetSpecAllOfStorage{
 					ConfigMapVolume: &[]api.ConfigMapInstance{
 						{
 							Name: convutils.Ref("my-cm"),

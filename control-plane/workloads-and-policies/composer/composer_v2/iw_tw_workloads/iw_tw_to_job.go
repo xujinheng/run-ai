@@ -385,7 +385,7 @@ func (itc *InterTrainToJobComposer) processSecurityFields(_ context.Context, src
 	}
 }
 
-func (itc *InterTrainToJobComposer) processStorageFields(_ context.Context, src *workloadsApi.WorkspaceSpecSpecAllOfStorage,
+func (itc *InterTrainToJobComposer) processStorageFields(_ context.Context, src *workloadsApi.SupersetSpecAllOfStorage,
 	uidGid composer.UidGid, createHomeDir *bool, largeShmRequest *bool, target *BatchJobTarget,
 ) func() *workloadsApi.Error {
 	return func() *workloadsApi.Error {

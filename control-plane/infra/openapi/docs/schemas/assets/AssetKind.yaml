@@ -20,3 +20,4 @@ enum:
   - data-volume
   - ngcApiKey
   - resource-claim-template
+  - oci
