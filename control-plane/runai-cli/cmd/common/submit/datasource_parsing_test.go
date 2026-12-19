@@ -26,6 +26,13 @@ var _ = Describe("parseDatasourceValue", func() {
 			Expect(dsType).To(Equal("s3"))
 		})
 
+		It("should parse an OCI datasource reference", func() {
+			name, dsType, err := parseDatasourceValue("type=oci,name=my-oci-model")
+			Expect(err).ToNot(HaveOccurred())
+			Expect(name).To(Equal("my-oci-model"))
+			Expect(dsType).To(Equal("oci"))
+		})
+
 		It("should handle different datasource types", func() {
 			types := []string{"pvc", "nfs", "s3", "git", "hostPath", "configMap", "secretVolume"}
 			for _, t := range types {
