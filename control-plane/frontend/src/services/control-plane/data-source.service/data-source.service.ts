@@ -17,8 +17,10 @@ import {
   type HostPathAsset,
   type NFSCreationRequest,
   type S3CreationRequest,
+  type OciCreationRequest,
   type NFSAsset,
   type S3Asset,
+  type OciAsset,
   type GitCreationRequest,
   type GitAsset,
   type PVCCreationRequest,
@@ -28,6 +30,7 @@ import {
   type Password,
   type HostPathUpdateRequest,
   type S3UpdateRequest,
+  type OciUpdateRequest,
   type PVCUpdateRequest,
   type NFSUpdateRequest,
   type GitUpdateRequest,
@@ -55,6 +58,7 @@ import {
   type IUIPVCCreationRequest,
   type IUIHostPathCreationRequest,
   type IUIS3CreationRequest,
+  type IUIOciCreationRequest,
   type IUIGitCreationRequest,
   type IUISecretCreationRequest,
 } from "@/models/data-source.model";
@@ -71,6 +75,7 @@ export const dataSourceService = {
   createNFS,
   createPVC,
   createS3,
+  createOci,
   createGit,
   createConfigMap,
   createSecretVolume,
@@ -82,6 +87,7 @@ export const dataSourceService = {
   listGenericSecretsByScope,
   getHostPathById,
   getS3ById,
+  getOciById,
   getPvcById,
   getGitById,
   getNFSById,
@@ -92,6 +98,7 @@ export const dataSourceService = {
   updateNFS,
   updatePVC,
   updateS3,
+  updateOci,
   updateConfigMap,
   updateSecretVolume,
   loadPvcEvents,
@@ -102,6 +109,7 @@ export const dataSourceService = {
   getEmptyHostPathModel,
   getEmptyNfsModel,
   getEmptyS3Model,
+  getEmptyOciModel,
   getEmptyGitModel,
   getEmptyPvcModel,
   getEmptyClaimInfo,
@@ -165,6 +173,8 @@ async function remove(dataSource: DatasourceListResponseEntry): Promise<HttpResp
         return (await assetsServiceApi.hostPathApi.deleteHostPathById(dataSourceId)).data;
       case AssetKind.S3:
         return (await assetsServiceApi.s3Api.deleteS3AssetById(dataSourceId)).data;
+      case AssetKind.Oci:
+        return (await assetsServiceApi.ociApi.deleteOciAssetById(dataSourceId)).data;
       case AssetKind.ConfigMap:
         return (await assetsServiceApi.configMapApi.deleteConfigMapAssetById(dataSourceId)).data;
       case AssetKind.SecretVolume:
@@ -302,10 +312,12 @@ async function getDataSourceById(
   dataSourceId: string,
   dataSourceKind: TDataSourceKinds,
   options: IDataSourceGetByIdParams = {},
-): Promise<HostPathAsset | S3Asset | PVCAsset | NFSAsset | GitAsset | ConfigMapAsset | null> {
+): Promise<HostPathAsset | S3Asset | OciAsset | PVCAsset | NFSAsset | GitAsset | ConfigMapAsset | null> {
   switch (dataSourceKind) {
     case AssetKind.S3:
       return getS3ById(dataSourceId, options);
+    case AssetKind.Oci:
+      return getOciById(dataSourceId, options);
     case AssetKind.HostPath:
       return getHostPathById(dataSourceId, options);
     case AssetKind.Nfs:
@@ -342,6 +354,23 @@ async function getS3ById(s3Id: string, options: IDataSourceGetByIdParams = {}): 
   try {
     const response = await assetsServiceApi.s3Api.getS3AssetById(
       s3Id,
+      params.usageInfo,
+      params.complyToProject,
+      params.complyToWorkloadType,
+      params.statusInfo,
+    );
+    return response.data;
+  } catch (err: unknown) {
+    throw httpService.handleHttpError(err);
+  }
+}
+
+async function getOciById(ociId: string, options: IDataSourceGetByIdParams = {}): Promise<OciAsset> {
+  const params = pick(options, "complyToProject", "complyToWorkloadType", "statusInfo", "usageInfo");
+
+  try {
+    const response = await assetsServiceApi.ociApi.getOciAssetById(
+      ociId,
       params.usageInfo,
       params.complyToProject,
       params.complyToWorkloadType,
@@ -454,6 +483,15 @@ async function updateS3(s3Id: string, s3DataSource: S3UpdateRequest): Promise<S3
     throw httpService.handleHttpError(err);
   }
 }
+
+async function updateOci(ociId: string, ociDataSource: OciUpdateRequest): Promise<OciAsset> {
+  try {
+    const response = await assetsServiceApi.ociApi.updateOciAssetById(ociId, ociDataSource);
+    return response.data;
+  } catch (err: unknown) {
+    throw httpService.handleHttpError(err);
+  }
+}
 async function updatePVC(pvcId: string, pvcDataSource: PVCUpdateRequest): Promise<PVCAsset> {
   try {
     const response = await assetsServiceApi.pvcApi.updatePvcAssetById(pvcId, pvcDataSource);
@@ -555,6 +593,22 @@ function getEmptyS3Model(): IUIS3CreationRequest {
   };
 }
 
+function getEmptyOciModel(): IUIOciCreationRequest {
+  return {
+    meta: {
+      name: "",
+      description: null,
+      scope: null,
+      clusterId: null,
+      projectId: null,
+    },
+    spec: {
+      reference: "",
+      path: "",
+    },
+  };
+}
+
 function getEmptyGitModel(): IUIGitCreationRequest {
   return {
     meta: {
@@ -649,6 +703,15 @@ async function createHostPath(hostPath: HostPathCreationRequest): Promise<HostPa
 async function createS3(s3: S3CreationRequest): Promise<S3Asset> {
   try {
     const response = await assetsServiceApi.s3Api.createS3Asset(s3);
+    return response.data;
+  } catch (err: unknown) {
+    throw httpService.handleHttpError(err);
+  }
+}
+
+async function createOci(oci: OciCreationRequest): Promise<OciAsset> {
+  try {
+    const response = await assetsServiceApi.ociApi.createOciAsset(oci);
     return response.data;
   } catch (err: unknown) {
     throw httpService.handleHttpError(err);

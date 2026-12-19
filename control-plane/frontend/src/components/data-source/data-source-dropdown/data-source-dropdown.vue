@@ -92,6 +92,12 @@ export default defineComponent({
           disable: this.isOptionDisabled(ResourceType.S3Assets),
         },
         {
+          id: AssetKind.Oci,
+          title: DATA_SOURCES_TYPES_TO_NAMES.OCI,
+          icon: DATA_SOURCE_ICONS_NAMES.oci,
+          disable: this.isOptionDisabled(ResourceType.OciAssets),
+        },
+        {
           id: AssetKind.Git,
           title: DATA_SOURCES_TYPES_TO_NAMES.GIT,
           icon: DATA_SOURCE_ICONS_NAMES.git,

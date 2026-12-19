@@ -18,6 +18,7 @@ import {
   type PVCUpdateRequest,
   type HostPathUpdateRequest,
   type S3UpdateRequest,
+  type OciUpdateRequest,
   type ConfigMapUpdateRequest,
   type ConfigMapAsset,
   type HttpResponse,
@@ -82,6 +83,7 @@ export const useDataSourceStore = defineStore("DataSource", {
         AssetKind.Nfs,
         AssetKind.Pvc,
         AssetKind.S3,
+        AssetKind.Oci,
         AssetKind.Git,
         AssetKind.HostPath,
         AssetKind.ConfigMap,
@@ -90,12 +92,13 @@ export const useDataSourceStore = defineStore("DataSource", {
       ]);
 
       if (this.fallbackPolicy?.effective?.rules?.storage) {
-        const { pvc, nfs, s3, git, hostPath, secretVolume, configMapVolume, dataVolume } =
+        const { pvc, nfs, s3, oci, git, hostPath, secretVolume, configMapVolume, dataVolume } =
           this.fallbackPolicy.effective.rules.storage;
         [
           { kind: AssetKind.Pvc, rule: pvc },
           { kind: AssetKind.Nfs, rule: nfs },
           { kind: AssetKind.S3, rule: s3 },
+          { kind: AssetKind.Oci, rule: oci },
           { kind: AssetKind.Git, rule: git },
           { kind: AssetKind.HostPath, rule: hostPath },
           { kind: AssetKind.SecretVolume, rule: secretVolume },
@@ -121,6 +124,7 @@ export const useDataSourceStore = defineStore("DataSource", {
         ResourceType.GitAssets,
         ResourceType.PvcAssets,
         ResourceType.S3Assets,
+        ResourceType.OciAssets,
         ResourceType.HostPathAssets,
         ResourceType.CmVolumeAssets,
         ResourceType.SecretVolumeAssets,
@@ -185,6 +189,9 @@ export const useDataSourceStore = defineStore("DataSource", {
     },
     async updateS3(s3Id: string, dataSource: S3UpdateRequest): Promise<void> {
       await dataSourceService.updateS3(s3Id, dataSource);
+    },
+    async updateOci(ociId: string, dataSource: OciUpdateRequest): Promise<void> {
+      await dataSourceService.updateOci(ociId, dataSource);
     },
     async updateConfigMap(cmId: string, dataSource: ConfigMapUpdateRequest): Promise<void> {
       await dataSourceService.updateConfigMap(cmId, dataSource);

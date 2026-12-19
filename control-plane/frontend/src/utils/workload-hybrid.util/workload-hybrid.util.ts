@@ -43,6 +43,7 @@ import {
   type NfsInstance,
   type GitInstance,
   type S3Instance,
+  type OciInstance,
   type ConfigMapInstance,
   type SecretInstance,
   type PVCAssetSpec,
@@ -74,7 +75,7 @@ import type {
   WorkspaceTemplateUpdateRequest,
   InferenceTemplateCreationRequest,
   InferenceTemplateUpdateRequest,
-  WorkspaceSpecSpecAllOfStorage,
+  SupersetSpecAllOfStorage,
   ExposedUrl,
   Port,
   RelatedUrl,
@@ -102,6 +103,7 @@ import {
   type IUINfsInstance,
   type IUIPvcInstance,
   type IUIS3Instance,
+  type IUIOciInstance,
   type IUISecretVolumeInstance,
   type IUIStorageFields,
   type IUISuperWorkloadCreationRequest,
@@ -570,6 +572,12 @@ function _dataSourceRawToDetails(ds: DatasourceListResponseEntry): TItemDetail[]
       return _hostPathToDetails(ds);
     case AssetKind.Git:
       return _gitToDetails(ds);
+    case AssetKind.Oci:
+      return _buildAssetDetails(ds.meta, { ...ds.spec.oci }, [
+        { label: "Image reference", key: "reference" },
+        { label: "Container path", key: "path" },
+        { label: "Pull policy", key: "pullPolicy" },
+      ]);
     case AssetKind.S3:
       return _s3ToDetails(ds);
     case AssetKind.ConfigMap:
@@ -583,7 +591,7 @@ function _dataSourceRawToDetails(ds: DatasourceListResponseEntry): TItemDetail[]
   }
 }
 
-function processWorkloadStorage(storage: WorkspaceSpecSpecAllOfStorage): TItemDetail[] {
+function processWorkloadStorage(storage: SupersetSpecAllOfStorage): TItemDetail[] {
   const allDetails: TItemDetail[] = [];
 
   const storageHandlers = {
@@ -591,6 +599,7 @@ function processWorkloadStorage(storage: WorkspaceSpecSpecAllOfStorage): TItemDe
     nfs: _nfsInstanceToDetails,
     pvc: _pvcInstanceToDetails,
     s3: _s3InstanceToDetails,
+    oci: _ociInstanceToDetails,
     git: _gitInstanceToDetails,
     configMapVolume: _configMapInstanceToDetails,
     secretVolume: _secretVolumeInstanceToDetails,
@@ -770,6 +779,15 @@ function _gitInstanceToDetails(git: GitInstance): TItemDetail[] {
     { label: "Revision", getValue: (git) => git.revision },
     { label: "Branch", getValue: (git) => git.branch },
     { label: "Container path", getValue: (git) => git.path },
+  ]);
+}
+
+function _ociInstanceToDetails(oci: OciInstance): TItemDetail[] {
+  return _buildInstanceDetails(oci, [
+    { label: "Type", getValue: () => "OCI" },
+    { label: "Image reference", getValue: (item) => item.reference },
+    { label: "Container path", getValue: (item) => item.path },
+    { label: "Pull policy", getValue: (item) => item.pullPolicy },
   ]);
 }
 
@@ -1095,7 +1113,7 @@ function getComputeField(
   };
 }
 
-function getStorageField(storage: WorkspaceSpecSpecAllOfStorage | undefined | null): IUIStorageFields {
+function getStorageField(storage: SupersetSpecAllOfStorage | undefined | null): IUIStorageFields {
   if (!storage) return {};
   const uiStorage: IUIStorageFields = {};
   uiStorage.pvc = storage.pvc
@@ -1135,6 +1153,13 @@ function getStorageField(storage: WorkspaceSpecSpecAllOfStorage | undefined | nu
     createdAt: Date.now(),
     type: AssetKind.S3,
     ...s3,
+  }));
+
+  uiStorage.oci = storage.oci?.map((oci: OciInstance) => ({
+    id: makeId(),
+    createdAt: Date.now(),
+    type: AssetKind.Oci,
+    ...oci,
   }));
 
   uiStorage.configMapVolume = storage.configMapVolume?.map((configMap: ConfigMapInstance) => ({
@@ -1182,8 +1207,8 @@ function pvcToUIVolumeInstance(pvc: PvcInstance): IUIPvcInstance {
   };
 }
 
-function getStorageFieldFromUI(storage: IUIStorageFields): WorkspaceSpecSpecAllOfStorage {
-  const storageFields: WorkspaceSpecSpecAllOfStorage = {};
+function getStorageFieldFromUI(storage: IUIStorageFields): SupersetSpecAllOfStorage {
+  const storageFields: SupersetSpecAllOfStorage = {};
 
   storageFields.pvc = storage.pvc?.map((pvc: IUIPvcInstance) => ({
     ...omit(pvc, ["id", "type", "createdAt", "name"]),
@@ -1218,6 +1243,10 @@ function getStorageFieldFromUI(storage: IUIStorageFields): WorkspaceSpecSpecAllO
     ...omit(s3, ["id", "type", "createdAt"]),
   }));
 
+  storageFields.oci = storage.oci?.map((oci: IUIOciInstance) => ({
+    ...omit(oci, ["id", "type", "createdAt"]),
+  }));
+
   storageFields.configMapVolume = storage.configMapVolume?.map((configMap: IUIConfigMapInstance) => ({
     ...omit(configMap, ["id", "type", "createdAt"]),
     subPath: configMap.subPath || undefined,
@@ -1238,8 +1267,8 @@ function getStorageFieldFromUI(storage: IUIStorageFields): WorkspaceSpecSpecAllO
   return storageFields;
 }
 
-export function _getCleanedStorageFieldsFromUI(storage: IUIStorageFields): WorkspaceSpecSpecAllOfStorage | undefined {
-  const storageFields: WorkspaceSpecSpecAllOfStorage = {};
+export function _getCleanedStorageFieldsFromUI(storage: IUIStorageFields): SupersetSpecAllOfStorage | undefined {
+  const storageFields: SupersetSpecAllOfStorage = {};
 
   type IUISource =
     | IUIPvcInstance
@@ -1247,6 +1276,7 @@ export function _getCleanedStorageFieldsFromUI(storage: IUIStorageFields): Works
     | IUIHostPathInstance
     | IUIGitInstance
     | IUIS3Instance
+    | IUIOciInstance
     | IUIConfigMapInstance
     | IUISecretVolumeInstance
     | IUIEmptyDirInstance;
@@ -1272,6 +1302,7 @@ export function _getCleanedStorageFieldsFromUI(storage: IUIStorageFields): Works
   storageFields.hostPath = removeFields<IUIHostPathInstance>(storage.hostPath);
   storageFields.git = removeFields<IUIGitInstance>(storage.git);
   storageFields.s3 = removeFields<IUIS3Instance>(storage.s3);
+  storageFields.oci = removeFields<IUIOciInstance>(storage.oci);
   storageFields.configMapVolume = removeFields<IUIConfigMapInstance>(storage.configMapVolume);
   storageFields.secretVolume = removeFields<IUISecretVolumeInstance>(storage.secretVolume);
   storageFields.emptyDirVolume = removeFields<IUIEmptyDirInstance>(storage.emptyDirVolume);
@@ -1294,8 +1325,8 @@ export function _getCleanedStorageFieldsFromUI(storage: IUIStorageFields): Works
       : undefined;
 
   Object.keys(storageFields).forEach((key: string) => {
-    if (!storageFields[key as keyof WorkspaceSpecSpecAllOfStorage]) {
-      delete storageFields[key as keyof WorkspaceSpecSpecAllOfStorage];
+    if (!storageFields[key as keyof SupersetSpecAllOfStorage]) {
+      delete storageFields[key as keyof SupersetSpecAllOfStorage];
     }
   });
   return Object.keys(storageFields).length > 0 ? storageFields : undefined;
@@ -1825,6 +1856,7 @@ function getStorageFields(initialStorage?: IUIStorageFields, storageFields?: IUI
     hostPath: combineExistingWithNewStorageFields(initialStorage?.hostPath, storageFields?.hostPath),
     git: combineExistingWithNewStorageFields(initialStorage?.git, storageFields?.git),
     s3: combineExistingWithNewStorageFields(initialStorage?.s3, storageFields?.s3),
+    oci: combineExistingWithNewStorageFields(initialStorage?.oci, storageFields?.oci),
     configMapVolume: combineExistingWithNewStorageFields(
       initialStorage?.configMapVolume,
       storageFields?.configMapVolume,

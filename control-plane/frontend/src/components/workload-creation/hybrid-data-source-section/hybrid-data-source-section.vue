@@ -103,6 +103,34 @@
           :disable="!tab.removeable || sectionDisabled"
           :disable-info="disableFields?.nfs"
         />
+        <section v-else-if="tab.label === AssetKind.Oci && ociInstancesMapById[tab.id]">
+          <runai-input
+            label="Image reference"
+            :model-value="ociInstancesMapById[tab.id].reference ?? null"
+            default-value=""
+            disable
+          />
+          <runai-input
+            label="Container path"
+            :model-value="ociInstancesMapById[tab.id].path ?? null"
+            default-value=""
+            disable
+          />
+          <runai-input
+            v-if="ociInstancesMapById[tab.id].pullPolicy"
+            label="Pull policy"
+            :model-value="ociInstancesMapById[tab.id].pullPolicy ?? null"
+            default-value=""
+            disable
+          />
+          <runai-input
+            v-if="ociInstancesMapById[tab.id].imagePullSecret"
+            label="Image pull secret"
+            :model-value="ociInstancesMapById[tab.id].imagePullSecret ?? null"
+            default-value=""
+            disable
+          />
+        </section>
         <s3-instance-section
           v-else-if="tab.label === AssetKind.S3 && s3InstancesMapById[tab.id]"
           :key="s3InstancesMapById[tab.id]?.id"
@@ -218,6 +246,7 @@ import { GitInstanceSection } from "@/components/workload-creation/hybrid-data-s
 import { VolumeInstanceSection } from "./volume-instance-section";
 import { SecretVolumeInstanceSection } from "./secret-volume-instance-section";
 import { ConfigMapInstanceSection } from "./config-map-instance-section";
+import { RunaiInput } from "@/components/common/runai-input";
 import { RunaiSvgIcon } from "@/components/common/runai-svg-icon";
 import { RunaiTab, RunaiTabPanels, RunaiTabPanel, type ITab } from "@/components/common/runai-tab";
 import { DataSourceDropdown } from "@/components/data-source/data-source-dropdown";
@@ -234,6 +263,7 @@ import {
   type IUINfsInstance,
   type IUIPvcInstance,
   type IUIS3Instance,
+  type IUIOciInstance,
   type IUISecretVolumeInstance,
   type IUIStorageFields,
   type IUIEmptyDirInstance,
@@ -281,6 +311,7 @@ export default defineComponent({
     HybridSectionWrapper,
     NfsInstanceSection,
     S3InstanceSection,
+    RunaiInput,
     PvcInstanceSection,
     HostPathInstanceSection,
     GitInstanceSection,
@@ -381,6 +412,7 @@ export default defineComponent({
       assetKindToLabelMap: {
         [AssetKind.Nfs]: "NFS",
         [AssetKind.S3]: "S3",
+        [AssetKind.Oci]: "OCI",
         [AssetKind.HostPath]: "Host path",
         [AssetKind.Git]: "Git",
         [AssetKind.SecretVolume]: "Secret",
@@ -445,6 +477,9 @@ export default defineComponent({
           {} as Record<string, IUIHostPathInstance>,
         ) || {}
       );
+    },
+    ociInstancesMapById(): Record<string, IUIOciInstance> {
+      return Object.fromEntries((this.workloadStorage.oci || []).map((item) => [item.id, item]));
     },
     s3InstancesMapById(): Record<string, IUIS3Instance> {
       return (
@@ -710,6 +745,7 @@ export default defineComponent({
         | IUINfsInstance
         | IUIHostPathInstance
         | IUIS3Instance
+        | IUIOciInstance
         | IUIGitInstance
         | IUISecretVolumeInstance
         | IUIConfigMapInstance
@@ -720,6 +756,8 @@ export default defineComponent({
           return !this.policyRules?.nfs?.instances?.locked?.includes(ds.name || "");
         case AssetKind.HostPath:
           return !this.policyRules?.hostPath?.instances?.locked?.includes(ds.name || "");
+        case AssetKind.Oci:
+          return !this.policyRules?.oci?.instances?.locked?.includes(ds.name || "");
         case AssetKind.S3:
           return !this.policyRules?.s3?.instances?.locked?.includes(ds.name || "");
         case AssetKind.Git:
@@ -744,6 +782,7 @@ export default defineComponent({
       ds:
         | IUINfsInstance
         | IUIS3Instance
+        | IUIOciInstance
         | IUIPvcInstance
         | IUIHostPathInstance
         | IUIGitInstance
@@ -824,6 +863,7 @@ export default defineComponent({
       ds:
         | IUINfsInstance
         | IUIS3Instance
+        | IUIOciInstance
         | IUIPvcInstance
         | IUIHostPathInstance
         | IUIGitInstance

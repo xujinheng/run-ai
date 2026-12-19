@@ -92,6 +92,7 @@ export default defineComponent({
         case AssetKind.Environment:
           return "Environment";
         case AssetKind.S3:
+        case AssetKind.Oci:
         case AssetKind.Pvc:
         case AssetKind.Git:
         case AssetKind.HostPath:
@@ -108,6 +109,7 @@ export default defineComponent({
         case AssetKind.Environment:
           return "environment";
         case AssetKind.S3:
+        case AssetKind.Oci:
         case AssetKind.Pvc:
         case AssetKind.Git:
         case AssetKind.HostPath:

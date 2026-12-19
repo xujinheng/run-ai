@@ -188,6 +188,7 @@ async function listDockerRegistries(filterBy: IAssetsFilter): Promise<DockerRegi
   const filters: IAssetsFilter = pick(
     filterBy,
     "projectId",
+    "departmentId",
     "scope",
     "usageInfo",
     "clusterUuid",

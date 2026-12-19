@@ -10,11 +10,12 @@ import {
   type GitAssetSpec,
   type PVCAssetSpec,
   type S3AssetSpec,
+  type OciAssetSpec,
   type ConfigMapAssetSpec,
   type SecretAssetSpec,
   type DatasourceListResponseAssetSpec,
 } from "@/swagger-models/assets-service-client";
-import type { WorkspaceSpecSpecAllOfStorage } from "@/swagger-models/workloads-client";
+import type { SupersetSpecAllOfStorage } from "@/swagger-models/workloads-client";
 
 import type { IUIAssetCreationMeta } from "./global.model";
 import { ResourceType } from "@/swagger-models/authorization-client";
@@ -26,6 +27,7 @@ export type TDataSourceKinds =
   | typeof AssetKind.Nfs
   | typeof AssetKind.Git
   | typeof AssetKind.S3
+  | typeof AssetKind.Oci
   | typeof AssetKind.Pvc
   | typeof AssetKind.ConfigMap
   | typeof AssetKind.SecretVolume
@@ -36,6 +38,7 @@ export type TUIDataSourceInstancesKinds =
   | typeof AssetKind.Nfs
   | typeof AssetKind.Git
   | typeof AssetKind.S3
+  | typeof AssetKind.Oci
   | typeof AssetKind.Pvc
   | typeof AssetKind.ConfigMap
   | typeof AssetKind.SecretVolume
@@ -54,6 +57,7 @@ export const DATA_SOURCE_TYPE: Record<TDataSourceKinds, string> = {
   [AssetKind.Nfs]: "NFS",
   [AssetKind.Git]: "Git",
   [AssetKind.S3]: "S3 Bucket",
+  [AssetKind.Oci]: "OCI",
   [AssetKind.Pvc]: "PVC",
   [AssetKind.ConfigMap]: "ConfigMap",
   [AssetKind.SecretVolume]: "Secret",
@@ -65,6 +69,7 @@ export const DATA_SOURCE_KIND_TO_SPEC_KEY: Record<TDataSourceKinds, string> = {
   [AssetKind.Nfs]: AssetKind.Nfs,
   [AssetKind.Git]: AssetKind.Git,
   [AssetKind.S3]: AssetKind.S3,
+  [AssetKind.Oci]: AssetKind.Oci,
   [AssetKind.Pvc]: AssetKind.Pvc,
   [AssetKind.ConfigMap]: "config_map",
   [AssetKind.SecretVolume]: "secret",
@@ -76,6 +81,7 @@ export const DATA_SOURCE_KIND_TO_STORAGE_FIELD_KEY: Record<TDataSourceKinds, key
   [AssetKind.Nfs]: "nfs",
   [AssetKind.Git]: "git",
   [AssetKind.S3]: "s3",
+  [AssetKind.Oci]: "oci",
   [AssetKind.Pvc]: "pvc",
   [AssetKind.ConfigMap]: "configMapVolume",
   [AssetKind.SecretVolume]: "secretVolume",
@@ -87,6 +93,7 @@ export const DATA_SOURCE_KIND_TO_CONTAINER_KEY: Record<TDataSourceKinds, string>
   [AssetKind.Nfs]: "mountPath",
   [AssetKind.Git]: "path",
   [AssetKind.S3]: "path",
+  [AssetKind.Oci]: "path",
   [AssetKind.Pvc]: "path",
   [AssetKind.ConfigMap]: "mountPath",
   [AssetKind.SecretVolume]: "mountPath",
@@ -96,6 +103,7 @@ export const DATA_SOURCE_KIND_TO_CONTAINER_KEY: Record<TDataSourceKinds, string>
 export type TDataSourceResourceTypes =
   | typeof ResourceType.NfsAssets
   | typeof ResourceType.S3Assets
+  | typeof ResourceType.OciAssets
   | typeof ResourceType.GitAssets
   | typeof ResourceType.PvcAssets
   | typeof ResourceType.HostPathAssets
@@ -106,6 +114,7 @@ export type TDataSourceResourceTypes =
 export const DS_RESOURCE_TYPE_TO_ASSET_KIND: Record<TDataSourceResourceTypes, TDataSourceKinds> = {
   [ResourceType.NfsAssets]: AssetKind.Nfs,
   [ResourceType.S3Assets]: AssetKind.S3,
+  [ResourceType.OciAssets]: AssetKind.Oci,
   [ResourceType.GitAssets]: AssetKind.Git,
   [ResourceType.PvcAssets]: AssetKind.Pvc,
   [ResourceType.HostPathAssets]: AssetKind.HostPath,
@@ -117,6 +126,7 @@ export const DS_RESOURCE_TYPE_TO_ASSET_KIND: Record<TDataSourceResourceTypes, TD
 export const DS_KIND_TO_RESOURCE_TYPE: Record<TDataSourceKinds, TDataSourceResourceTypes> = {
   [AssetKind.Nfs]: ResourceType.NfsAssets,
   [AssetKind.S3]: ResourceType.S3Assets,
+  [AssetKind.Oci]: ResourceType.OciAssets,
   [AssetKind.Git]: ResourceType.GitAssets,
   [AssetKind.Pvc]: ResourceType.PvcAssets,
   [AssetKind.HostPath]: ResourceType.HostPathAssets,
@@ -130,17 +140,19 @@ export const DS_KIND_TO_DS_LIST_KEY: Record<TDataSourceKinds, keyof DatasourceLi
   [AssetKind.Nfs]: "nfs",
   [AssetKind.Git]: "git",
   [AssetKind.S3]: "s3",
+  [AssetKind.Oci]: "oci",
   [AssetKind.Pvc]: "pvc",
   [AssetKind.ConfigMap]: "config_map",
   [AssetKind.SecretVolume]: "secret",
   [AssetKind.DataVolume]: "dataVolume",
 };
 
-export const DS_KIND_TO_STORAGE_FIELDS_KEY: Record<TUIDataSourceInstancesKinds, keyof WorkspaceSpecSpecAllOfStorage> = {
+export const DS_KIND_TO_STORAGE_FIELDS_KEY: Record<TUIDataSourceInstancesKinds, keyof SupersetSpecAllOfStorage> = {
   [AssetKind.HostPath]: "hostPath",
   [AssetKind.Nfs]: "nfs",
   [AssetKind.Git]: "git",
   [AssetKind.S3]: "s3",
+  [AssetKind.Oci]: "oci",
   [AssetKind.Pvc]: "pvc",
   [AssetKind.ConfigMap]: "configMapVolume",
   [AssetKind.SecretVolume]: "secretVolume",
@@ -153,6 +165,7 @@ export const DATA_SOURCES_TYPES_TO_NAMES = {
   NFS: "NFS",
   PVC: "PVC",
   S3: "S3 Bucket",
+  OCI: "OCI",
   GIT: "Git",
   HOST_PATH: "Host path",
   CONFIG_MAP: "ConfigMap",
@@ -164,6 +177,7 @@ export const DATA_SOURCE_ASSET_KINDS_TO_NAMES: Record<TDataSourceKinds, string> 
   [AssetKind.Nfs]: DATA_SOURCES_TYPES_TO_NAMES.NFS,
   [AssetKind.Pvc]: DATA_SOURCES_TYPES_TO_NAMES.PVC,
   [AssetKind.S3]: DATA_SOURCES_TYPES_TO_NAMES.S3,
+  [AssetKind.Oci]: DATA_SOURCES_TYPES_TO_NAMES.OCI,
   [AssetKind.Git]: DATA_SOURCES_TYPES_TO_NAMES.GIT,
   [AssetKind.HostPath]: DATA_SOURCES_TYPES_TO_NAMES.HOST_PATH,
   [AssetKind.ConfigMap]: DATA_SOURCES_TYPES_TO_NAMES.CONFIG_MAP,
@@ -181,6 +195,10 @@ export interface IUINFSCreationRequest {
 export interface IUIS3CreationRequest {
   meta: IUIAssetCreationMeta;
   spec: S3AssetSpec;
+}
+export interface IUIOciCreationRequest {
+  meta: IUIAssetCreationMeta;
+  spec: OciAssetSpec;
 }
 export interface IUIGitCreationRequest {
   meta: IUIAssetCreationMeta;

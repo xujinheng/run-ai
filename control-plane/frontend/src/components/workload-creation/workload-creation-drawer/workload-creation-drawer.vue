@@ -69,6 +69,7 @@ import { DrawerItemComplianceSection } from "../drawer-item-compliance-section";
 import { DrawerItemDetailsSection } from "../drawer-item-details-section";
 import { workloadCreationDrawerEntityMapper } from "../workload-creation-drawer-content/content-mapper";
 import type { IAssetsFilter } from "@/models/filter.model";
+import { EWorkloadTypeSupportedInAssetsService } from "@/models/workload.model";
 import { AssetKind } from "@/swagger-models/assets-service-client";
 import type { ReplicaType } from "@/swagger-models/workloads-client";
 import { useClusterStore } from "@/stores/cluster.store";
@@ -148,6 +149,9 @@ export default defineComponent({
     document.addEventListener("keydown", this.handleEscapeKey);
   },
   computed: {
+    supportsOci(): boolean {
+      return this.complyTo.complyToWorkloadType === EWorkloadTypeSupportedInAssetsService.Inference;
+    },
     items(): IDrawerListItem[] {
       if (!this.entity) {
         return [];
@@ -175,9 +179,9 @@ export default defineComponent({
     allowedCreationDsOptions(): Array<string> | undefined {
       let allowedCreationOptions: string[] | undefined;
       if (this.allowedDataSourceOptions) {
-        allowedCreationOptions = [...this.allowedDataSourceOptions].map((option) => {
-          return DATA_SOURCE_ASSET_KINDS_TO_NAMES[option];
-        });
+        allowedCreationOptions = [...this.allowedDataSourceOptions]
+          .filter((option) => option !== AssetKind.Oci || this.supportsOci)
+          .map((option) => DATA_SOURCE_ASSET_KINDS_TO_NAMES[option]);
       }
       return allowedCreationOptions;
     },
@@ -227,9 +231,19 @@ export default defineComponent({
           loadedItems = this.applyItemModificationsAfterLoaded(this.entity, loadedItems, this.clusterId);
         }
 
-        this.loadedItems[this.entity] = loadedItems;
+        this.loadedItems[this.entity] = this.supportsOci
+          ? loadedItems
+          : loadedItems.filter((item) => item.kind !== AssetKind.Oci);
 
         const createdItem = this.loadedItems[this.entity].find((item) => item.id === this.createdEntityId);
+        if (
+          this.entity === WorkloadCreationDrawerEntities.ModelStorage &&
+          createdItem?.kind === AssetKind.Oci &&
+          !createdItem.disabled &&
+          !forceLoad
+        ) {
+          this.onSelection({ id: createdItem.id, name: createdItem.name, kind: createdItem.kind });
+        }
         if (
           createdItem?.kind === AssetKind.Pvc &&
           !createdItem?.policy?.compliance &&

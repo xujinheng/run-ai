@@ -400,6 +400,7 @@ export default defineComponent({
           AssetKind.Pvc,
           AssetKind.Git,
           AssetKind.S3,
+          AssetKind.Oci,
           AssetKind.ConfigMap,
           AssetKind.SecretVolume,
           AssetKind.DataVolume,

@@ -342,6 +342,7 @@ export function useHybridTemplates(
       case AssetKind.Nfs:
       case AssetKind.Git:
       case AssetKind.S3:
+      case AssetKind.Oci:
       case AssetKind.Pvc:
       case AssetKind.ConfigMap:
       case AssetKind.SecretVolume:

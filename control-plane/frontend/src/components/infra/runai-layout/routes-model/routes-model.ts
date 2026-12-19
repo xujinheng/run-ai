@@ -204,6 +204,7 @@ const workloadManager = {
               resourceType: [
                 ResourceType.NfsAssets,
                 ResourceType.S3Assets,
+                ResourceType.OciAssets,
                 ResourceType.GitAssets,
                 ResourceType.PvcAssets,
                 ResourceType.HostPathAssets,
@@ -227,6 +228,7 @@ const workloadManager = {
           resourceType: [
             ResourceType.NfsAssets,
             ResourceType.S3Assets,
+            ResourceType.OciAssets,
             ResourceType.GitAssets,
             ResourceType.PvcAssets,
             ResourceType.HostPathAssets,

@@ -4,7 +4,7 @@
  */
 
 import type { VueWrapper } from "@vue/test-utils";
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import WorkloadCreationDrawer from "./workload-creation-drawer.vue";
 import { WorkloadCreationDrawerEntities, ExtendedSections } from "@/models/workload-creation-drawer-model";
 import { describe, expect, it, afterEach, vi, afterAll, beforeEach } from "vitest";
@@ -15,6 +15,7 @@ import { createTestingPinia } from "@pinia/testing";
 import { computeResourceService } from "@/services/control-plane/compute-resource.service/compute-resource.service";
 import { workloadCreationDrawerMock } from "./workload-creation-drawer.mock";
 import { dataSourceService } from "@/services/control-plane/data-source.service/data-source.service";
+import { EWorkloadTypeSupportedInAssetsService } from "@/models/workload.model";
 import { AssetKind } from "@/swagger-models/assets-service-client";
 
 vi.mock("@/services/control-plane/compute-resource.service/compute-resource.service");
@@ -88,6 +89,24 @@ describe("workload-creation-drawer.vue", () => {
     expect(wrapper.vm.loadedItems[WorkloadCreationDrawerEntities.Compute]).toEqual(
       workloadCreationDrawerMock.computesItems,
     );
+  });
+
+  it.each([false, true])("selects a newly created OCI model store only when enabled (disabled=%s)", async (disabled) => {
+    const item = { id: "oci-1", name: "model", kind: AssetKind.Oci };
+    dataListSpy.mockResolvedValueOnce([
+      {
+        meta: { ...workloadCreationDrawerMock.dataSourceList[0].meta, ...item },
+        spec: { oci: { reference: "registry/model:v1", path: "/models" } },
+      },
+    ]);
+    await wrapper.setProps({
+      complyTo: { complyToWorkloadType: EWorkloadTypeSupportedInAssetsService.Inference },
+      entity: WorkloadCreationDrawerEntities.ModelStorage,
+      createdEntityId: item.id,
+      applyItemModificationsAfterLoaded: () => [{ ...item, details: [], disabled }],
+    });
+    await flushPromises();
+    expect(wrapper.emitted("select")).toEqual(disabled ? undefined : [[item]]);
   });
 
   it("handles selection correctly", async () => {

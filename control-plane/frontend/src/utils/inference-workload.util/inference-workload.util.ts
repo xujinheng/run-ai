@@ -761,7 +761,7 @@ function getInferenceSupportedDataSources(options: {
   isVersion219OrHigher: boolean;
   modelStoreSupportOnly?: boolean;
 }): TDataSourceKinds[] {
-  const BASE_SUPPORTED_DATA_SOURCES: TDataSourceKinds[] = [AssetKind.Pvc];
+  const BASE_SUPPORTED_DATA_SOURCES: TDataSourceKinds[] = [AssetKind.Pvc, AssetKind.Oci];
   const EXTENDED_DATA_SOURCES: TDataSourceKinds[] = [AssetKind.Git, AssetKind.ConfigMap];
   const VERSION_219_DATA_SOURCES: TDataSourceKinds[] = [AssetKind.HostPath, AssetKind.Nfs];
   const VERSION_219_EXTENDED_DATA_SOURCES: TDataSourceKinds[] = [AssetKind.DataVolume];
@@ -953,6 +953,20 @@ function _orderHfEnvironmentVariables(
 
 function adjustHFWorkloadProperties(model: IUISuperWorkloadCreationRequest): IUISuperWorkloadCreationRequest {
   _cleanStorageAndSetEnvVar(model, EHuggingFaceEnvVariableNames.HF_HOME);
+  const path = model.spec.storage?.oci?.find((item) => !item.exclude)?.path;
+  if (path) {
+    const args = model.spec.args || "";
+    const modelId = getHFModelNameFromArgs(args);
+    model.spec.args = getHFArgsForModel(path.includes(" ") ? JSON.stringify(path) : path, args);
+    if (modelId && !modelId.startsWith("/") && !/(^|\s)--served-model-name(?:\s|=|$)/.test(args)) {
+      model.spec.args += ` --served-model-name ${modelId}`;
+    }
+    model.spec.environmentVariables = [
+      ...(model.spec.environmentVariables || []),
+      { name: EHuggingFaceEnvVariableNames.HF_HUB_OFFLINE, value: "1" },
+      { name: EHuggingFaceEnvVariableNames.TRANSFORMERS_OFFLINE, value: "1" },
+    ];
+  }
   model.spec.environmentVariables = _ensureDefaultEnvVar(
     model.spec.environmentVariables || [],
     EHuggingFaceEnvVariableNames.HF_HOME,
@@ -964,6 +978,19 @@ function adjustHFWorkloadProperties(model: IUISuperWorkloadCreationRequest): IUI
 
 function adjustNimWorkloadProperties(model: IUISuperWorkloadCreationRequest): IUISuperWorkloadCreationRequest {
   _cleanStorageAndSetEnvVar(model, ENimEnvVariableNames.NimCachePath);
+  const path = model.spec.storage?.oci?.find((item) => !item.exclude)?.path;
+  if (path) {
+    const envs = model.spec.environmentVariables || [];
+    const modelName = getEnvironmentVariableValue(ENimEnvVariableNames.NimModelName, envs);
+    const modelId = modelName.replace(/^hf:\/\//, "").trim();
+    if (modelId && !modelId.startsWith("/")) {
+      _ensureDefaultEnvVar(envs, ENimEnvVariableNames.NimServedModelName, modelId);
+    }
+    model.spec.environmentVariables = [
+      ...excludeEnvironmentVariablesByName(ENimEnvVariableNames.NimCachePath, envs),
+      { name: ENimEnvVariableNames.NimModelName, value: path },
+    ];
+  }
   model.spec.environmentVariables = _orderNimEnvironmentVariables(model.spec.environmentVariables ?? []);
   model.spec.compute = {
     ...model.spec.compute,

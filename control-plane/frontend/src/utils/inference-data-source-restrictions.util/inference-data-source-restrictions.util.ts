@@ -33,6 +33,10 @@ const INFERENCE_DATA_SOURCE_RESTRICTIONS: Partial<Record<AssetKind, IDataSourceR
     dataStorageSupported: true,
     modelStoreSupported: true,
   },
+  [AssetKind.Oci]: {
+    dataStorageSupported: true,
+    modelStoreSupported: true,
+  },
   [AssetKind.ConfigMap]: {
     dataStorageSupported: true,
     modelStoreSupported: false,

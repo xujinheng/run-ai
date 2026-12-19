@@ -1339,6 +1339,7 @@ describe("inference-workload.util", () => {
 
       expect(result).toEqual([
         AssetKind.Pvc,
+        AssetKind.Oci,
         AssetKind.Git,
         AssetKind.ConfigMap,
         AssetKind.HostPath,
@@ -1351,14 +1352,14 @@ describe("inference-workload.util", () => {
       const options = { isVersion219OrHigher: false, modelStoreSupportOnly: false };
       const result = inferenceWorkloadUtil.getInferenceSupportedDataSources(options);
 
-      expect(result).toEqual([AssetKind.Pvc, AssetKind.Git, AssetKind.ConfigMap]);
+      expect(result).toEqual([AssetKind.Pvc, AssetKind.Oci, AssetKind.Git, AssetKind.ConfigMap]);
     });
 
     it("should return only nim supported sources when modelStoreSupportOnly is true", () => {
       const options = { isVersion219OrHigher: true, modelStoreSupportOnly: true };
       const result = inferenceWorkloadUtil.getInferenceSupportedDataSources(options);
 
-      expect(result).toEqual([AssetKind.Pvc, AssetKind.HostPath, AssetKind.Nfs]);
+      expect(result).toEqual([AssetKind.Pvc, AssetKind.Oci, AssetKind.HostPath, AssetKind.Nfs]);
     });
   });
 

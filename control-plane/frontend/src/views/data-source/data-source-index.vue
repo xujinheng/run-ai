@@ -41,7 +41,7 @@
             <section class="row items-center">
               <runai-tooltip-wrapper :display-tooltip="disableRename" :tooltip-text="noActionPermissionText">
                 <runai-action-button
-                  v-permission="{ resourceType: ResourceType.HostPathAssets, action: Action.Update }"
+                  v-permission="{ resourceType: renameResourceType, action: Action.Update }"
                   aid="rename-data-source-btn"
                   btn-action="rename"
                   @click="openRenameModal"
@@ -164,6 +164,7 @@ import {
   type PVCUpdateRequest,
   type HostPathUpdateRequest,
   type S3UpdateRequest,
+  type OciUpdateRequest,
   type GitCreationRequest,
   type HostPathCreationRequest,
   type NFSCreationRequest,
@@ -224,6 +225,7 @@ import { dataSourceService } from "@/services/control-plane/data-source.service/
 const DSRoutes = {
   [AssetKind.Nfs]: DATA_SOURCE_ROUTE_NAMES.DATA_SOURCE_NFS_NEW,
   [AssetKind.S3]: DATA_SOURCE_ROUTE_NAMES.DATA_SOURCE_S3_NEW,
+  [AssetKind.Oci]: DATA_SOURCE_ROUTE_NAMES.DATA_SOURCE_OCI_NEW,
   [AssetKind.Git]: DATA_SOURCE_ROUTE_NAMES.DATA_SOURCE_GIT_NEW,
   [AssetKind.Pvc]: DATA_SOURCE_ROUTE_NAMES.DATA_SOURCE_PVC_NEW,
   [AssetKind.HostPath]: DATA_SOURCE_ROUTE_NAMES.DATA_SOURCE_HOST_PATH_NEW,
@@ -237,6 +239,7 @@ export type TDataSourceCreationRequests =
   | PVCUpdateRequest
   | HostPathUpdateRequest
   | S3UpdateRequest
+  | OciUpdateRequest
   | ConfigMapCreationRequest;
 
 export default defineComponent({
@@ -343,6 +346,7 @@ export default defineComponent({
           ResourceType.PvcAssets,
           ResourceType.CmVolumeAssets,
           ResourceType.S3Assets,
+          ResourceType.OciAssets,
           ResourceType.NfsAssets,
           ResourceType.GitAssets,
           ResourceType.SecretVolumeAssets,
@@ -351,7 +355,9 @@ export default defineComponent({
       );
     },
     canDeleteDataSource(): boolean {
-      return this.permissionStore.hasPermission(ResourceType.PvcAssets, Action.Delete);
+      const resource =
+        this.selectedRows[0]?.meta.kind === AssetKind.Oci ? ResourceType.OciAssets : ResourceType.PvcAssets;
+      return this.permissionStore.hasPermission(resource, Action.Delete);
     },
     noActionPermissionText(): string {
       return "Action for the selected data source is not authorized";
@@ -369,10 +375,16 @@ export default defineComponent({
       }
     },
     disableClone(): boolean {
+      if (this.selectedRows[0]?.meta.kind === AssetKind.Oci) {
+        return !this.permissionStore.hasPermission(ResourceType.OciAssets, Action.Create);
+      }
       return !this.canCreateDataSource;
     },
+    renameResourceType(): ResourceType {
+      return this.selectedRows[0]?.meta.kind === AssetKind.Oci ? ResourceType.OciAssets : ResourceType.HostPathAssets;
+    },
     disableRename(): boolean {
-      return !this.permissionStore.hasPermission(ResourceType.HostPathAssets, Action.Update);
+      return !this.permissionStore.hasPermission(this.renameResourceType, Action.Update);
     },
     cloneBtnTooltip(): string {
       return this.noActionPermissionText;
@@ -531,6 +543,8 @@ export default defineComponent({
           };
           return this.dataSourceStore.updatePVC(selectedDsId, pvcToUpdate);
         }
+        case "oci":
+          return this.dataSourceStore.updateOci(selectedDsId, dataSourceToUpdate as OciUpdateRequest);
         case "s3":
           return this.dataSourceStore.updateS3(selectedDsId, dataSourceToUpdate as S3CreationRequest);
         case "config-map": {
