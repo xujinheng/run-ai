@@ -17,6 +17,7 @@ import (
 var datasourceTypeMap = map[string]string{
 	"nfs":       "Nfs",
 	"pvc":       "Pvc",
+	"oci":       "OCI",
 	"s3":        "S3",
 	"git":       "Git",
 	"hostPath":  "HostPath",
@@ -56,6 +57,11 @@ const (
 	fieldPVCReadWriteMany = "Read Write Many"
 	fieldPVCVolumeMode    = "Volume Mode"
 
+	fieldOCIReference  = "Reference"
+	fieldOCIPath       = "Container Path"
+	fieldOCIPullPolicy = "Pull Policy"
+	fieldOCICredential = "Credential"
+
 	// Field names - S3
 	fieldS3Bucket     = "Bucket"
 	fieldS3Path       = "Container Path"
@@ -88,6 +94,7 @@ const (
 	titleNFSSpec        = "NFS Specification:"
 	titlePVCSpec        = "PVC Specification:"
 	titlePVCClaimInfo   = "Claim Info:"
+	titleOCISpec        = "OCI Specification:"
 	titleS3Spec         = "S3 Specification:"
 	titleGitSpec        = "Git Specification:"
 	titleHostPathSpec   = "Host Path Specification:"
@@ -165,6 +172,8 @@ func (dd *DatasourceDisplayer) renderTable(datasource *Datasource) error {
 			dd.displayNFSSpec(datasource.Spec.NFS)
 		} else if datasource.Spec.PVC != nil {
 			dd.displayPVCSpec(datasource.Spec.PVC)
+		} else if datasource.Spec.OCI != nil {
+			dd.displayOCISpec(datasource.Spec.OCI)
 		} else if datasource.Spec.S3 != nil {
 			dd.displayS3Spec(datasource.Spec.S3)
 		} else if datasource.Spec.Git != nil {
@@ -260,6 +269,17 @@ func (dd *DatasourceDisplayer) displayClaimInfo(claimInfo *ClaimInfo) {
 	fields = append(fields, DisplayField{fieldPVCVolumeMode, field.StringOrEmpty(claimInfo.VolumeMode)})
 
 	displayIndentedFields(fields)
+}
+
+func (dd *DatasourceDisplayer) displayOCISpec(spec *OCISpec) {
+	fmt.Printf("%s%s\n", sectionsSeparator, titleOCISpec) //nolint:forbidigo // CLI output to user
+
+	displayIndentedFields([]DisplayField{
+		{fieldOCIReference, spec.Reference},
+		{fieldOCIPath, spec.Path},
+		{fieldOCIPullPolicy, spec.PullPolicy},
+		{fieldOCICredential, spec.CredentialID},
+	})
 }
 
 func (dd *DatasourceDisplayer) displayS3Spec(spec *S3Spec) {

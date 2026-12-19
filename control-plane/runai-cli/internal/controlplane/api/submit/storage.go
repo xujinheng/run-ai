@@ -28,6 +28,7 @@ type Storage struct {
 	NewPvc          []string
 	GitSync         []string
 	Nfs             []string
+	OCI             []string
 	S3              []string
 	HostPath        []string
 	Volume          []string
@@ -257,6 +258,10 @@ func StorageFlagSet(flagsStorage *pflag.FlagSet, specStorage *Storage, getType s
 	flagsStorage.StringArrayVar(&specStorage.SecretVolume, consts.AttributeNameSecretVolume, []string{}, consts.AttributeUsageSecretVolume)
 	flagsStorage.StringArrayVar(&specStorage.EmptyDirVolume, consts.AttributeNameEmptyDirVolume, []string{}, consts.AttributeUsageEmptyDirVolume)
 	flagsStorage.StringArrayVar(&specStorage.DataVolume, consts.AttributeNameDataVolume, []string{}, consts.AttributeUsageDataVolume)
+
+	if getType == spectype.Inference {
+		flagsStorage.StringArrayVar(&specStorage.OCI, consts.AttributeNameOCI, []string{}, consts.AttributeUsageOCI)
+	}
 
 	if getType != spectype.Inference && getType != spectype.InferenceDistributed {
 		flagsStorage.StringArrayVar(&specStorage.S3, consts.AttributeNameS3, []string{}, consts.AttributeUsageS3)

@@ -57,7 +57,7 @@ runai inference distributed submit <workload-name> -p <project-name> -i tiangolo
       --cpu-memory-limit string                               Maximum memory allowed (e.g. 1G, 500M).
       --cpu-memory-request string                             Amount of memory to request (e.g. 1G, 500M).
       --create-home-dir[=true|false]                          Create a temporary home directory for the container. Defaults to true when --run-as-user is set, false otherwise.
-      --datasource stringArray                                Specifies the data source asset to attach to the workload. Format: type=hostPath|nfs|pvc|git|s3|configMap|secretVolume,name=NAME
+      --datasource stringArray                                Specifies the data source asset to attach to the workload. Format: type=hostPath|nfs|pvc|git|s3|oci|configMap|secretVolume,name=NAME
       --datavolume stringArray                                Mount a data volume. Format: name=DATA_VOLUME_NAME,mountpath=MOUNT_PATH.
       --device-label-key string                               Node label key for the GPU model. Required when selecting a model for a resource other than nvidia.com/gpu
       --empty-dir-volume stringArray                          Mount an empty directory as a volume. Format: name=NAME,path=PATH,medium=MEDIUM,size-limit=SIZE.

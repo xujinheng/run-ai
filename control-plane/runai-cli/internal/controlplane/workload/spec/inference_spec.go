@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 
 	"github.com/dsx-ai-factory/run-ai/control-plane/runai-cli/internal/api"
+	"github.com/dsx-ai-factory/run-ai/control-plane/runai-cli/internal/controlplane/api/specset/storage/oci"
 	"github.com/dsx-ai-factory/run-ai/control-plane/runai-cli/internal/controlplane/api/submit"
 	nodes "github.com/dsx-ai-factory/run-ai/control-plane/runai-cli/internal/controlplane/node"
 	"github.com/dsx-ai-factory/run-ai/control-plane/runai-cli/internal/controlplane/workload/spec/spectype"
@@ -70,6 +71,16 @@ func (gs *GeneralSpec) GenerateInferenceSpec(ctx context.Context, clusterId stri
 	err = json.Unmarshal(bytes, &inferenceSpec)
 	if err != nil {
 		return nil, err
+	}
+	// The shared storage spec uses the Workspace schema, which has no OCI field.
+	if len(gs.flags.Storage.OCI) > 0 {
+		volumes, err := oci.NewList(gs.flags.Storage.OCI)
+		if err != nil {
+			return nil, err
+		}
+		storage := inferenceSpec.GetStorage()
+		storage.SetOci(volumes)
+		inferenceSpec.SetStorage(storage)
 	}
 	return &inferenceSpec, nil
 }

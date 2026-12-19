@@ -1108,6 +1108,10 @@ func extractStorageFromSpec(isSet bool, storage storageFields) *displayer.Storag
 
 // buildStorageFromFields builds storage from any type that implements storageFields
 func buildStorageFromFields(storage storageFields) *displayer.Storage {
+	var volumes []openapi.OciInstance
+	if inference, ok := storage.(*inferenceStorageAdapter); ok {
+		volumes = inference.GetOci()
+	}
 	return displayer.BuildStorageFromWorkloadSpec(
 		storage.GetConfigMapVolume(),
 		storage.GetSecretVolume(),
@@ -1116,6 +1120,7 @@ func buildStorageFromFields(storage storageFields) *displayer.Storage {
 		storage.GetGit(),
 		storage.GetHostPath(),
 		storage.GetS3(),
+		volumes,
 	)
 }
 

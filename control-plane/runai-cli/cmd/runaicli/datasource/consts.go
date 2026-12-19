@@ -10,7 +10,7 @@ const (
 	ShortMsg         = "Data Source asset management"
 	ProjectFlagUsage = "Specify the project. Higher-scope data-sources in the same tenant are included. Use 'runai project set <project>' to set the default."
 	TypeFlag         = "type"
-	TypeFlagUsage    = "Filter by data source type (nfs, pvc, s3, git, hostPath, configMap, secretVolume, dataVolume)"
+	TypeFlagUsage    = "Filter by data source type (nfs, pvc, s3, oci, git, hostPath, configMap, secretVolume, dataVolume)"
 
 	// Describe command messages
 	DescribeShortMsg           = "describe a data source asset"

@@ -44,6 +44,7 @@ type DatasourceStatus struct {
 type DatasourceSpec struct {
 	NFS       *NFSSpec       `json:"nfs,omitempty" yaml:"nfs,omitempty"`
 	PVC       *PVCSpec       `json:"pvc,omitempty" yaml:"pvc,omitempty"`
+	OCI       *OCISpec       `json:"oci,omitempty" yaml:"oci,omitempty"`
 	S3        *S3Spec        `json:"s3,omitempty" yaml:"s3,omitempty"`
 	Git       *GitSpec       `json:"git,omitempty" yaml:"git,omitempty"`
 	HostPath  *HostPathSpec  `json:"hostPath,omitempty" yaml:"hostPath,omitempty"`
@@ -83,6 +84,13 @@ type AccessModes struct {
 	ReadWriteOnce *bool `json:"readWriteOnce,omitempty" yaml:"readWriteOnce,omitempty"`
 	ReadOnlyMany  *bool `json:"readOnlyMany,omitempty" yaml:"readOnlyMany,omitempty"`
 	ReadWriteMany *bool `json:"readWriteMany,omitempty" yaml:"readWriteMany,omitempty"`
+}
+
+type OCISpec struct {
+	Reference    string `json:"reference" yaml:"reference"`
+	Path         string `json:"path" yaml:"path"`
+	PullPolicy   string `json:"pullPolicy,omitempty" yaml:"pullPolicy,omitempty"`
+	CredentialID string `json:"credentialId,omitempty" yaml:"credentialId,omitempty"`
 }
 
 // S3Spec contains S3-specific fields

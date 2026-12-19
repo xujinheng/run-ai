@@ -82,6 +82,11 @@ func (b *StorageBuilder) S3s(s3s []StorageVolume) *StorageBuilder {
 	return b
 }
 
+func (b *StorageBuilder) AddOCI(volume StorageVolume) *StorageBuilder {
+	b.storage.OCI = append(b.storage.OCI, volume)
+	return b
+}
+
 func (b *StorageBuilder) AddS3(s3 StorageVolume) *StorageBuilder {
 	b.storage.S3s = append(b.storage.S3s, s3)
 	return b
@@ -254,7 +259,7 @@ func buildS3Volume(s3 openapi.S3Instance) StorageVolume {
 
 func finalizeStorage(storage *Storage) *Storage {
 	if len(storage.ConfigMaps) == 0 && len(storage.Secrets) == 0 && len(storage.PVCs) == 0 &&
-		len(storage.EmptyDirs) == 0 && len(storage.Gits) == 0 && len(storage.HostPaths) == 0 && len(storage.S3s) == 0 {
+		len(storage.EmptyDirs) == 0 && len(storage.Gits) == 0 && len(storage.HostPaths) == 0 && len(storage.S3s) == 0 && len(storage.OCI) == 0 {
 		return nil
 	}
 	return storage
@@ -302,6 +307,7 @@ func BuildStorageFromWorkloadSpec(
 	gits []openapi.GitInstance,
 	hostPaths []openapi.HostPathInstance,
 	s3s []openapi.S3Instance,
+	oci []openapi.OciInstance,
 ) *Storage {
 	storageBuilder := NewStorageBuilder()
 
@@ -338,6 +344,12 @@ func BuildStorageFromWorkloadSpec(
 	for _, hp := range hostPaths {
 		if vol := buildHostPathVolume(hp); vol.Name != "" {
 			storageBuilder.AddHostPath(vol)
+		}
+	}
+
+	for _, image := range oci {
+		if ref := image.GetReference(); ref != "" {
+			storageBuilder.AddOCI(StorageVolume{Name: ref, MountPath: image.GetPath()})
 		}
 	}
 

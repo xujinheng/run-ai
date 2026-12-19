@@ -137,6 +137,14 @@ func (b *DatasourceBuilder) SetPVCSpec(spec *PVCSpec) *DatasourceBuilder {
 	return b
 }
 
+func (b *DatasourceBuilder) SetOCISpec(spec *OCISpec) *DatasourceBuilder {
+	if b.datasource.Spec == nil {
+		b.datasource.Spec = &DatasourceSpec{}
+	}
+	b.datasource.Spec.OCI = spec
+	return b
+}
+
 func (b *DatasourceBuilder) SetS3Spec(spec *S3Spec) *DatasourceBuilder {
 	if b.datasource.Spec == nil {
 		b.datasource.Spec = &DatasourceSpec{}
@@ -265,6 +273,14 @@ func setSpecInformation(builder *DatasourceBuilder, raw *assetsgenerated.Datasou
 	} else if spec.Pvc.IsSet() {
 		pvcSpec := buildPVCSpec(spec.GetPvc(), raw.Meta)
 		builder.SetPVCSpec(pvcSpec)
+	} else if spec.Oci.Get() != nil {
+		oci := spec.GetOci()
+		builder.SetOCISpec(&OCISpec{
+			Reference:    oci.Reference,
+			Path:         oci.Path,
+			PullPolicy:   string(oci.GetPullPolicy()),
+			CredentialID: oci.GetCredentialId(),
+		})
 	} else if spec.S3.IsSet() {
 		s3Spec := buildS3Spec(spec.GetS3())
 		builder.SetS3Spec(s3Spec)

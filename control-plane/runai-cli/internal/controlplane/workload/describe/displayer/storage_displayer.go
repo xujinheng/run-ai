@@ -18,6 +18,7 @@ type Storage struct {
 	EmptyDirs  []StorageVolume `json:"emptyDirs,omitempty"`
 	Gits       []StorageVolume `json:"gits,omitempty"`
 	HostPaths  []StorageVolume `json:"hostPaths,omitempty"`
+	OCI        []StorageVolume `json:"oci,omitempty"`
 	S3s        []StorageVolume `json:"s3s,omitempty"`
 }
 
@@ -112,6 +113,9 @@ func (s *StorageDisplayer) Data() [][]string {
 			"-",
 			"-",
 		})
+	}
+	for _, image := range s.storage.OCI {
+		data = append(data, []string{"OCI", image.Name, image.MountPath, "-", "-", "-", "-", "-"})
 	}
 	for _, s3 := range s.storage.S3s {
 		data = append(data, []string{"S3", s3.Name, s3.MountPath, "-", "-", "-", "-", "-"})

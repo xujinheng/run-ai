@@ -11,5 +11,5 @@ import (
 
 // TypeFlagCompletion provides autocompletion for the type flag
 func TypeFlagCompletion(_ *cobra.Command, _ []string, _ string) ([]string, cobra.ShellCompDirective) {
-	return []string{"nfs", "pvc", "s3", "git", "hostPath", "configMap", "secretVolume", "dataVolume"}, cobra.ShellCompDirectiveNoFileComp
+	return []string{"nfs", "pvc", "s3", "oci", "git", "hostPath", "configMap", "secretVolume", "dataVolume"}, cobra.ShellCompDirectiveNoFileComp
 }
