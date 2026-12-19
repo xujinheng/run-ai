@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 
 	"github.com/dsx-ai-factory/run-ai/control-plane/assets-service/pkg/clients/org_unit"
 
@@ -83,4 +84,38 @@ var _ = Describe("Flat asset resolution", func() {
 		Entry("inference", api.WORKLOADTYPE_INFERENCE),
 		Entry("distributed inference replica", api.WORKLOADTYPE_DISTRIBUTED_INFERENCE),
 	)
+
+	It("keeps managed and existingSecretName S3 accessKeySecret values", func() {
+		managedReq := buildRandomProjectAccessKey(randoms)
+		managed, _, _ := createAccessKey(&randoms.ClusterId, managedReq, router, headerForAdmin(randoms))
+		s3Managed, _, _ := createS3Asset(buildRandomProjectS3(randoms, &managed.Meta.Id), router, headerForAdmin(randoms))
+
+		managedReqFlat := httptest.NewRequest(http.MethodPost, urlToFlat, makePayload(api.AssetFlatRequest{
+			AssetId: s3Managed.Meta.Id, WorkloadType: api.WORKLOADTYPE_WORKSPACE, ClusterId: randoms.ClusterId, ProjectId: randoms.ProjectIdStr,
+		}))
+		managedReqFlat.Header = *headerForAdmin(randoms)
+		managedResp := httptest.NewRecorder()
+		router.ServeHTTP(managedResp, managedReqFlat)
+		Expect(managedResp.Code).To(Equal(http.StatusOK), managedResp.Body.String())
+		var flatManaged api.AssetFlatResponse
+		Expect(json.Unmarshal(managedResp.Body.Bytes(), &flatManaged)).To(Succeed())
+		Expect(*(*flatManaged.Worker.Storage.S3)[0].AccessKeySecret).To(Equal("accesskey-" + strings.ToLower(managed.Meta.Name)))
+
+		existingReq := buildRandomProjectAccessKey(randoms)
+		existingReq.Spec.ExistingSecretName = convutils.Ref("existing-s3-secret")
+		existingReq.Spec.AccessKeyId, existingReq.Spec.SecretAccessKey = nil, nil
+		existing, _, _ := createAccessKey(&randoms.ClusterId, existingReq, router, headerForAdmin(randoms))
+		s3Existing, _, _ := createS3Asset(buildRandomProjectS3(randoms, &existing.Meta.Id), router, headerForAdmin(randoms))
+
+		existingReqFlat := httptest.NewRequest(http.MethodPost, urlToFlat, makePayload(api.AssetFlatRequest{
+			AssetId: s3Existing.Meta.Id, WorkloadType: api.WORKLOADTYPE_WORKSPACE, ClusterId: randoms.ClusterId, ProjectId: randoms.ProjectIdStr,
+		}))
+		existingReqFlat.Header = *headerForAdmin(randoms)
+		existingResp := httptest.NewRecorder()
+		router.ServeHTTP(existingResp, existingReqFlat)
+		Expect(existingResp.Code).To(Equal(http.StatusOK), existingResp.Body.String())
+		var flatExisting api.AssetFlatResponse
+		Expect(json.Unmarshal(existingResp.Body.Bytes(), &flatExisting)).To(Succeed())
+		Expect(*(*flatExisting.Worker.Storage.S3)[0].AccessKeySecret).To(Equal("existing-s3-secret"))
+	})
 })
