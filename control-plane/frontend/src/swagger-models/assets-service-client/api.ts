@@ -2920,6 +2920,12 @@ export interface DatasourceListResponseAssetSpec {
     's3'?: DatasourceListResponseAssetSpecS3 | null;
     /**
      * 
+     * @type {DatasourceListResponseAssetSpecOci}
+     * @memberof DatasourceListResponseAssetSpec
+     */
+    'oci'?: DatasourceListResponseAssetSpecOci | null;
+    /**
+     * 
      * @type {DatasourceListResponseAssetSpecConfigMap}
      * @memberof DatasourceListResponseAssetSpec
      */
@@ -3091,6 +3097,37 @@ export interface DatasourceListResponseAssetSpecNfs {
      * @memberof DatasourceListResponseAssetSpecNfs
      */
     'mountPath'?: string | null;
+}
+/**
+ * 
+ * @export
+ * @interface DatasourceListResponseAssetSpecOci
+ */
+export interface DatasourceListResponseAssetSpecOci {
+    /**
+     * OCI image reference.
+     * @type {string}
+     * @memberof DatasourceListResponseAssetSpecOci
+     */
+    'reference': string;
+    /**
+     * Mount path inside the container.
+     * @type {string}
+     * @memberof DatasourceListResponseAssetSpecOci
+     */
+    'path': string;
+    /**
+     * 
+     * @type {ImagePullPolicy}
+     * @memberof DatasourceListResponseAssetSpecOci
+     */
+    'pullPolicy'?: ImagePullPolicy | null;
+    /**
+     * ID of a shared docker-registry credential.
+     * @type {string}
+     * @memberof DatasourceListResponseAssetSpecOci
+     */
+    'credentialId'?: string | null;
 }
 /**
  * 
@@ -7996,6 +8033,99 @@ export interface NonOverridableSpecFieldsAllOf1 {
 /**
  * 
  * @export
+ * @interface OciAsset
+ */
+export interface OciAsset {
+    /**
+     * 
+     * @type {AssetMeta}
+     * @memberof OciAsset
+     */
+    'meta': AssetMeta;
+    /**
+     * 
+     * @type {OciAssetSpec}
+     * @memberof OciAsset
+     */
+    'spec': OciAssetSpec;
+    /**
+     * 
+     * @type {AssetUsageInfo}
+     * @memberof OciAsset
+     */
+    'usedBy'?: AssetUsageInfo | null;
+    /**
+     * 
+     * @type {UsageTimesInfo}
+     * @memberof OciAsset
+     */
+    'usageTimes'?: UsageTimesInfo | null;
+    /**
+     * 
+     * @type {ComplianceInfo}
+     * @memberof OciAsset
+     */
+    'compliance'?: ComplianceInfo | null;
+    /**
+     * 
+     * @type {AssetClusterStatusInfo}
+     * @memberof OciAsset
+     */
+    'status'?: AssetClusterStatusInfo | null;
+}
+/**
+ * 
+ * @export
+ * @interface OciAssetSpec
+ */
+export interface OciAssetSpec {
+    /**
+     * OCI image reference.
+     * @type {string}
+     * @memberof OciAssetSpec
+     */
+    'reference': string;
+    /**
+     * Mount path inside the container.
+     * @type {string}
+     * @memberof OciAssetSpec
+     */
+    'path': string;
+    /**
+     * 
+     * @type {ImagePullPolicy}
+     * @memberof OciAssetSpec
+     */
+    'pullPolicy'?: ImagePullPolicy | null;
+    /**
+     * ID of a shared docker-registry credential.
+     * @type {string}
+     * @memberof OciAssetSpec
+     */
+    'credentialId'?: string | null;
+}
+/**
+ * 
+ * @export
+ * @interface OciCreationRequest
+ */
+export interface OciCreationRequest {
+    /**
+     * 
+     * @type {AssetCreationRequest}
+     * @memberof OciCreationRequest
+     */
+    'meta': AssetCreationRequest;
+    /**
+     * 
+     * @type {OciAssetSpec}
+     * @memberof OciCreationRequest
+     */
+    'spec': OciAssetSpec;
+}
+/**
+ * 
+ * @export
  * @interface OciInstance
  */
 export interface OciInstance {
@@ -8066,6 +8196,38 @@ export interface OciInstanceAllOf {
      * @memberof OciInstanceAllOf
      */
     'imagePullSecret'?: string | null;
+}
+/**
+ * 
+ * @export
+ * @interface OciListResponse
+ */
+export interface OciListResponse {
+    /**
+     * 
+     * @type {Array<OciAsset>}
+     * @memberof OciListResponse
+     */
+    'entries': Array<OciAsset>;
+}
+/**
+ * 
+ * @export
+ * @interface OciUpdateRequest
+ */
+export interface OciUpdateRequest {
+    /**
+     * 
+     * @type {AssetUpdateRequest}
+     * @memberof OciUpdateRequest
+     */
+    'meta': AssetUpdateRequest;
+    /**
+     * 
+     * @type {OciAssetSpec}
+     * @memberof OciUpdateRequest
+     */
+    'spec': OciAssetSpec;
 }
 /**
  * 
@@ -15520,11 +15682,11 @@ export const DatasourcesApiAxiosParamCreator = function (configuration?: Configu
          * @param {'Worker' | 'Master' | 'Leader'} [complyToReplicaType] Include workload creation compliance information of an asset, for a given replica type, as part of the response. To check compliance, you need to provide both project id and workload type. For distributed, replica type should be provided as well.
          * @param {boolean} [dataVolumes] Whether the query should include data volumes
          * @param {boolean} [includeDescendants] Indicates whether to include assets from all descendant scopes under the specified scope. When set to true, and a specific scope identifier (for example, clusterId) is provided, the query also returns assets from all nested scopes within it (for example, departments and projects).  Mutually exclusive with scope.
-         * @param {'hostPath' | 'nfs' | 'pvc' | 'git' | 's3' | 'configMap' | 'secretVolume' | 'dataVolume'} [type] Filter datasources by type. If provided, only datasources of the specified type will be returned.
+         * @param {'hostPath' | 'nfs' | 'pvc' | 'git' | 's3' | 'oci' | 'configMap' | 'secretVolume' | 'dataVolume'} [type] Filter datasources by type. If provided, only datasources of the specified type will be returned.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        listDatasourceAssets: async (name?: string, scope?: string, projectId?: number, departmentId?: string, clusterId?: string, usageInfo?: boolean, complyToProject?: number, complyToWorkloadType?: 'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference', statusInfo?: boolean, assetIds?: string, complyToReplicaType?: 'Worker' | 'Master' | 'Leader', dataVolumes?: boolean, includeDescendants?: boolean, type?: 'hostPath' | 'nfs' | 'pvc' | 'git' | 's3' | 'configMap' | 'secretVolume' | 'dataVolume', options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        listDatasourceAssets: async (name?: string, scope?: string, projectId?: number, departmentId?: string, clusterId?: string, usageInfo?: boolean, complyToProject?: number, complyToWorkloadType?: 'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference', statusInfo?: boolean, assetIds?: string, complyToReplicaType?: 'Worker' | 'Master' | 'Leader', dataVolumes?: boolean, includeDescendants?: boolean, type?: 'hostPath' | 'nfs' | 'pvc' | 'git' | 's3' | 'oci' | 'configMap' | 'secretVolume' | 'dataVolume', options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/v1/asset/datasource`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -15645,11 +15807,11 @@ export const DatasourcesApiFp = function(configuration?: Configuration) {
          * @param {'Worker' | 'Master' | 'Leader'} [complyToReplicaType] Include workload creation compliance information of an asset, for a given replica type, as part of the response. To check compliance, you need to provide both project id and workload type. For distributed, replica type should be provided as well.
          * @param {boolean} [dataVolumes] Whether the query should include data volumes
          * @param {boolean} [includeDescendants] Indicates whether to include assets from all descendant scopes under the specified scope. When set to true, and a specific scope identifier (for example, clusterId) is provided, the query also returns assets from all nested scopes within it (for example, departments and projects).  Mutually exclusive with scope.
-         * @param {'hostPath' | 'nfs' | 'pvc' | 'git' | 's3' | 'configMap' | 'secretVolume' | 'dataVolume'} [type] Filter datasources by type. If provided, only datasources of the specified type will be returned.
+         * @param {'hostPath' | 'nfs' | 'pvc' | 'git' | 's3' | 'oci' | 'configMap' | 'secretVolume' | 'dataVolume'} [type] Filter datasources by type. If provided, only datasources of the specified type will be returned.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async listDatasourceAssets(name?: string, scope?: string, projectId?: number, departmentId?: string, clusterId?: string, usageInfo?: boolean, complyToProject?: number, complyToWorkloadType?: 'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference', statusInfo?: boolean, assetIds?: string, complyToReplicaType?: 'Worker' | 'Master' | 'Leader', dataVolumes?: boolean, includeDescendants?: boolean, type?: 'hostPath' | 'nfs' | 'pvc' | 'git' | 's3' | 'configMap' | 'secretVolume' | 'dataVolume', options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DatasourceListResponse>> {
+        async listDatasourceAssets(name?: string, scope?: string, projectId?: number, departmentId?: string, clusterId?: string, usageInfo?: boolean, complyToProject?: number, complyToWorkloadType?: 'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference', statusInfo?: boolean, assetIds?: string, complyToReplicaType?: 'Worker' | 'Master' | 'Leader', dataVolumes?: boolean, includeDescendants?: boolean, type?: 'hostPath' | 'nfs' | 'pvc' | 'git' | 's3' | 'oci' | 'configMap' | 'secretVolume' | 'dataVolume', options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DatasourceListResponse>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.listDatasourceAssets(name, scope, projectId, departmentId, clusterId, usageInfo, complyToProject, complyToWorkloadType, statusInfo, assetIds, complyToReplicaType, dataVolumes, includeDescendants, type, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
@@ -15689,11 +15851,11 @@ export const DatasourcesApiFactory = function (configuration?: Configuration, ba
          * @param {'Worker' | 'Master' | 'Leader'} [complyToReplicaType] Include workload creation compliance information of an asset, for a given replica type, as part of the response. To check compliance, you need to provide both project id and workload type. For distributed, replica type should be provided as well.
          * @param {boolean} [dataVolumes] Whether the query should include data volumes
          * @param {boolean} [includeDescendants] Indicates whether to include assets from all descendant scopes under the specified scope. When set to true, and a specific scope identifier (for example, clusterId) is provided, the query also returns assets from all nested scopes within it (for example, departments and projects).  Mutually exclusive with scope.
-         * @param {'hostPath' | 'nfs' | 'pvc' | 'git' | 's3' | 'configMap' | 'secretVolume' | 'dataVolume'} [type] Filter datasources by type. If provided, only datasources of the specified type will be returned.
+         * @param {'hostPath' | 'nfs' | 'pvc' | 'git' | 's3' | 'oci' | 'configMap' | 'secretVolume' | 'dataVolume'} [type] Filter datasources by type. If provided, only datasources of the specified type will be returned.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        listDatasourceAssets(name?: string, scope?: string, projectId?: number, departmentId?: string, clusterId?: string, usageInfo?: boolean, complyToProject?: number, complyToWorkloadType?: 'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference', statusInfo?: boolean, assetIds?: string, complyToReplicaType?: 'Worker' | 'Master' | 'Leader', dataVolumes?: boolean, includeDescendants?: boolean, type?: 'hostPath' | 'nfs' | 'pvc' | 'git' | 's3' | 'configMap' | 'secretVolume' | 'dataVolume', options?: any): AxiosPromise<DatasourceListResponse> {
+        listDatasourceAssets(name?: string, scope?: string, projectId?: number, departmentId?: string, clusterId?: string, usageInfo?: boolean, complyToProject?: number, complyToWorkloadType?: 'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference', statusInfo?: boolean, assetIds?: string, complyToReplicaType?: 'Worker' | 'Master' | 'Leader', dataVolumes?: boolean, includeDescendants?: boolean, type?: 'hostPath' | 'nfs' | 'pvc' | 'git' | 's3' | 'oci' | 'configMap' | 'secretVolume' | 'dataVolume', options?: any): AxiosPromise<DatasourceListResponse> {
             return localVarFp.listDatasourceAssets(name, scope, projectId, departmentId, clusterId, usageInfo, complyToProject, complyToWorkloadType, statusInfo, assetIds, complyToReplicaType, dataVolumes, includeDescendants, type, options).then((request) => request(axios, basePath));
         },
     };
@@ -15734,12 +15896,12 @@ export class DatasourcesApi extends BaseAPI {
      * @param {'Worker' | 'Master' | 'Leader'} [complyToReplicaType] Include workload creation compliance information of an asset, for a given replica type, as part of the response. To check compliance, you need to provide both project id and workload type. For distributed, replica type should be provided as well.
      * @param {boolean} [dataVolumes] Whether the query should include data volumes
      * @param {boolean} [includeDescendants] Indicates whether to include assets from all descendant scopes under the specified scope. When set to true, and a specific scope identifier (for example, clusterId) is provided, the query also returns assets from all nested scopes within it (for example, departments and projects).  Mutually exclusive with scope.
-     * @param {'hostPath' | 'nfs' | 'pvc' | 'git' | 's3' | 'configMap' | 'secretVolume' | 'dataVolume'} [type] Filter datasources by type. If provided, only datasources of the specified type will be returned.
+     * @param {'hostPath' | 'nfs' | 'pvc' | 'git' | 's3' | 'oci' | 'configMap' | 'secretVolume' | 'dataVolume'} [type] Filter datasources by type. If provided, only datasources of the specified type will be returned.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof DatasourcesApi
      */
-    public listDatasourceAssets(name?: string, scope?: string, projectId?: number, departmentId?: string, clusterId?: string, usageInfo?: boolean, complyToProject?: number, complyToWorkloadType?: 'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference', statusInfo?: boolean, assetIds?: string, complyToReplicaType?: 'Worker' | 'Master' | 'Leader', dataVolumes?: boolean, includeDescendants?: boolean, type?: 'hostPath' | 'nfs' | 'pvc' | 'git' | 's3' | 'configMap' | 'secretVolume' | 'dataVolume', options?: AxiosRequestConfig) {
+    public listDatasourceAssets(name?: string, scope?: string, projectId?: number, departmentId?: string, clusterId?: string, usageInfo?: boolean, complyToProject?: number, complyToWorkloadType?: 'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference', statusInfo?: boolean, assetIds?: string, complyToReplicaType?: 'Worker' | 'Master' | 'Leader', dataVolumes?: boolean, includeDescendants?: boolean, type?: 'hostPath' | 'nfs' | 'pvc' | 'git' | 's3' | 'oci' | 'configMap' | 'secretVolume' | 'dataVolume', options?: AxiosRequestConfig) {
         return DatasourcesApiFp(this.configuration).listDatasourceAssets(name, scope, projectId, departmentId, clusterId, usageInfo, complyToProject, complyToWorkloadType, statusInfo, assetIds, complyToReplicaType, dataVolumes, includeDescendants, type, options).then((request) => request(this.axios, this.basePath));
     }
 }
@@ -18670,6 +18832,527 @@ export class NFSApi extends BaseAPI {
      */
     public updateNfsAssetById(assetId: string, nFSUpdateRequest?: NFSUpdateRequest, options?: AxiosRequestConfig) {
         return NFSApiFp(this.configuration).updateNfsAssetById(assetId, nFSUpdateRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+/**
+ * OciApi - axios parameter creator
+ * @export
+ */
+export const OciApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * Use to create an OCI image volume data source asset.
+         * @summary Create an OCI asset.
+         * @param {OciCreationRequest} [ociCreationRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createOciAsset: async (ociCreationRequest?: OciCreationRequest, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/v1/asset/datasource/oci`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(ociCreationRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Use to delete an OCI image volume data source asset by id.
+         * @summary Delete an OCI asset.
+         * @param {string} assetId Unique identifier of the asset.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteOciAssetById: async (assetId: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'assetId' is not null or undefined
+            assertParamExists('deleteOciAssetById', 'assetId', assetId)
+            const localVarPath = `/api/v1/asset/datasource/oci/{AssetId}`
+                .replace(`{${"AssetId"}}`, encodeURIComponent(String(assetId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Retrieve the details of OCI image volume data source asset by id.
+         * @summary Get an OCI asset.
+         * @param {string} assetId Unique identifier of the asset.
+         * @param {boolean} [usageInfo] Whether the query should include asset usage information as part of the response.
+         * @param {number} [complyToProject] Include workload creation compliance information of an asset, for a given project, as part of the response. To check compliance, you need to provide both project id and workload type.
+         * @param {'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference'} [complyToWorkloadType] Include workload creation compliance information of an asset, for a given workload type, as part of the response. To check compliance, you need to provide both project id and workload type.
+         * @param {boolean} [statusInfo] Whether the query should include asset status information as part of the response.
+         * @param {'Worker' | 'Master' | 'Leader'} [complyToReplicaType] Include workload creation compliance information of an asset, for a given replica type, as part of the response. To check compliance, you need to provide both project id and workload type. For distributed, replica type should be provided as well.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getOciAssetById: async (assetId: string, usageInfo?: boolean, complyToProject?: number, complyToWorkloadType?: 'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference', statusInfo?: boolean, complyToReplicaType?: 'Worker' | 'Master' | 'Leader', options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'assetId' is not null or undefined
+            assertParamExists('getOciAssetById', 'assetId', assetId)
+            const localVarPath = `/api/v1/asset/datasource/oci/{AssetId}`
+                .replace(`{${"AssetId"}}`, encodeURIComponent(String(assetId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (usageInfo !== undefined) {
+                localVarQueryParameter['usageInfo'] = usageInfo;
+            }
+
+            if (complyToProject !== undefined) {
+                localVarQueryParameter['complyToProject'] = complyToProject;
+            }
+
+            if (complyToWorkloadType !== undefined) {
+                localVarQueryParameter['complyToWorkloadType'] = complyToWorkloadType;
+            }
+
+            if (statusInfo !== undefined) {
+                localVarQueryParameter['statusInfo'] = statusInfo;
+            }
+
+            if (complyToReplicaType !== undefined) {
+                localVarQueryParameter['complyToReplicaType'] = complyToReplicaType;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Retrieve a list of OCI image volume data source assets.
+         * @summary List OCI assets.
+         * @param {string} [name] Filter results by name.
+         * @param {string} [scope] Filters results by scope. Returns only assets that belong to the specified scope. Mutually exclusive with includeDescendants. Valid values: tenant, cluster, department, project.
+         * @param {number} [projectId] Filter results by project id. If scope filter is project, only assets from the specific project will be included in the response. Otherwise, the response will include project, department, cluster, tenant and system assets.
+         * @param {string} [departmentId] Filter results by department id. If scope filter is department, only assets from the specific department will be included in the response. Otherwise, the response will include department, cluster, tenant and system assets.
+         * @param {string} [clusterId] Filter results by Universally Unique Identifier (UUID) of the cluster. If scope filter is cluster, only assets from the specific cluster will be included in the response. Otherwise, the response will include cluster, tenant and system assets.
+         * @param {boolean} [usageInfo] Whether the query should include asset usage information as part of the response.
+         * @param {number} [complyToProject] Include workload creation compliance information of an asset, for a given project, as part of the response. To check compliance, you need to provide both project id and workload type.
+         * @param {'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference'} [complyToWorkloadType] Include workload creation compliance information of an asset, for a given workload type, as part of the response. To check compliance, you need to provide both project id and workload type.
+         * @param {boolean} [statusInfo] Whether the query should include asset status information as part of the response.
+         * @param {string} [assetIds] Filter results by the ids of the assets. Provided value should be a comma separated string of UUIDs.
+         * @param {'Worker' | 'Master' | 'Leader'} [complyToReplicaType] Include workload creation compliance information of an asset, for a given replica type, as part of the response. To check compliance, you need to provide both project id and workload type. For distributed, replica type should be provided as well.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listOciAssets: async (name?: string, scope?: string, projectId?: number, departmentId?: string, clusterId?: string, usageInfo?: boolean, complyToProject?: number, complyToWorkloadType?: 'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference', statusInfo?: boolean, assetIds?: string, complyToReplicaType?: 'Worker' | 'Master' | 'Leader', options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/v1/asset/datasource/oci`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (name !== undefined) {
+                localVarQueryParameter['name'] = name;
+            }
+
+            if (scope !== undefined) {
+                localVarQueryParameter['scope'] = scope;
+            }
+
+            if (projectId !== undefined) {
+                localVarQueryParameter['projectId'] = projectId;
+            }
+
+            if (departmentId !== undefined) {
+                localVarQueryParameter['departmentId'] = departmentId;
+            }
+
+            if (clusterId !== undefined) {
+                localVarQueryParameter['clusterId'] = clusterId;
+            }
+
+            if (usageInfo !== undefined) {
+                localVarQueryParameter['usageInfo'] = usageInfo;
+            }
+
+            if (complyToProject !== undefined) {
+                localVarQueryParameter['complyToProject'] = complyToProject;
+            }
+
+            if (complyToWorkloadType !== undefined) {
+                localVarQueryParameter['complyToWorkloadType'] = complyToWorkloadType;
+            }
+
+            if (statusInfo !== undefined) {
+                localVarQueryParameter['statusInfo'] = statusInfo;
+            }
+
+            if (assetIds !== undefined) {
+                localVarQueryParameter['assetIds'] = assetIds;
+            }
+
+            if (complyToReplicaType !== undefined) {
+                localVarQueryParameter['complyToReplicaType'] = complyToReplicaType;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Use to update the details of an OCI image volume data source asset by id.
+         * @summary Update an OCI asset.
+         * @param {string} assetId Unique identifier of the asset.
+         * @param {OciUpdateRequest} [ociUpdateRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateOciAssetById: async (assetId: string, ociUpdateRequest?: OciUpdateRequest, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'assetId' is not null or undefined
+            assertParamExists('updateOciAssetById', 'assetId', assetId)
+            const localVarPath = `/api/v1/asset/datasource/oci/{AssetId}`
+                .replace(`{${"AssetId"}}`, encodeURIComponent(String(assetId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(ociUpdateRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * OciApi - functional programming interface
+ * @export
+ */
+export const OciApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = OciApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * Use to create an OCI image volume data source asset.
+         * @summary Create an OCI asset.
+         * @param {OciCreationRequest} [ociCreationRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async createOciAsset(ociCreationRequest?: OciCreationRequest, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OciAsset>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createOciAsset(ociCreationRequest, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * Use to delete an OCI image volume data source asset by id.
+         * @summary Delete an OCI asset.
+         * @param {string} assetId Unique identifier of the asset.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async deleteOciAssetById(assetId: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<HttpResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deleteOciAssetById(assetId, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * Retrieve the details of OCI image volume data source asset by id.
+         * @summary Get an OCI asset.
+         * @param {string} assetId Unique identifier of the asset.
+         * @param {boolean} [usageInfo] Whether the query should include asset usage information as part of the response.
+         * @param {number} [complyToProject] Include workload creation compliance information of an asset, for a given project, as part of the response. To check compliance, you need to provide both project id and workload type.
+         * @param {'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference'} [complyToWorkloadType] Include workload creation compliance information of an asset, for a given workload type, as part of the response. To check compliance, you need to provide both project id and workload type.
+         * @param {boolean} [statusInfo] Whether the query should include asset status information as part of the response.
+         * @param {'Worker' | 'Master' | 'Leader'} [complyToReplicaType] Include workload creation compliance information of an asset, for a given replica type, as part of the response. To check compliance, you need to provide both project id and workload type. For distributed, replica type should be provided as well.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getOciAssetById(assetId: string, usageInfo?: boolean, complyToProject?: number, complyToWorkloadType?: 'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference', statusInfo?: boolean, complyToReplicaType?: 'Worker' | 'Master' | 'Leader', options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OciAsset>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getOciAssetById(assetId, usageInfo, complyToProject, complyToWorkloadType, statusInfo, complyToReplicaType, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * Retrieve a list of OCI image volume data source assets.
+         * @summary List OCI assets.
+         * @param {string} [name] Filter results by name.
+         * @param {string} [scope] Filters results by scope. Returns only assets that belong to the specified scope. Mutually exclusive with includeDescendants. Valid values: tenant, cluster, department, project.
+         * @param {number} [projectId] Filter results by project id. If scope filter is project, only assets from the specific project will be included in the response. Otherwise, the response will include project, department, cluster, tenant and system assets.
+         * @param {string} [departmentId] Filter results by department id. If scope filter is department, only assets from the specific department will be included in the response. Otherwise, the response will include department, cluster, tenant and system assets.
+         * @param {string} [clusterId] Filter results by Universally Unique Identifier (UUID) of the cluster. If scope filter is cluster, only assets from the specific cluster will be included in the response. Otherwise, the response will include cluster, tenant and system assets.
+         * @param {boolean} [usageInfo] Whether the query should include asset usage information as part of the response.
+         * @param {number} [complyToProject] Include workload creation compliance information of an asset, for a given project, as part of the response. To check compliance, you need to provide both project id and workload type.
+         * @param {'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference'} [complyToWorkloadType] Include workload creation compliance information of an asset, for a given workload type, as part of the response. To check compliance, you need to provide both project id and workload type.
+         * @param {boolean} [statusInfo] Whether the query should include asset status information as part of the response.
+         * @param {string} [assetIds] Filter results by the ids of the assets. Provided value should be a comma separated string of UUIDs.
+         * @param {'Worker' | 'Master' | 'Leader'} [complyToReplicaType] Include workload creation compliance information of an asset, for a given replica type, as part of the response. To check compliance, you need to provide both project id and workload type. For distributed, replica type should be provided as well.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async listOciAssets(name?: string, scope?: string, projectId?: number, departmentId?: string, clusterId?: string, usageInfo?: boolean, complyToProject?: number, complyToWorkloadType?: 'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference', statusInfo?: boolean, assetIds?: string, complyToReplicaType?: 'Worker' | 'Master' | 'Leader', options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OciListResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.listOciAssets(name, scope, projectId, departmentId, clusterId, usageInfo, complyToProject, complyToWorkloadType, statusInfo, assetIds, complyToReplicaType, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * Use to update the details of an OCI image volume data source asset by id.
+         * @summary Update an OCI asset.
+         * @param {string} assetId Unique identifier of the asset.
+         * @param {OciUpdateRequest} [ociUpdateRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async updateOciAssetById(assetId: string, ociUpdateRequest?: OciUpdateRequest, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OciAsset>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateOciAssetById(assetId, ociUpdateRequest, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+    }
+};
+
+/**
+ * OciApi - factory interface
+ * @export
+ */
+export const OciApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = OciApiFp(configuration)
+    return {
+        /**
+         * Use to create an OCI image volume data source asset.
+         * @summary Create an OCI asset.
+         * @param {OciCreationRequest} [ociCreationRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createOciAsset(ociCreationRequest?: OciCreationRequest, options?: any): AxiosPromise<OciAsset> {
+            return localVarFp.createOciAsset(ociCreationRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Use to delete an OCI image volume data source asset by id.
+         * @summary Delete an OCI asset.
+         * @param {string} assetId Unique identifier of the asset.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteOciAssetById(assetId: string, options?: any): AxiosPromise<HttpResponse> {
+            return localVarFp.deleteOciAssetById(assetId, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Retrieve the details of OCI image volume data source asset by id.
+         * @summary Get an OCI asset.
+         * @param {string} assetId Unique identifier of the asset.
+         * @param {boolean} [usageInfo] Whether the query should include asset usage information as part of the response.
+         * @param {number} [complyToProject] Include workload creation compliance information of an asset, for a given project, as part of the response. To check compliance, you need to provide both project id and workload type.
+         * @param {'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference'} [complyToWorkloadType] Include workload creation compliance information of an asset, for a given workload type, as part of the response. To check compliance, you need to provide both project id and workload type.
+         * @param {boolean} [statusInfo] Whether the query should include asset status information as part of the response.
+         * @param {'Worker' | 'Master' | 'Leader'} [complyToReplicaType] Include workload creation compliance information of an asset, for a given replica type, as part of the response. To check compliance, you need to provide both project id and workload type. For distributed, replica type should be provided as well.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getOciAssetById(assetId: string, usageInfo?: boolean, complyToProject?: number, complyToWorkloadType?: 'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference', statusInfo?: boolean, complyToReplicaType?: 'Worker' | 'Master' | 'Leader', options?: any): AxiosPromise<OciAsset> {
+            return localVarFp.getOciAssetById(assetId, usageInfo, complyToProject, complyToWorkloadType, statusInfo, complyToReplicaType, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Retrieve a list of OCI image volume data source assets.
+         * @summary List OCI assets.
+         * @param {string} [name] Filter results by name.
+         * @param {string} [scope] Filters results by scope. Returns only assets that belong to the specified scope. Mutually exclusive with includeDescendants. Valid values: tenant, cluster, department, project.
+         * @param {number} [projectId] Filter results by project id. If scope filter is project, only assets from the specific project will be included in the response. Otherwise, the response will include project, department, cluster, tenant and system assets.
+         * @param {string} [departmentId] Filter results by department id. If scope filter is department, only assets from the specific department will be included in the response. Otherwise, the response will include department, cluster, tenant and system assets.
+         * @param {string} [clusterId] Filter results by Universally Unique Identifier (UUID) of the cluster. If scope filter is cluster, only assets from the specific cluster will be included in the response. Otherwise, the response will include cluster, tenant and system assets.
+         * @param {boolean} [usageInfo] Whether the query should include asset usage information as part of the response.
+         * @param {number} [complyToProject] Include workload creation compliance information of an asset, for a given project, as part of the response. To check compliance, you need to provide both project id and workload type.
+         * @param {'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference'} [complyToWorkloadType] Include workload creation compliance information of an asset, for a given workload type, as part of the response. To check compliance, you need to provide both project id and workload type.
+         * @param {boolean} [statusInfo] Whether the query should include asset status information as part of the response.
+         * @param {string} [assetIds] Filter results by the ids of the assets. Provided value should be a comma separated string of UUIDs.
+         * @param {'Worker' | 'Master' | 'Leader'} [complyToReplicaType] Include workload creation compliance information of an asset, for a given replica type, as part of the response. To check compliance, you need to provide both project id and workload type. For distributed, replica type should be provided as well.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listOciAssets(name?: string, scope?: string, projectId?: number, departmentId?: string, clusterId?: string, usageInfo?: boolean, complyToProject?: number, complyToWorkloadType?: 'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference', statusInfo?: boolean, assetIds?: string, complyToReplicaType?: 'Worker' | 'Master' | 'Leader', options?: any): AxiosPromise<OciListResponse> {
+            return localVarFp.listOciAssets(name, scope, projectId, departmentId, clusterId, usageInfo, complyToProject, complyToWorkloadType, statusInfo, assetIds, complyToReplicaType, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Use to update the details of an OCI image volume data source asset by id.
+         * @summary Update an OCI asset.
+         * @param {string} assetId Unique identifier of the asset.
+         * @param {OciUpdateRequest} [ociUpdateRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateOciAssetById(assetId: string, ociUpdateRequest?: OciUpdateRequest, options?: any): AxiosPromise<OciAsset> {
+            return localVarFp.updateOciAssetById(assetId, ociUpdateRequest, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * OciApi - object-oriented interface
+ * @export
+ * @class OciApi
+ * @extends {BaseAPI}
+ */
+export class OciApi extends BaseAPI {
+    /**
+     * Use to create an OCI image volume data source asset.
+     * @summary Create an OCI asset.
+     * @param {OciCreationRequest} [ociCreationRequest] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OciApi
+     */
+    public createOciAsset(ociCreationRequest?: OciCreationRequest, options?: AxiosRequestConfig) {
+        return OciApiFp(this.configuration).createOciAsset(ociCreationRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Use to delete an OCI image volume data source asset by id.
+     * @summary Delete an OCI asset.
+     * @param {string} assetId Unique identifier of the asset.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OciApi
+     */
+    public deleteOciAssetById(assetId: string, options?: AxiosRequestConfig) {
+        return OciApiFp(this.configuration).deleteOciAssetById(assetId, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Retrieve the details of OCI image volume data source asset by id.
+     * @summary Get an OCI asset.
+     * @param {string} assetId Unique identifier of the asset.
+     * @param {boolean} [usageInfo] Whether the query should include asset usage information as part of the response.
+     * @param {number} [complyToProject] Include workload creation compliance information of an asset, for a given project, as part of the response. To check compliance, you need to provide both project id and workload type.
+     * @param {'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference'} [complyToWorkloadType] Include workload creation compliance information of an asset, for a given workload type, as part of the response. To check compliance, you need to provide both project id and workload type.
+     * @param {boolean} [statusInfo] Whether the query should include asset status information as part of the response.
+     * @param {'Worker' | 'Master' | 'Leader'} [complyToReplicaType] Include workload creation compliance information of an asset, for a given replica type, as part of the response. To check compliance, you need to provide both project id and workload type. For distributed, replica type should be provided as well.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OciApi
+     */
+    public getOciAssetById(assetId: string, usageInfo?: boolean, complyToProject?: number, complyToWorkloadType?: 'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference', statusInfo?: boolean, complyToReplicaType?: 'Worker' | 'Master' | 'Leader', options?: AxiosRequestConfig) {
+        return OciApiFp(this.configuration).getOciAssetById(assetId, usageInfo, complyToProject, complyToWorkloadType, statusInfo, complyToReplicaType, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Retrieve a list of OCI image volume data source assets.
+     * @summary List OCI assets.
+     * @param {string} [name] Filter results by name.
+     * @param {string} [scope] Filters results by scope. Returns only assets that belong to the specified scope. Mutually exclusive with includeDescendants. Valid values: tenant, cluster, department, project.
+     * @param {number} [projectId] Filter results by project id. If scope filter is project, only assets from the specific project will be included in the response. Otherwise, the response will include project, department, cluster, tenant and system assets.
+     * @param {string} [departmentId] Filter results by department id. If scope filter is department, only assets from the specific department will be included in the response. Otherwise, the response will include department, cluster, tenant and system assets.
+     * @param {string} [clusterId] Filter results by Universally Unique Identifier (UUID) of the cluster. If scope filter is cluster, only assets from the specific cluster will be included in the response. Otherwise, the response will include cluster, tenant and system assets.
+     * @param {boolean} [usageInfo] Whether the query should include asset usage information as part of the response.
+     * @param {number} [complyToProject] Include workload creation compliance information of an asset, for a given project, as part of the response. To check compliance, you need to provide both project id and workload type.
+     * @param {'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference'} [complyToWorkloadType] Include workload creation compliance information of an asset, for a given workload type, as part of the response. To check compliance, you need to provide both project id and workload type.
+     * @param {boolean} [statusInfo] Whether the query should include asset status information as part of the response.
+     * @param {string} [assetIds] Filter results by the ids of the assets. Provided value should be a comma separated string of UUIDs.
+     * @param {'Worker' | 'Master' | 'Leader'} [complyToReplicaType] Include workload creation compliance information of an asset, for a given replica type, as part of the response. To check compliance, you need to provide both project id and workload type. For distributed, replica type should be provided as well.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OciApi
+     */
+    public listOciAssets(name?: string, scope?: string, projectId?: number, departmentId?: string, clusterId?: string, usageInfo?: boolean, complyToProject?: number, complyToWorkloadType?: 'Workspace' | 'Training' | 'Distributed' | 'Inference' | 'DistributedInference', statusInfo?: boolean, assetIds?: string, complyToReplicaType?: 'Worker' | 'Master' | 'Leader', options?: AxiosRequestConfig) {
+        return OciApiFp(this.configuration).listOciAssets(name, scope, projectId, departmentId, clusterId, usageInfo, complyToProject, complyToWorkloadType, statusInfo, assetIds, complyToReplicaType, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Use to update the details of an OCI image volume data source asset by id.
+     * @summary Update an OCI asset.
+     * @param {string} assetId Unique identifier of the asset.
+     * @param {OciUpdateRequest} [ociUpdateRequest] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OciApi
+     */
+    public updateOciAssetById(assetId: string, ociUpdateRequest?: OciUpdateRequest, options?: AxiosRequestConfig) {
+        return OciApiFp(this.configuration).updateOciAssetById(assetId, ociUpdateRequest, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

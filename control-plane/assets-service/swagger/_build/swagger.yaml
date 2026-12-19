@@ -3032,6 +3032,185 @@ paths:
           $ref: '#/components/responses/404NotFound'
         '503':
           $ref: '#/components/responses/503ServiceUnavailable'
+  /api/v1/asset/datasource/oci:
+    get:
+      summary: List OCI assets.
+      description: Retrieve a list of OCI image volume data source assets.
+      operationId: list_oci_assets
+      x-service: assets-service
+      x-test-coverage:
+        - control-plane/assets-service/pkg/services/api_datasources_service_test.go
+        - control-plane/assets-service/pkg/services/api_workloads_service_test.go
+        - control-plane/assets-service/pkg/services/api_oci_service_test.go
+        - e2e/src/test/suites/parallel/dataSource/dataSourceUI.test.ts
+      x-no-authorization: true
+      tags:
+        - Oci
+      parameters:
+        - $ref: '#/components/parameters/AssetNameFilter'
+        - $ref: '#/components/parameters/AssetScopeFilter'
+        - $ref: '#/components/parameters/AssetProjectFilter'
+        - $ref: '#/components/parameters/AssetDepartmentFilter'
+        - $ref: '#/components/parameters/AssetClusterFilter'
+        - $ref: '#/components/parameters/IncludeUsageInfo'
+        - $ref: '#/components/parameters/ComplyToProject'
+        - $ref: '#/components/parameters/ComplyToWorkloadType'
+        - $ref: '#/components/parameters/IncludeStatus'
+        - $ref: '#/components/parameters/AssetIdsFilter'
+        - $ref: '#/components/parameters/ComplyToReplicaType'
+      responses:
+        '200':
+          description: Request completed successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OciListResponse'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+    post:
+      summary: Create an OCI asset.
+      description: Use to create an OCI image volume data source asset.
+      operationId: create_oci_asset
+      x-service: assets-service
+      x-test-coverage:
+        - control-plane/assets-service/pkg/services/api_datasources_service_test.go
+        - control-plane/assets-service/pkg/services/api_workloads_service_test.go
+        - control-plane/assets-service/pkg/services/api_oci_service_test.go
+        - e2e/src/test/suites/parallel/dataSource/dataSourceUI.test.ts
+      x-no-authorization: true
+      x-audit: true
+      tags:
+        - Oci
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OciCreationRequest'
+      responses:
+        '202':
+          description: Request accepted successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OciAsset'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+  /api/v1/asset/datasource/oci/{AssetId}:
+    parameters:
+      - $ref: '#/components/parameters/AssetId'
+    get:
+      summary: Get an OCI asset.
+      description: Retrieve the details of OCI image volume data source asset by id.
+      operationId: get_oci_asset_by_id
+      x-service: assets-service
+      x-test-coverage:
+        - control-plane/assets-service/pkg/services/api_datasources_service_test.go
+        - control-plane/assets-service/pkg/services/api_workloads_service_test.go
+        - control-plane/assets-service/pkg/services/api_oci_service_test.go
+        - e2e/src/test/suites/parallel/dataSource/dataSourceUI.test.ts
+      x-authorize:
+        resource-type: oci-assets
+        action: read
+      tags:
+        - Oci
+      parameters:
+        - $ref: '#/components/parameters/IncludeUsageInfo'
+        - $ref: '#/components/parameters/ComplyToProject'
+        - $ref: '#/components/parameters/ComplyToWorkloadType'
+        - $ref: '#/components/parameters/IncludeStatus'
+        - $ref: '#/components/parameters/ComplyToReplicaType'
+      responses:
+        '200':
+          description: Request completed successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OciAsset'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+    put:
+      summary: Update an OCI asset.
+      description: Use to update the details of an OCI image volume data source asset by id.
+      operationId: update_oci_asset_by_id
+      x-service: assets-service
+      x-test-coverage:
+        - control-plane/assets-service/pkg/services/api_datasources_service_test.go
+        - control-plane/assets-service/pkg/services/api_workloads_service_test.go
+        - control-plane/assets-service/pkg/services/api_oci_service_test.go
+        - e2e/src/test/suites/parallel/dataSource/dataSourceUI.test.ts
+      x-authorize:
+        resource-type: oci-assets
+        action: update
+      x-audit: true
+      tags:
+        - Oci
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OciUpdateRequest'
+      responses:
+        '202':
+          description: Request accepted successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OciAsset'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        default:
+          $ref: '#/components/responses/503ServiceUnavailable'
+    delete:
+      summary: Delete an OCI asset.
+      description: Use to delete an OCI image volume data source asset by id.
+      operationId: delete_oci_asset_by_id
+      parameters:
+        - $ref: '#/components/parameters/AssetId'
+      x-service: assets-service
+      x-test-coverage:
+        - control-plane/assets-service/pkg/services/api_datasources_service_test.go
+        - control-plane/assets-service/pkg/services/api_workloads_service_test.go
+        - control-plane/assets-service/pkg/services/api_oci_service_test.go
+        - e2e/src/test/suites/parallel/dataSource/dataSourceUI.test.ts
+      x-authorize:
+        resource-type: oci-assets
+        action: delete
+      x-audit: true
+      tags:
+        - Oci
+      responses:
+        '202':
+          $ref: '#/components/responses/202Accepted'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
   /v1/k8s/clusters/{clusterUuid}/workspaces:
     parameters:
       - $ref: '#/components/parameters/ClusterUuid'
@@ -6621,6 +6800,29 @@ components:
       allOf:
         - $ref: '#/components/schemas/S3Common'
         - $ref: '#/components/schemas/S3AccessKeyAsset'
+    OciAssetSpec:
+      type: object
+      required:
+        - reference
+        - path
+      properties:
+        reference:
+          description: OCI image reference.
+          type: string
+          minLength: 1
+          maxLength: 2048
+        path:
+          description: Mount path inside the container.
+          type: string
+          minLength: 1
+          maxLength: 4096
+        pullPolicy:
+          $ref: '#/components/schemas/ImagePullPolicy'
+        credentialId:
+          description: ID of a shared docker-registry credential.
+          type: string
+          format: uuid
+          nullable: true
     DefaultMode:
       type: string
       description: |
@@ -6722,6 +6924,11 @@ components:
           type: object
           allOf:
             - $ref: '#/components/schemas/S3AssetSpec'
+        oci:
+          nullable: true
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/OciAssetSpec'
         config_map:
           nullable: true
           type: object
@@ -7129,6 +7336,49 @@ components:
           $ref: '#/components/schemas/AssetUpdateRequest'
         spec:
           $ref: '#/components/schemas/S3AssetSpec'
+    OciAsset:
+      required:
+        - meta
+        - spec
+      properties:
+        meta:
+          $ref: '#/components/schemas/AssetMeta'
+        spec:
+          $ref: '#/components/schemas/OciAssetSpec'
+        usedBy:
+          $ref: '#/components/schemas/AssetUsageInfo'
+        usageTimes:
+          $ref: '#/components/schemas/UsageTimesInfo'
+        compliance:
+          $ref: '#/components/schemas/ComplianceInfo'
+        status:
+          $ref: '#/components/schemas/AssetClusterStatusInfo'
+    OciListResponse:
+      required:
+        - entries
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/OciAsset'
+    OciCreationRequest:
+      required:
+        - meta
+        - spec
+      properties:
+        meta:
+          $ref: '#/components/schemas/AssetCreationRequest'
+        spec:
+          $ref: '#/components/schemas/OciAssetSpec'
+    OciUpdateRequest:
+      required:
+        - meta
+        - spec
+      properties:
+        meta:
+          $ref: '#/components/schemas/AssetUpdateRequest'
+        spec:
+          $ref: '#/components/schemas/OciAssetSpec'
     TenantId:
       description: The id of the tenant.
       type: integer
@@ -10117,6 +10367,7 @@ components:
           - pvc
           - git
           - s3
+          - oci
           - configMap
           - secretVolume
           - dataVolume

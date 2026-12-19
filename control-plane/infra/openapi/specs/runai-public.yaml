@@ -19374,6 +19374,29 @@ components:
       allOf:
         - $ref: '#/components/schemas/S3Common'
         - $ref: '#/components/schemas/S3AccessKeyAsset'
+    OciAssetSpec:
+      type: object
+      required:
+        - reference
+        - path
+      properties:
+        reference:
+          description: OCI image reference.
+          type: string
+          minLength: 1
+          maxLength: 2048
+        path:
+          description: Mount path inside the container.
+          type: string
+          minLength: 1
+          maxLength: 4096
+        pullPolicy:
+          $ref: '#/components/schemas/ImagePullPolicy'
+        credentialId:
+          description: ID of a shared docker-registry credential.
+          type: string
+          format: uuid
+          nullable: true
     DefaultMode:
       type: string
       description: |
@@ -19460,6 +19483,11 @@ components:
           type: object
           allOf:
             - $ref: '#/components/schemas/S3AssetSpec'
+        oci:
+          nullable: true
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/OciAssetSpec'
         config_map:
           nullable: true
           type: object

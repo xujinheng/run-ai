@@ -82,6 +82,8 @@ type APIClient struct {
 
 	NFSAPI NFSAPI
 
+	OciAPI OciAPI
+
 	PVCAPI PVCAPI
 
 	RegistryAPI RegistryAPI
@@ -130,6 +132,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.InferencesAPI = (*InferencesAPIService)(&c.common)
 	c.ModelAPI = (*ModelAPIService)(&c.common)
 	c.NFSAPI = (*NFSAPIService)(&c.common)
+	c.OciAPI = (*OciAPIService)(&c.common)
 	c.PVCAPI = (*PVCAPIService)(&c.common)
 	c.RegistryAPI = (*RegistryAPIService)(&c.common)
 	c.ResourceClaimTemplatesAPI = (*ResourceClaimTemplatesAPIService)(&c.common)

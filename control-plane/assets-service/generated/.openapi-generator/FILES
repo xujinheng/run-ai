@@ -28,6 +28,8 @@ pkg/api/api_model.go
 pkg/api/api_model_service.go
 pkg/api/api_nfs.go
 pkg/api/api_nfs_service.go
+pkg/api/api_oci.go
+pkg/api/api_oci_service.go
 pkg/api/api_pvc.go
 pkg/api/api_pvc_service.go
 pkg/api/api_registry.go
@@ -277,7 +279,12 @@ pkg/api/model_node_affinity_required.go
 pkg/api/model_node_port_info.go
 pkg/api/model_node_selector_term.go
 pkg/api/model_non_overridable_spec_fields.go
+pkg/api/model_oci_asset.go
+pkg/api/model_oci_asset_spec.go
+pkg/api/model_oci_creation_request.go
 pkg/api/model_oci_instance.go
+pkg/api/model_oci_list_response.go
+pkg/api/model_oci_update_request.go
 pkg/api/model_overridable_spec_fields.go
 pkg/api/model_password.go
 pkg/api/model_password_creation_request.go

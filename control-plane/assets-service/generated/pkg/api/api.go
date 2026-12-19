@@ -172,6 +172,17 @@ type NFSAPIRouter interface {
 	DeleteNfsAssetById(http.ResponseWriter, *http.Request)
 }
 
+// OciAPIRouter defines the required methods for binding the api requests to a responses for the OciAPI
+// The OciAPIRouter implementation should parse necessary information from the http request,
+// pass the data to a OciAPIServicer to perform the required actions, then write the service results to the http response.
+type OciAPIRouter interface {
+	ListOciAssets(http.ResponseWriter, *http.Request)
+	CreateOciAsset(http.ResponseWriter, *http.Request)
+	GetOciAssetById(http.ResponseWriter, *http.Request)
+	UpdateOciAssetById(http.ResponseWriter, *http.Request)
+	DeleteOciAssetById(http.ResponseWriter, *http.Request)
+}
+
 // PVCAPIRouter defines the required methods for binding the api requests to a responses for the PVCAPI
 // The PVCAPIRouter implementation should parse necessary information from the http request,
 // pass the data to a PVCAPIServicer to perform the required actions, then write the service results to the http response.
@@ -436,6 +447,18 @@ type NFSAPIServicer interface {
 	GetNfsAssetById(context.Context, string, bool, int32, string, string) (ImplResponse, error)
 	UpdateNfsAssetById(context.Context, string, NfsUpdateRequest) (ImplResponse, error)
 	DeleteNfsAssetById(context.Context, string) (ImplResponse, error)
+}
+
+// OciAPIServicer defines the api actions for the OciAPI service
+// This interface intended to stay up to date with the openapi yaml used to generate it,
+// while the service implementation can be ignored with the .openapi-generator-ignore file
+// and updated with the logic required for the API.
+type OciAPIServicer interface {
+	ListOciAssets(context.Context, string, string, int32, string, string, bool, int32, string, bool, string, string) (ImplResponse, error)
+	CreateOciAsset(context.Context, OciCreationRequest) (ImplResponse, error)
+	GetOciAssetById(context.Context, string, bool, int32, string, bool, string) (ImplResponse, error)
+	UpdateOciAssetById(context.Context, string, OciUpdateRequest) (ImplResponse, error)
+	DeleteOciAssetById(context.Context, string) (ImplResponse, error)
 }
 
 // PVCAPIServicer defines the api actions for the PVCAPI service

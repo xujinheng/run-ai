@@ -37543,6 +37543,29 @@ components:
       allOf:
         - $ref: '#/components/schemas/S3Common'
         - $ref: '#/components/schemas/S3AccessKeyAsset'
+    OciAssetSpec:
+      type: object
+      required:
+        - reference
+        - path
+      properties:
+        reference:
+          description: OCI image reference.
+          type: string
+          minLength: 1
+          maxLength: 2048
+        path:
+          description: Mount path inside the container.
+          type: string
+          minLength: 1
+          maxLength: 4096
+        pullPolicy:
+          $ref: '#/components/schemas/ImagePullPolicy'
+        credentialId:
+          description: ID of a shared docker-registry credential.
+          type: string
+          format: uuid
+          nullable: true
     DefaultMode:
       type: string
       description: >
@@ -37652,6 +37675,11 @@ components:
           type: object
           allOf:
             - $ref: '#/components/schemas/S3AssetSpec'
+        oci:
+          nullable: true
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/OciAssetSpec'
         config_map:
           nullable: true
           type: object
@@ -38054,6 +38082,49 @@ components:
           $ref: '#/components/schemas/AssetUpdateRequest'
         spec:
           $ref: '#/components/schemas/S3AssetSpec'
+    OciAsset:
+      required:
+        - meta
+        - spec
+      properties:
+        meta:
+          $ref: '#/components/schemas/AssetMeta'
+        spec:
+          $ref: '#/components/schemas/OciAssetSpec'
+        usedBy:
+          $ref: '#/components/schemas/AssetUsageInfo'
+        usageTimes:
+          $ref: '#/components/schemas/UsageTimesInfo'
+        compliance:
+          $ref: '#/components/schemas/ComplianceInfo'
+        status:
+          $ref: '#/components/schemas/AssetClusterStatusInfo'
+    OciListResponse:
+      required:
+        - entries
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/OciAsset'
+    OciCreationRequest:
+      required:
+        - meta
+        - spec
+      properties:
+        meta:
+          $ref: '#/components/schemas/AssetCreationRequest'
+        spec:
+          $ref: '#/components/schemas/OciAssetSpec'
+    OciUpdateRequest:
+      required:
+        - meta
+        - spec
+      properties:
+        meta:
+          $ref: '#/components/schemas/AssetUpdateRequest'
+        spec:
+          $ref: '#/components/schemas/OciAssetSpec'
     ProjectIdAsNumber:
       description: The id of the project.
       type: integer
@@ -64157,6 +64228,7 @@ components:
           - pvc
           - git
           - s3
+          - oci
           - configMap
           - secretVolume
           - dataVolume

@@ -5601,6 +5601,7 @@ paths:
           - pvc
           - git
           - s3
+          - oci
           - configMap
           - secretVolume
           - dataVolume
@@ -8515,6 +8516,532 @@ paths:
       - e2e/src/test/suites/parallel/dataSource/dataSourceUI.test.ts
       x-authorize:
         resource-type: s3-assets
+        action: update
+      x-audit: true
+  /api/v1/asset/datasource/oci:
+    get:
+      description: Retrieve a list of OCI image volume data source assets.
+      operationId: list_oci_assets
+      parameters:
+      - description: Filter results by name.
+        explode: true
+        in: query
+        name: name
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: "Filters results by scope. Returns only assets that belong to\
+          \ the specified scope. Mutually exclusive with includeDescendants. Valid\
+          \ values: tenant, cluster, department, project."
+        explode: true
+        in: query
+        name: scope
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: "Filter results by project id. If scope filter is project, only\
+          \ assets from the specific project will be included in the response. Otherwise,\
+          \ the response will include project, department, cluster, tenant and system\
+          \ assets."
+        explode: true
+        in: query
+        name: projectId
+        required: false
+        schema:
+          format: int32
+          type: integer
+        style: form
+      - description: "Filter results by department id. If scope filter is department,\
+          \ only assets from the specific department will be included in the response.\
+          \ Otherwise, the response will include department, cluster, tenant and system\
+          \ assets."
+        explode: true
+        in: query
+        name: departmentId
+        required: false
+        schema:
+          example: "1"
+          type: string
+        style: form
+      - description: "Filter results by Universally Unique Identifier (UUID) of the\
+          \ cluster. If scope filter is cluster, only assets from the specific cluster\
+          \ will be included in the response. Otherwise, the response will include\
+          \ cluster, tenant and system assets."
+        explode: true
+        in: query
+        name: clusterId
+        required: false
+        schema:
+          example: d73a738f-fab3-430a-8fa3-5241493d7128
+          format: uuid
+          type: string
+        style: form
+      - description: Whether the query should include asset usage information as part
+          of the response.
+        explode: true
+        in: query
+        name: usageInfo
+        required: false
+        schema:
+          type: boolean
+        style: form
+      - description: "Include workload creation compliance information of an asset,\
+          \ for a given project, as part of the response. To check compliance, you\
+          \ need to provide both project id and workload type."
+        explode: true
+        in: query
+        name: complyToProject
+        required: false
+        schema:
+          format: int32
+          type: integer
+        style: form
+      - description: "Include workload creation compliance information of an asset,\
+          \ for a given workload type, as part of the response. To check compliance,\
+          \ you need to provide both project id and workload type."
+        explode: true
+        in: query
+        name: complyToWorkloadType
+        required: false
+        schema:
+          enum:
+          - Workspace
+          - Training
+          - Distributed
+          - Inference
+          - DistributedInference
+          type: string
+        style: form
+      - description: Whether the query should include asset status information as
+          part of the response.
+        explode: true
+        in: query
+        name: statusInfo
+        required: false
+        schema:
+          type: boolean
+        style: form
+      - description: Filter results by the ids of the assets. Provided value should
+          be a comma separated string of UUIDs.
+        explode: true
+        in: query
+        name: assetIds
+        required: false
+        schema:
+          example: "dbf4767e-2fa1-43b0-97a2-7c0cecda180b,550e8400-e29b-41d4-a716-44665544000a"
+          pattern: "^\\b(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})(?:,(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}))*\\\
+            b$"
+          type: string
+        style: form
+      - description: "Include workload creation compliance information of an asset,\
+          \ for a given replica type, as part of the response. To check compliance,\
+          \ you need to provide both project id and workload type. For distributed,\
+          \ replica type should be provided as well."
+        explode: true
+        in: query
+        name: complyToReplicaType
+        required: false
+        schema:
+          enum:
+          - Worker
+          - Master
+          - Leader
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OciListResponse'
+          description: Request completed successfully.
+        "401":
+          content:
+            application/json:
+              example:
+                code: 401
+                message: Issuer is not familiar.
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              example:
+                code: 403
+                message: You do not have sufficient permissions.
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Forbidden
+        "503":
+          content:
+            application/json:
+              example:
+                code: 503
+                message: Please try again in few minutes.
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: unexpected error
+      summary: List OCI assets.
+      tags:
+      - Oci
+      x-service: assets-service
+      x-test-coverage:
+      - control-plane/assets-service/pkg/services/api_datasources_service_test.go
+      - control-plane/assets-service/pkg/services/api_workloads_service_test.go
+      - control-plane/assets-service/pkg/services/api_oci_service_test.go
+      - e2e/src/test/suites/parallel/dataSource/dataSourceUI.test.ts
+      x-no-authorization: true
+    post:
+      description: Use to create an OCI image volume data source asset.
+      operationId: create_oci_asset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OciCreationRequest'
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OciAsset'
+          description: Request accepted successfully.
+        "400":
+          content:
+            application/json:
+              example:
+                code: 400
+                message: Required parameter is missing
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Bad request.
+        "401":
+          content:
+            application/json:
+              example:
+                code: 401
+                message: Issuer is not familiar.
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              example:
+                code: 403
+                message: You do not have sufficient permissions.
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              example:
+                code: 409
+                message: Resource with this name already exists
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The specified resource already exists
+        "503":
+          content:
+            application/json:
+              example:
+                code: 503
+                message: Please try again in few minutes.
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: unexpected error
+      summary: Create an OCI asset.
+      tags:
+      - Oci
+      x-service: assets-service
+      x-test-coverage:
+      - control-plane/assets-service/pkg/services/api_datasources_service_test.go
+      - control-plane/assets-service/pkg/services/api_workloads_service_test.go
+      - control-plane/assets-service/pkg/services/api_oci_service_test.go
+      - e2e/src/test/suites/parallel/dataSource/dataSourceUI.test.ts
+      x-no-authorization: true
+      x-audit: true
+  /api/v1/asset/datasource/oci/{AssetId}:
+    delete:
+      description: Use to delete an OCI image volume data source asset by id.
+      operationId: delete_oci_asset_by_id
+      parameters:
+      - description: Unique identifier of the asset.
+        explode: false
+        in: path
+        name: AssetId
+        required: true
+        schema:
+          format: uuid
+          minLength: 1
+          type: string
+        style: simple
+      responses:
+        "202":
+          content:
+            application/json:
+              example:
+                code: 202
+                message: Request has been accepted.
+              schema:
+                $ref: '#/components/schemas/HttpResponse'
+          description: Accepted.
+        "401":
+          content:
+            application/json:
+              example:
+                code: 401
+                message: Issuer is not familiar.
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              example:
+                code: 403
+                message: You do not have sufficient permissions.
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              example:
+                code: 404
+                message: Resource id not found.
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The specified resource was not found
+        "503":
+          content:
+            application/json:
+              example:
+                code: 503
+                message: Please try again in few minutes.
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: unexpected error
+      summary: Delete an OCI asset.
+      tags:
+      - Oci
+      x-service: assets-service
+      x-test-coverage:
+      - control-plane/assets-service/pkg/services/api_datasources_service_test.go
+      - control-plane/assets-service/pkg/services/api_workloads_service_test.go
+      - control-plane/assets-service/pkg/services/api_oci_service_test.go
+      - e2e/src/test/suites/parallel/dataSource/dataSourceUI.test.ts
+      x-authorize:
+        resource-type: oci-assets
+        action: delete
+      x-audit: true
+    get:
+      description: Retrieve the details of OCI image volume data source asset by id.
+      operationId: get_oci_asset_by_id
+      parameters:
+      - description: Unique identifier of the asset.
+        explode: false
+        in: path
+        name: AssetId
+        required: true
+        schema:
+          format: uuid
+          minLength: 1
+          type: string
+        style: simple
+      - description: Whether the query should include asset usage information as part
+          of the response.
+        explode: true
+        in: query
+        name: usageInfo
+        required: false
+        schema:
+          type: boolean
+        style: form
+      - description: "Include workload creation compliance information of an asset,\
+          \ for a given project, as part of the response. To check compliance, you\
+          \ need to provide both project id and workload type."
+        explode: true
+        in: query
+        name: complyToProject
+        required: false
+        schema:
+          format: int32
+          type: integer
+        style: form
+      - description: "Include workload creation compliance information of an asset,\
+          \ for a given workload type, as part of the response. To check compliance,\
+          \ you need to provide both project id and workload type."
+        explode: true
+        in: query
+        name: complyToWorkloadType
+        required: false
+        schema:
+          enum:
+          - Workspace
+          - Training
+          - Distributed
+          - Inference
+          - DistributedInference
+          type: string
+        style: form
+      - description: Whether the query should include asset status information as
+          part of the response.
+        explode: true
+        in: query
+        name: statusInfo
+        required: false
+        schema:
+          type: boolean
+        style: form
+      - description: "Include workload creation compliance information of an asset,\
+          \ for a given replica type, as part of the response. To check compliance,\
+          \ you need to provide both project id and workload type. For distributed,\
+          \ replica type should be provided as well."
+        explode: true
+        in: query
+        name: complyToReplicaType
+        required: false
+        schema:
+          enum:
+          - Worker
+          - Master
+          - Leader
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OciAsset'
+          description: Request completed successfully.
+        "401":
+          content:
+            application/json:
+              example:
+                code: 401
+                message: Issuer is not familiar.
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              example:
+                code: 403
+                message: You do not have sufficient permissions.
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              example:
+                code: 404
+                message: Resource id not found.
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The specified resource was not found
+        "503":
+          content:
+            application/json:
+              example:
+                code: 503
+                message: Please try again in few minutes.
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: unexpected error
+      summary: Get an OCI asset.
+      tags:
+      - Oci
+      x-service: assets-service
+      x-test-coverage:
+      - control-plane/assets-service/pkg/services/api_datasources_service_test.go
+      - control-plane/assets-service/pkg/services/api_workloads_service_test.go
+      - control-plane/assets-service/pkg/services/api_oci_service_test.go
+      - e2e/src/test/suites/parallel/dataSource/dataSourceUI.test.ts
+      x-authorize:
+        resource-type: oci-assets
+        action: read
+    put:
+      description: Use to update the details of an OCI image volume data source asset
+        by id.
+      operationId: update_oci_asset_by_id
+      parameters:
+      - description: Unique identifier of the asset.
+        explode: false
+        in: path
+        name: AssetId
+        required: true
+        schema:
+          format: uuid
+          minLength: 1
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OciUpdateRequest'
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OciAsset'
+          description: Request accepted successfully.
+        "401":
+          content:
+            application/json:
+              example:
+                code: 401
+                message: Issuer is not familiar.
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              example:
+                code: 403
+                message: You do not have sufficient permissions.
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              example:
+                code: 404
+                message: Resource id not found.
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The specified resource was not found
+        default:
+          content:
+            application/json:
+              example:
+                code: 503
+                message: Please try again in few minutes.
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: unexpected error
+      summary: Update an OCI asset.
+      tags:
+      - Oci
+      x-service: assets-service
+      x-test-coverage:
+      - control-plane/assets-service/pkg/services/api_datasources_service_test.go
+      - control-plane/assets-service/pkg/services/api_workloads_service_test.go
+      - control-plane/assets-service/pkg/services/api_oci_service_test.go
+      - e2e/src/test/suites/parallel/dataSource/dataSourceUI.test.ts
+      x-authorize:
+        resource-type: oci-assets
         action: update
       x-audit: true
   /v1/k8s/clusters/{clusterUuid}/workspaces:
@@ -11498,6 +12025,7 @@ components:
         - pvc
         - git
         - s3
+        - oci
         - configMap
         - secretVolume
         - dataVolume
@@ -19146,6 +19674,34 @@ components:
         path: /container/my-bucket
         accessKeyAssetId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         url: https://s3.amazonaws.com
+    OciAssetSpec:
+      example:
+        reference: reference
+        path: path
+        credentialId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        pullPolicy: Always
+      properties:
+        reference:
+          description: OCI image reference.
+          maxLength: 2048
+          minLength: 1
+          type: string
+        path:
+          description: Mount path inside the container.
+          maxLength: 4096
+          minLength: 1
+          type: string
+        pullPolicy:
+          $ref: '#/components/schemas/ImagePullPolicy'
+        credentialId:
+          description: ID of a shared docker-registry credential.
+          format: uuid
+          nullable: true
+          type: string
+      required:
+      - path
+      - reference
+      type: object
     DefaultMode:
       description: |
         File permission mode in octal string format. This value must be a 4-digit octal number, representing the default file mode when mounting a Secret or ConfigMap as a volume.
@@ -19243,6 +19799,7 @@ components:
       example:
         s3: "{}"
         git: "{}"
+        oci: "{}"
         dataVolume: "{}"
         nfs: "{}"
         config_map: "{}"
@@ -19273,6 +19830,11 @@ components:
         s3:
           allOf:
           - $ref: '#/components/schemas/S3AssetSpec'
+          nullable: true
+          type: object
+        oci:
+          allOf:
+          - $ref: '#/components/schemas/OciAssetSpec'
           nullable: true
           type: object
         config_map:
@@ -19327,6 +19889,7 @@ components:
         spec:
           s3: "{}"
           git: "{}"
+          oci: "{}"
           dataVolume: "{}"
           nfs: "{}"
           config_map: "{}"
@@ -19455,6 +20018,7 @@ components:
           spec:
             s3: "{}"
             git: "{}"
+            oci: "{}"
             dataVolume: "{}"
             nfs: "{}"
             config_map: "{}"
@@ -19562,6 +20126,7 @@ components:
           spec:
             s3: "{}"
             git: "{}"
+            oci: "{}"
             dataVolume: "{}"
             nfs: "{}"
             config_map: "{}"
@@ -21836,6 +22401,373 @@ components:
           $ref: '#/components/schemas/AssetUpdateRequest'
         spec:
           $ref: '#/components/schemas/S3AssetSpec'
+      required:
+      - meta
+      - spec
+    OciAsset:
+      example:
+        meta:
+          name: my-asset
+          scope: project
+          projectId: 4500001
+          id: a418ed33-9399-48c0-a890-122cadd13bfd
+          kind: s3
+          createdBy: test@run.ai
+          createdAt: 2023-02-23T14:25:36.707685Z
+          updatedBy: test@run.ai
+          updatedAt: 2023-02-23T14:25:36.707685Z
+          workloadSupportedTypes:
+            workspace: false
+            training: false
+            distributed: true
+            distFramework: TF
+        compliance:
+          reason:
+          - field: field
+            rule: min
+            details: details
+          - field: field
+            rule: min
+            details: details
+          imposed: true
+          compliance: true
+        usageTimes:
+          lastUsedByWorkload: 2000-01-23T04:56:07.000+00:00
+        spec:
+          reference: reference
+          path: path
+          credentialId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          pullPolicy: Always
+        usedBy:
+          assets:
+            compute:
+              name: my-asset
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            environment: "{}"
+            datasources:
+            - kind: null
+              name: my-asset
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              overrides:
+                containerPath: /container/directory
+            - kind: null
+              name: my-asset
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              overrides:
+                containerPath: /container/directory
+            environments:
+            - name: my-asset
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            - name: my-asset
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            computes:
+            - name: my-asset
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            - name: my-asset
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          inferences:
+          - name: my-workload-name
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            status: status
+          - name: my-workload-name
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            status: status
+          usedByDataVolumes: true
+          trainings:
+          - name: my-workload-name
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            status: status
+          - name: my-workload-name
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            status: status
+          distributed:
+          - name: my-workload-name
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            status: status
+          - name: my-workload-name
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            status: status
+          workspaces:
+          - name: my-workload-name
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            status: status
+          - name: my-workload-name
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            status: status
+        status:
+          message: message
+          issues:
+          - scopeId: scopeId
+            issue: ReplicationError
+            scopeType: system
+          - scopeId: scopeId
+            issue: ReplicationError
+            scopeType: system
+          url: url
+          status: Creating
+      properties:
+        meta:
+          $ref: '#/components/schemas/AssetMeta'
+        spec:
+          $ref: '#/components/schemas/OciAssetSpec'
+        usedBy:
+          $ref: '#/components/schemas/AssetUsageInfo'
+        usageTimes:
+          $ref: '#/components/schemas/UsageTimesInfo'
+        compliance:
+          $ref: '#/components/schemas/ComplianceInfo'
+        status:
+          $ref: '#/components/schemas/AssetClusterStatusInfo'
+      required:
+      - meta
+      - spec
+    OciListResponse:
+      example:
+        entries:
+        - meta:
+            name: my-asset
+            scope: project
+            projectId: 4500001
+            id: a418ed33-9399-48c0-a890-122cadd13bfd
+            kind: s3
+            createdBy: test@run.ai
+            createdAt: 2023-02-23T14:25:36.707685Z
+            updatedBy: test@run.ai
+            updatedAt: 2023-02-23T14:25:36.707685Z
+            workloadSupportedTypes:
+              workspace: false
+              training: false
+              distributed: true
+              distFramework: TF
+          compliance:
+            reason:
+            - field: field
+              rule: min
+              details: details
+            - field: field
+              rule: min
+              details: details
+            imposed: true
+            compliance: true
+          usageTimes:
+            lastUsedByWorkload: 2000-01-23T04:56:07.000+00:00
+          spec:
+            reference: reference
+            path: path
+            credentialId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            pullPolicy: Always
+          usedBy:
+            assets:
+              compute:
+                name: my-asset
+                id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              environment: "{}"
+              datasources:
+              - kind: null
+                name: my-asset
+                id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                overrides:
+                  containerPath: /container/directory
+              - kind: null
+                name: my-asset
+                id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                overrides:
+                  containerPath: /container/directory
+              environments:
+              - name: my-asset
+                id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              - name: my-asset
+                id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              computes:
+              - name: my-asset
+                id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              - name: my-asset
+                id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            inferences:
+            - name: my-workload-name
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              status: status
+            - name: my-workload-name
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              status: status
+            usedByDataVolumes: true
+            trainings:
+            - name: my-workload-name
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              status: status
+            - name: my-workload-name
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              status: status
+            distributed:
+            - name: my-workload-name
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              status: status
+            - name: my-workload-name
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              status: status
+            workspaces:
+            - name: my-workload-name
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              status: status
+            - name: my-workload-name
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              status: status
+          status:
+            message: message
+            issues:
+            - scopeId: scopeId
+              issue: ReplicationError
+              scopeType: system
+            - scopeId: scopeId
+              issue: ReplicationError
+              scopeType: system
+            url: url
+            status: Creating
+        - meta:
+            name: my-asset
+            scope: project
+            projectId: 4500001
+            id: a418ed33-9399-48c0-a890-122cadd13bfd
+            kind: s3
+            createdBy: test@run.ai
+            createdAt: 2023-02-23T14:25:36.707685Z
+            updatedBy: test@run.ai
+            updatedAt: 2023-02-23T14:25:36.707685Z
+            workloadSupportedTypes:
+              workspace: false
+              training: false
+              distributed: true
+              distFramework: TF
+          compliance:
+            reason:
+            - field: field
+              rule: min
+              details: details
+            - field: field
+              rule: min
+              details: details
+            imposed: true
+            compliance: true
+          usageTimes:
+            lastUsedByWorkload: 2000-01-23T04:56:07.000+00:00
+          spec:
+            reference: reference
+            path: path
+            credentialId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            pullPolicy: Always
+          usedBy:
+            assets:
+              compute:
+                name: my-asset
+                id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              environment: "{}"
+              datasources:
+              - kind: null
+                name: my-asset
+                id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                overrides:
+                  containerPath: /container/directory
+              - kind: null
+                name: my-asset
+                id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                overrides:
+                  containerPath: /container/directory
+              environments:
+              - name: my-asset
+                id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              - name: my-asset
+                id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              computes:
+              - name: my-asset
+                id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              - name: my-asset
+                id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            inferences:
+            - name: my-workload-name
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              status: status
+            - name: my-workload-name
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              status: status
+            usedByDataVolumes: true
+            trainings:
+            - name: my-workload-name
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              status: status
+            - name: my-workload-name
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              status: status
+            distributed:
+            - name: my-workload-name
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              status: status
+            - name: my-workload-name
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              status: status
+            workspaces:
+            - name: my-workload-name
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              status: status
+            - name: my-workload-name
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              status: status
+          status:
+            message: message
+            issues:
+            - scopeId: scopeId
+              issue: ReplicationError
+              scopeType: system
+            - scopeId: scopeId
+              issue: ReplicationError
+              scopeType: system
+            url: url
+            status: Creating
+      properties:
+        entries:
+          items:
+            $ref: '#/components/schemas/OciAsset'
+          type: array
+      required:
+      - entries
+    OciCreationRequest:
+      example:
+        meta:
+          name: my-asset
+          scope: project
+          projectId: 4500001
+          workloadSupportedTypes:
+            workspace: false
+            training: false
+            inference: false
+            distributed: true
+            distFramework: TF
+        spec:
+          reference: reference
+          path: path
+          credentialId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          pullPolicy: Always
+      properties:
+        meta:
+          $ref: '#/components/schemas/AssetCreationRequest'
+        spec:
+          $ref: '#/components/schemas/OciAssetSpec'
+      required:
+      - meta
+      - spec
+    OciUpdateRequest:
+      example:
+        meta:
+          name: my-asset
+        spec:
+          reference: reference
+          path: path
+          credentialId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          pullPolicy: Always
+      properties:
+        meta:
+          $ref: '#/components/schemas/AssetUpdateRequest'
+        spec:
+          $ref: '#/components/schemas/OciAssetSpec'
       required:
       - meta
       - spec
