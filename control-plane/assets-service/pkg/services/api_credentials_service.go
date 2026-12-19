@@ -1685,6 +1685,10 @@ func validateAssetVsCredentials(ctx context.Context, assetScope api.Scope, asset
 		return getError
 	}
 
+	return validateCredentialScope(ctx, assetScope, assetScopeId, credentials)
+}
+
+func validateCredentialScope(ctx context.Context, assetScope api.Scope, assetScopeId string, credentials *dbmodel.AssetMeta) *api.Error {
 	if assetScope == api.SCOPE_TENANT || assetScope == api.SCOPE_SYSTEM {
 		if credentials.Scope != assetScope {
 			return api.NewValidationError(fmt.Sprintf("%s scope asset must use %s scope %s", assetScope, assetScope, credentials.Kind))

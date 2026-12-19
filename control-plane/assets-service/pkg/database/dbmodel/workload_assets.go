@@ -12,6 +12,7 @@ type AssetsContainedInWorkload struct {
 	AssetsEnvironment  *EnvironmentAssetRec `gorm:"foreignKey:AssetId"`
 	AssetsCompute      *ComputeAssetRec     `gorm:"foreignKey:AssetId"`
 	AssetsS3           *S3AssetRec          `gorm:"foreignKey:AssetId"`
+	AssetsOci          *OciAssetRec         `gorm:"foreignKey:AssetId"`
 	AssetsPvc          *PVCAssetRec         `gorm:"foreignKey:AssetId"`
 	AssetsGit          *GitAssetRec         `gorm:"foreignKey:AssetId"`
 	AssetsHostPath     *HostPathAssetRec    `gorm:"foreignKey:AssetId"`

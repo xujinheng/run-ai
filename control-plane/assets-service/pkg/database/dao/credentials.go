@@ -53,6 +53,10 @@ func IdentifyCredentialAssets(assets []dbmodel.AssetsContainedInWorkload) []stri
 			if asset.AssetsS3 != nil && asset.AssetsS3.AccessKeyAssetId != nil {
 				credentialIds.Add(*asset.AssetsS3.AccessKeyAssetId)
 			}
+		case api.ASSETKIND_OCI:
+			if asset.AssetsOci != nil && asset.AssetsOci.CredentialId != nil {
+				credentialIds.Add(*asset.AssetsOci.CredentialId)
+			}
 		case api.ASSETKIND_GIT:
 			if asset.AssetsGit != nil && asset.AssetsGit.CredentialId != nil {
 				credentialIds.Add(*asset.AssetsGit.CredentialId)

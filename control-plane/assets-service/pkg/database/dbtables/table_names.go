@@ -42,6 +42,7 @@ const (
 	EnvironmentColumnRoutingMethodAgnostic = "agnostic"
 
 	TableNameAssetsS3        = "assets_s3"
+	TableNameAssetsOci       = "assets_oci"
 	S3ColumnAccessKeyAssetId = "access_key_asset_id"
 
 	TableNameAssetsGit       = "assets_git"
@@ -137,6 +138,7 @@ var TableToClean = map[string]string{
 	TableNameAssetsPVC:              AssetIdColumnName,
 	TableNameAssetsRegistry:         AssetIdColumnName,
 	TableNameAssetsS3:               AssetIdColumnName,
+	TableNameAssetsOci:              AssetIdColumnName,
 	TableNameAssetsSecretVolume:     AssetIdColumnName,
 	TableNameAssetsSpec:             AssetIdColumnName,
 	TableNameWorkloadSupportedTypes: AssetIdColumnName,
@@ -151,6 +153,7 @@ var TablesOfWorkloadAssets = []string{
 	TableNameAssetsEnvironment,
 	TableNameAssetsCompute,
 	TableNameAssetsS3,
+	TableNameAssetsOci,
 	TableNameAssetsGit,
 	TableNameAssetsNFS,
 	TableNameAssetsPVC,
@@ -170,6 +173,7 @@ var TablesOfSyncedAssets = []string{
 }
 
 var TableOfCredentials = []string{
+	TableNameAssetsDockerRegistry,
 	TableNameAssetsAccessKeys,
 	TableNameAssetsPassword,
 	TableNameAssetsGenericSecret,

@@ -24,6 +24,11 @@ properties:
     type: object
     allOf:
       - $ref: "../S3/S3AssetSpec.yaml"
+  oci:
+    nullable: true
+    type: object
+    allOf:
+      - $ref: "../Oci/OciAssetSpec.yaml"
   config_map:
     nullable: true
     type: object

@@ -40,6 +40,8 @@ func GetAssetModel(kind api.AssetKind) interface{} {
 		return &DockerRegistryRecord{}
 	case api.ASSETKIND_SECRET_VOLUME:
 		return &SecretAssetRec{}
+	case api.ASSETKIND_OCI:
+		return &OciAssetRec{}
 	case api.ASSETKIND_S3:
 		return &S3AssetRec{}
 	case api.ASSETKIND_NGC_API_KEY:

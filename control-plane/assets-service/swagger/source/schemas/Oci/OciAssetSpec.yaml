@@ -1,0 +1,22 @@
+type: object
+required:
+  - reference
+  - path
+properties:
+  reference:
+    description: OCI image reference.
+    type: string
+    minLength: 1
+    maxLength: 2048
+  path:
+    description: Mount path inside the container.
+    type: string
+    minLength: 1
+    maxLength: 4096
+  pullPolicy:
+    $ref: "../../../../../infra/openapi/docs/schemas/workloads_spec/container/ImagePullPolicy.yaml"
+  credentialId:
+    description: ID of a shared docker-registry credential.
+    type: string
+    format: uuid
+    nullable: true

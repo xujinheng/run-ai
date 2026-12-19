@@ -247,6 +247,28 @@ func LoadResponsePatchingPtrs(assets interface{}) map[string]ResponsePatchingPtr
 			Status:         &realEntry.Status,
 		}
 
+	case *api.OciListResponse:
+		for idx, entry := range realEntry.Entries {
+			idToPatchingPtrsMap[entry.Meta.Id] = ResponsePatchingPtrs{
+				Meta:           &realEntry.Entries[idx].Meta,
+				Spec:           &realEntry.Entries[idx].Spec,
+				UsedBy:         &realEntry.Entries[idx].UsedBy,
+				UsageTimes:     &realEntry.Entries[idx].UsageTimes,
+				ComplianceInfo: &realEntry.Entries[idx].Compliance,
+				Status:         &realEntry.Entries[idx].Status,
+			}
+		}
+
+	case *api.OciAsset:
+		idToPatchingPtrsMap[realEntry.Meta.Id] = ResponsePatchingPtrs{
+			Meta:           &realEntry.Meta,
+			Spec:           &realEntry.Spec,
+			UsedBy:         &realEntry.UsedBy,
+			UsageTimes:     &realEntry.UsageTimes,
+			ComplianceInfo: &realEntry.Compliance,
+			Status:         &realEntry.Status,
+		}
+
 	case []api.DatasourceListResponseEntry:
 		for idx, entry := range realEntry {
 			idToPatchingPtrsMap[entry.Meta.Id] = ResponsePatchingPtrs{

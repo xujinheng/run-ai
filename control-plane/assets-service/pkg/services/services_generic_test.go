@@ -276,6 +276,13 @@ func NewAssetKindTable(router chi.Router) []ginkgo.TableEntry {
 			supportsCleanup:    true,
 		}),
 
+		ginkgo.Entry(string(api.ASSETKIND_OCI), AssetTest{
+			kind: api.ASSETKIND_OCI, factory: NewOciTestFactory(router), url: urlOci,
+			testUsageInfo:      true,
+			testComplianceInfo: true,
+			supportsCleanup:    true,
+		}),
+
 		ginkgo.Entry(string(api.ASSETKIND_GIT), AssetTest{
 			kind: api.ASSETKIND_GIT, factory: NewGitTestFactory(router), url: urlGit,
 			testUsageInfo:      true,
@@ -382,6 +389,7 @@ type AssetSpec interface {
 		api.DockerRegistrySpec |
 		api.GitAssetSpec |
 		api.S3AssetSpec |
+		api.OciAssetSpec |
 		api.NfsAssetSpec |
 		api.PvcAssetSpec |
 		api.HostPathSpec |

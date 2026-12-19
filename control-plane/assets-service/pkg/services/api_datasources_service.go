@@ -81,6 +81,7 @@ func (s *DatasourcesApiService) ListDatasourceAssets(ctx context.Context, namePa
 		}, true},
 		{"git", s.addGitVolumes, true},
 		{"s3", s.addS3Volumes, true},
+		{"oci", s.addOciVolumes, true},
 		{"configMap", s.addConfigMapVolumes, true},
 		{"secretVolume", s.addSecretVolume, true},
 		{"dataVolume", s.addDataVolumes, includeDataVolumes},
@@ -308,6 +309,26 @@ func (s *DatasourcesApiService) addS3Volumes(ctx context.Context, result *api.Da
 		entries = append(entries, api.DatasourceListResponseEntry{
 			Meta: ds.Meta,
 			Spec: api.DatasourceListResponseAssetSpec{S3: &ds.Spec},
+		})
+	}
+
+	result.Entries = append(result.Entries, entries...)
+
+	return nil
+}
+
+func (s *DatasourcesApiService) addOciVolumes(ctx context.Context, result *api.DatasourceListResponse, queryParams *query_types.QueryParams) *api.Error {
+	volumes, actionError := dao.ListOciAssets(ctx, queryParams)
+	if actionError != nil {
+		return actionError
+	}
+
+	entries := make([]api.DatasourceListResponseEntry, 0)
+
+	for _, ds := range volumes.Entries {
+		entries = append(entries, api.DatasourceListResponseEntry{
+			Meta: ds.Meta,
+			Spec: api.DatasourceListResponseAssetSpec{Oci: &ds.Spec},
 		})
 	}
 

@@ -40,7 +40,7 @@ func TestDeleteAssetsByScope(t *testing.T) {
 	m.ExpectQuery(`SELECT id FROM assets_metadata WHERE project_id = ? AND kind = ? AND tenant_id = ? ORDER BY id ASC LIMIT ?`, "proj-1", "workload-template", int32(0), 100).Returns(assetIDBatch())
 	m.ExpectTransaction().Commit()
 
-	const kinds = 17
+	const kinds = 18
 	for i := 0; i < kinds; i++ {
 		m.ExpectTransaction().Begin()
 		m.ExpectQuery(assetMetaScopeSelect, dbtesting.AnyArg(), dbtesting.AnyArg(), dbtesting.AnyArg(), dbtesting.AnyArg()).Returns(assetIDBatch())

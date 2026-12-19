@@ -126,6 +126,10 @@ paths:
     $ref: './resources/S3.yaml'
   /api/v1/asset/datasource/s3/{AssetId}:
     $ref: './resources/S3ById.yaml'
+  /api/v1/asset/datasource/oci:
+    $ref: './resources/Oci.yaml'
+  /api/v1/asset/datasource/oci/{AssetId}:
+    $ref: './resources/OciById.yaml'
 
 
   /v1/k8s/clusters/{clusterUuid}/workspaces:

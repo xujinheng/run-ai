@@ -91,6 +91,7 @@ var _ = Describe("datasources specific tests", func() {
 		createHostPathAsset(buildRandomProjectHostPathAsset(differentProject), router, headerForAdmin(randoms))
 		createGitAsset(buildRandomProjectGit(randoms, nil), router, headerForAdmin(randoms))
 		createS3Asset(buildRandomProjectS3(randoms, nil), router, headerForAdmin(randoms))
+		createOciAsset(router, headerForAdmin(randoms), projectOci(randoms, nil))
 		createSecretVolumeAsset(&randoms.ClusterId, testing.BuildRandomProjectSecretVolumeAsset(randoms, nil), router, headerForAdmin(randoms))
 
 		nfsAsset = buildRandomTenantNFSAsset()
@@ -127,6 +128,7 @@ var _ = Describe("datasources specific tests", func() {
 				api.ASSETKIND_PVC:           {Expected: 1},
 				api.ASSETKIND_GIT:           {Expected: 1},
 				api.ASSETKIND_S3:            {Expected: 1},
+				api.ASSETKIND_OCI:           {Expected: 1},
 				api.ASSETKIND_CONFIG_MAP:    {Expected: 1},
 				api.ASSETKIND_SECRET_VOLUME: {Expected: 1},
 			})
@@ -152,6 +154,7 @@ var _ = Describe("datasources specific tests", func() {
 				api.ASSETKIND_PVC:           {Expected: 1},
 				api.ASSETKIND_GIT:           {Expected: 1},
 				api.ASSETKIND_S3:            {Expected: 1},
+				api.ASSETKIND_OCI:           {Expected: 1},
 				api.ASSETKIND_CONFIG_MAP:    {Expected: 1},
 				api.ASSETKIND_SECRET_VOLUME: {Expected: 1},
 			})
@@ -237,6 +240,7 @@ var _ = Describe("datasources specific tests", func() {
 				api.ASSETKIND_PVC:           {"pvc-nfs-s3": false},
 				api.ASSETKIND_GIT:           {"volume-nfs-git": false},
 				api.ASSETKIND_S3:            {"pvc-nfs-s3": false},
+				api.ASSETKIND_OCI:           {},
 				api.ASSETKIND_CONFIG_MAP:    {"configmap-secret-volume": false},
 				api.ASSETKIND_SECRET_VOLUME: {"configmap-secret-volume": false},
 			}
@@ -410,6 +414,7 @@ var _ = Describe("datasources specific tests", func() {
 				{"pvc", api.ASSETKIND_PVC},
 				{"git", api.ASSETKIND_GIT},
 				{"s3", api.ASSETKIND_S3},
+				{"oci", api.ASSETKIND_OCI},
 				{"configMap", api.ASSETKIND_CONFIG_MAP},
 				{"secretVolume", api.ASSETKIND_SECRET_VOLUME},
 			}

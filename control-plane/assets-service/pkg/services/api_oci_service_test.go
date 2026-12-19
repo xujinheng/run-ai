@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/dsx-ai-factory/run-ai/control-plane/assets-service/pkg/clients/org_unit"
+	"github.com/dsx-ai-factory/run-ai/runai-application-packages/datastructs"
 	"github.com/google/uuid"
 
 	policies "github.com/dsx-ai-factory/run-ai/control-plane/workloads-and-policies/clients/policies"
@@ -36,45 +37,18 @@ const (
 	urlOci = "/api/v1/asset/datasource/oci"
 )
 
-// Local JSON shapes: OpenAPI OCI CRUD types are not generated yet.
-type ociAssetSpec struct {
-	Reference    *string `json:"reference,omitempty"`
-	Path         *string `json:"path,omitempty"`
-	PullPolicy   *string `json:"pullPolicy,omitempty"`
-	CredentialId *string `json:"credentialId,omitempty"`
-}
-
-type ociCreationRequest struct {
-	Meta api.AssetCreationRequest `json:"meta"`
-	Spec ociAssetSpec             `json:"spec"`
-}
-
-type ociUpdateRequest struct {
-	Meta api.AssetUpdateRequest `json:"meta"`
-	Spec ociAssetSpec           `json:"spec"`
-}
-
-type ociAsset struct {
-	Meta api.AssetMeta `json:"meta"`
-	Spec ociAssetSpec  `json:"spec"`
-}
-
-type ociListResponse struct {
-	Entries []ociAsset `json:"entries"`
-}
-
-func tenantPublicOci(name string) ociCreationRequest {
-	return ociCreationRequest{
+func tenantPublicOci(name string) api.OciCreationRequest {
+	return api.OciCreationRequest{
 		Meta: api.AssetCreationRequest{Name: name, Scope: api.SCOPE_TENANT},
-		Spec: ociAssetSpec{
-			Reference:  convutils.Ref("harbor.local/models/phi:latest"),
-			Path:       convutils.Ref("/models"),
-			PullPolicy: convutils.Ref("IfNotPresent"),
+		Spec: api.OciAssetSpec{
+			Reference:  "harbor.local/models/phi:latest",
+			Path:       "/models",
+			PullPolicy: convutils.Ref(api.IMAGEPULLPOLICY_IF_NOT_PRESENT),
 		},
 	}
 }
 
-func projectOci(randoms *testutils.RandomValues, credentialId *string) ociCreationRequest {
+func projectOci(randoms *testutils.RandomValues, credentialId *string) api.OciCreationRequest {
 	req := tenantPublicOci(testutils.RandString(8))
 	req.Meta.Scope = api.SCOPE_PROJECT
 	req.Meta.ProjectId = convutils.Ref(int32(randoms.ProjectId))
@@ -97,13 +71,18 @@ func serveAsset(router chi.Router, method, url string, header *http.Header, payl
 	return resp
 }
 
-func createOciAsset(router chi.Router, header *http.Header, payload ociCreationRequest) ociAsset {
+func createOciAsset(router chi.Router, header *http.Header, payload api.OciCreationRequest) api.OciAsset {
+	asset, _ := postOciAsset(router, header, payload)
+	return asset
+}
+
+func postOciAsset(router chi.Router, header *http.Header, payload api.OciCreationRequest) (api.OciAsset, []byte) {
 	resp := serveAsset(router, http.MethodPost, urlOci, header, payload)
 	Expect(resp.Code).To(Equal(http.StatusAccepted), resp.Body.String())
-	var created ociAsset
+	var created api.OciAsset
 	Expect(json.Unmarshal(resp.Body.Bytes(), &created)).To(Succeed())
 	Expect(created.Meta.Kind).To(Equal(api.ASSETKIND_OCI))
-	return created
+	return created, resp.Body.Bytes()
 }
 
 func flattenAsset(router chi.Router, randoms *testutils.RandomValues, assetId string, workloadType api.WorkloadType) api.AssetFlatResponse {
@@ -153,6 +132,25 @@ var _ = Describe("oci specific tests", func() {
 		})
 	})
 
+	DescribeTable("rejects invalid OCI specs on create and update", func(spec api.OciAssetSpec) {
+		req := tenantPublicOci(testutils.RandString(8))
+		asset := createOciAsset(router, headerForAdmin(randoms), req)
+		req.Meta.Name = testutils.RandString(8)
+		req.Spec = spec
+		resp := serveAsset(router, http.MethodPost, urlOci, headerForAdmin(randoms), req)
+		Expect(resp.Code).To(Equal(http.StatusBadRequest), resp.Body.String())
+		update := api.OciUpdateRequest{Meta: api.AssetUpdateRequest{Name: asset.Meta.Name}, Spec: spec}
+		resp = serveAsset(router, http.MethodPut, urlOci+"/"+asset.Meta.Id, headerForAdmin(randoms), update)
+		Expect(resp.Code).To(Equal(http.StatusBadRequest), resp.Body.String())
+	},
+		Entry("empty reference", api.OciAssetSpec{Path: "/model"}),
+		Entry("empty path", api.OciAssetSpec{Reference: "image"}),
+		Entry("long reference", api.OciAssetSpec{Reference: strings.Repeat("x", 2049), Path: "/model"}),
+		Entry("long path", api.OciAssetSpec{Reference: "image", Path: strings.Repeat("x", 4097)}),
+		Entry("invalid pull policy", api.OciAssetSpec{Reference: "image", Path: "/model", PullPolicy: convutils.Ref(api.ImagePullPolicy("invalid"))}),
+		Entry("invalid credential ID", api.OciAssetSpec{Reference: "image", Path: "/model", CredentialId: convutils.Ref("invalid")}),
+	)
+
 	Context("public OCI lifecycle at tenant scope", func() {
 		It("creates, lists, updates, and deletes a public OCI asset", func() {
 			name := testutils.RandString(8)
@@ -164,16 +162,16 @@ var _ = Describe("oci specific tests", func() {
 
 			got := serveAsset(router, http.MethodGet, fmt.Sprintf("%s/%s", urlOci, created.Meta.Id), headerForAdmin(randoms), nil)
 			Expect(got.Code).To(Equal(http.StatusOK), got.Body.String())
-			var fetched ociAsset
+			var fetched api.OciAsset
 			Expect(json.Unmarshal(got.Body.Bytes(), &fetched)).To(Succeed())
 			Expect(fetched.Spec.Reference).To(Equal(created.Spec.Reference))
 			Expect(fetched.Spec.Path).To(Equal(created.Spec.Path))
 
 			listed := serveAsset(router, http.MethodGet, urlOci, headerForAdmin(randoms), nil)
 			Expect(listed.Code).To(Equal(http.StatusOK), listed.Body.String())
-			var listResp ociListResponse
+			var listResp api.OciListResponse
 			Expect(json.Unmarshal(listed.Body.Bytes(), &listResp)).To(Succeed())
-			Expect(listResp.Entries).To(ContainElement(WithTransform(func(e ociAsset) string { return e.Meta.Id }, Equal(created.Meta.Id))))
+			Expect(listResp.Entries).To(ContainElement(WithTransform(func(e api.OciAsset) string { return e.Meta.Id }, Equal(created.Meta.Id))))
 
 			agg := serveAsset(router, http.MethodGet, urlDatasource, headerForAdmin(randoms), nil)
 			Expect(agg.Code).To(Equal(http.StatusOK), agg.Body.String())
@@ -183,18 +181,19 @@ var _ = Describe("oci specific tests", func() {
 			for _, entry := range ds.Entries {
 				if entry.Meta.Id == created.Meta.Id {
 					Expect(entry.Meta.Kind).To(Equal(api.ASSETKIND_OCI))
+					Expect(entry.Spec.Oci).To(HaveValue(Equal(created.Spec)))
 					found = true
 				}
 			}
 			Expect(found).To(BeTrue())
 
 			updatedName := name + "-upd"
-			update := ociUpdateRequest{
+			update := api.OciUpdateRequest{
 				Meta: api.AssetUpdateRequest{Name: updatedName},
-				Spec: ociAssetSpec{
-					Reference:  convutils.Ref("harbor.local/models/phi:v2"),
-					Path:       convutils.Ref("/mnt/model"),
-					PullPolicy: convutils.Ref("Always"),
+				Spec: api.OciAssetSpec{
+					Reference:  "harbor.local/models/phi:v2",
+					Path:       "/mnt/model",
+					PullPolicy: convutils.Ref(api.IMAGEPULLPOLICY_ALWAYS),
 				},
 			}
 			upd := serveAsset(router, http.MethodPut, fmt.Sprintf("%s/%s", urlOci, created.Meta.Id), headerForAdmin(randoms), update)
@@ -204,9 +203,9 @@ var _ = Describe("oci specific tests", func() {
 			Expect(got.Code).To(Equal(http.StatusOK), got.Body.String())
 			Expect(json.Unmarshal(got.Body.Bytes(), &fetched)).To(Succeed())
 			Expect(fetched.Meta.Name).To(Equal(updatedName))
-			Expect(*fetched.Spec.Reference).To(Equal("harbor.local/models/phi:v2"))
-			Expect(*fetched.Spec.Path).To(Equal("/mnt/model"))
-			Expect(*fetched.Spec.PullPolicy).To(Equal("Always"))
+			Expect(fetched.Spec.Reference).To(Equal("harbor.local/models/phi:v2"))
+			Expect(fetched.Spec.Path).To(Equal("/mnt/model"))
+			Expect(*fetched.Spec.PullPolicy).To(Equal(api.IMAGEPULLPOLICY_ALWAYS))
 
 			del := serveAsset(router, http.MethodDelete, fmt.Sprintf("%s/%s", urlOci, created.Meta.Id), headerForAdmin(randoms), nil)
 			Expect(del.Code).To(Equal(http.StatusAccepted), del.Body.String())
@@ -231,8 +230,8 @@ var _ = Describe("oci specific tests", func() {
 			Expect(flat.Worker.Storage.Oci).NotTo(BeNil())
 			Expect(*flat.Worker.Storage.Oci).To(HaveLen(1))
 			oci := (*flat.Worker.Storage.Oci)[0]
-			Expect(oci.Reference).To(Equal(created.Spec.Reference))
-			Expect(oci.Path).To(Equal(created.Spec.Path))
+			Expect(oci.Reference).To(HaveValue(Equal(created.Spec.Reference)))
+			Expect(oci.Path).To(HaveValue(Equal(created.Spec.Path)))
 			Expect(oci.PullPolicy).To(HaveValue(Equal(api.IMAGEPULLPOLICY_IF_NOT_PRESENT)))
 			Expect(convutils.Deref(oci.ImagePullSecret, "")).To(BeEmpty())
 		})
@@ -292,9 +291,9 @@ var _ = Describe("oci specific tests", func() {
 
 		It("rejects updating a public project OCI asset to a wrong-kind or private credential", func() {
 			created := createOciAsset(router, headerForAdmin(randoms), projectOci(randoms, nil))
-			update := ociUpdateRequest{
+			update := api.OciUpdateRequest{
 				Meta: api.AssetUpdateRequest{Name: created.Meta.Name},
-				Spec: ociAssetSpec{
+				Spec: api.OciAssetSpec{
 					Reference:  created.Spec.Reference,
 					Path:       created.Spec.Path,
 					PullPolicy: created.Spec.PullPolicy,
@@ -320,3 +319,73 @@ var _ = Describe("oci specific tests", func() {
 		})
 	})
 })
+
+type OciTestFactory struct {
+	_      AssetTestFactory
+	router chi.Router
+}
+
+func NewOciTestFactory(router chi.Router) *OciTestFactory {
+	return &OciTestFactory{router: router}
+}
+
+func (c *OciTestFactory) unmarshalList(bytes []byte) []api.AssetMeta {
+	var listAllResp api.OciListResponse
+	ans := make([]api.AssetMeta, 0)
+	err := json.Unmarshal(bytes, &listAllResp)
+	Expect(err).To(BeNil())
+	for _, val := range listAllResp.Entries {
+		ans = append(ans, val.Meta)
+	}
+	return ans
+}
+
+func (c *OciTestFactory) marshalCreationReq(meta api.AssetCreationRequest) string {
+	req := tenantPublicOci(meta.Name)
+	req.Meta = meta
+	payload, err := json.Marshal(req)
+	Expect(err).To(Succeed())
+	return string(payload)
+}
+
+func (c *OciTestFactory) marshalUpdateReq(origPayload []byte) string {
+	var orig api.OciAsset
+	Expect(json.Unmarshal(origPayload, &orig)).To(Succeed())
+	orig.Spec.Reference = "harbor.local/models/phi:v2"
+	payload, err := json.Marshal(api.OciUpdateRequest{Meta: api.AssetUpdateRequest{Name: testutils.RandString(5)}, Spec: orig.Spec})
+	Expect(err).To(Succeed())
+	return string(payload)
+}
+
+func (c *OciTestFactory) create(header *http.Header, meta api.AssetCreationRequest) (api.AssetMeta, []byte, []byte) {
+	meta.Name = testutils.RandString(8)
+	req := tenantPublicOci(meta.Name)
+	req.Meta = meta
+	asset, payload := postOciAsset(c.router, header, req)
+	return asset.Meta, payload, nil
+}
+
+func (c *OciTestFactory) createSystemBasedAsset(randoms *testutils.RandomValues, header *http.Header) (api.AssetMeta, []byte, []byte) {
+	return c.create(header, api.AssetCreationRequest{Scope: api.SCOPE_SYSTEM})
+}
+
+func (c *OciTestFactory) createTenantBasedAsset(randoms *testutils.RandomValues, header *http.Header) (api.AssetMeta, []byte, []byte) {
+	return c.create(header, api.AssetCreationRequest{Scope: api.SCOPE_TENANT})
+}
+
+func (c *OciTestFactory) createProjectBasedAsset(randoms *testutils.RandomValues, header *http.Header) (api.AssetMeta, []byte, []byte) {
+	return c.create(header, api.AssetCreationRequest{Scope: api.SCOPE_PROJECT, ProjectId: convutils.Ref(int32(randoms.ProjectId))})
+}
+
+func (c *OciTestFactory) createClusterBasedAsset(randoms *testutils.RandomValues, header *http.Header) (api.AssetMeta, []byte, []byte) {
+	return c.create(header, api.AssetCreationRequest{Scope: api.SCOPE_CLUSTER, ClusterId: convutils.Ref(randoms.ClusterId)})
+}
+
+func (c *OciTestFactory) createDepartmentBasedAsset(randoms *testutils.RandomValues, header *http.Header) (api.AssetMeta, []byte, []byte) {
+	return c.create(header, api.AssetCreationRequest{Scope: api.SCOPE_DEPARTMENT, DepartmentId: convutils.Ref(randoms.DepartmentId)})
+}
+
+func (c *OciTestFactory) validateListContent(listRequest *http.Request, expectedUsedBy datastructs.Set[string], createdSpecs ...[]byte) {
+	tg := GenericTest[api.OciAssetSpec]{}
+	tg.validateListContent(c.router, listRequest, expectedUsedBy, createdSpecs)
+}
