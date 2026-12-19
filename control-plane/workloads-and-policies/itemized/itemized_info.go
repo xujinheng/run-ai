@@ -35,6 +35,7 @@ const (
 	ConfigMapPrefix            = "config-map"
 	SecretStoragePrefix        = "secret"
 	EmptyDirPrefix             = "empty-dir"
+	OciPrefix                  = "oci"
 )
 
 var distributedJsonCracker = jsonutils.NewJsonCracker(policyApi.DistributedPolicyDefaultsV2{})
@@ -116,6 +117,7 @@ var itemizedFields = map[string]ItemizedFieldsInfo{
 	convutils.DotUs(storageSection, storageJsonCracker.NameOf(&storageJsonCracker.Struct().SecretVolume)):    *optionalName.WithPrefix(SecretStoragePrefix),
 	convutils.DotUs(storageSection, storageJsonCracker.NameOf(&storageJsonCracker.Struct().DataVolume)):      *optionalId.WithPrefix(DataVolumePrefix),
 	convutils.DotUs(storageSection, storageJsonCracker.NameOf(&storageJsonCracker.Struct().EmptyDirVolume)):  *optionalName.WithPrefix(EmptyDirPrefix),
+	convutils.DotUs(storageSection, storageJsonCracker.NameOf(&storageJsonCracker.Struct().Oci)):             *optionalName.WithPrefix(OciPrefix),
 
 	// Distributed inference leader storage fields
 	convutils.DotUs(leaderPrefix, convutils.DotUs(distributedInferenceLeaderWorkerJsonCracker.NameOf(&distributedInferenceLeaderWorkerJsonCracker.Struct().Storage),

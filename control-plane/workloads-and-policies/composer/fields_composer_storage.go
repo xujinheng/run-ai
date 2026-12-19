@@ -585,3 +585,50 @@ func ValidatePathSyntax(path *string) *workloadsApi.Error {
 
 	return nil
 }
+
+func (fc *FieldsComposer) ComposeOci(prefix string, src []workloadsApi.OciInstance,
+	target any, setter FnMapToOciSetter, cookie any, pullSecrets *[]string,
+) func() *workloadsApi.Error {
+	return func() *workloadsApi.Error {
+		if len(src) == 0 {
+			return nil
+		}
+		entries := make(map[string]*workloadsApi.OciInstance)
+		for _, instance := range src {
+			itemId := fc.ItemizedNumbering.Compose(prefix, instance.Name.Get(), nil, false)
+			if instance.GetExclude() {
+				entries[itemId] = nil
+				continue
+			}
+			if strings.TrimSpace(instance.GetReference()) == "" && !fc.Options.IgnoreMissingValues {
+				return workloadsApi.NewError(http.StatusBadRequest, "storage.oci.reference is mandatory")
+			}
+			if strings.TrimSpace(instance.GetPath()) == "" && !fc.Options.IgnoreMissingValues {
+				return workloadsApi.NewError(http.StatusBadRequest, "storage.oci.path is mandatory")
+			}
+			if policy := instance.PullPolicy.Get(); policy != nil && !policy.IsValid() {
+				return workloadsApi.NewError(http.StatusBadRequest, "invalid storage.oci.pullPolicy")
+			}
+			entries[itemId] = &instance
+		}
+
+		for _, key := range SortedMapKeys(entries) {
+			instance := entries[key]
+			if instance != nil && strings.TrimSpace(instance.GetImagePullSecret()) != "" {
+				*pullSecrets = append(*pullSecrets, instance.GetImagePullSecret())
+			}
+		}
+		return setter(entries, target, cookie)
+	}
+}
+
+func (fc *FieldsComposer) ComposeOciPullSecrets(src *[]string,
+	target any, setter FnArraySetter, cookie any,
+) func() *workloadsApi.Error {
+	return func() *workloadsApi.Error {
+		if len(*src) == 0 {
+			return nil
+		}
+		return setter(*src, target, cookie)
+	}
+}

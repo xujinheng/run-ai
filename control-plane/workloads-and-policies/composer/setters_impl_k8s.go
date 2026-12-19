@@ -1183,3 +1183,53 @@ func StringToSeccompProfile(src *string, target any, _ any) *workloadsApi.Error 
 	}
 	return nil
 }
+
+func MapOciToK8sVol(src map[string]*workloadsApi.OciInstance, target any, _ any) *workloadsApi.Error {
+	dst, ok := target.(*VolumesAndMounts)
+	if !ok || dst == nil {
+		return workloadsApi.NewError(http.StatusInternalServerError, fmt.Sprintf("MapOciToK8sVol: expected non-nil *VolumesAndMounts, got %T", target))
+	}
+	for _, key := range SortedMapKeys(src) {
+		instance := src[key]
+		if instance == nil {
+			continue
+		}
+		policy := corev1.PullIfNotPresent
+		if value := instance.PullPolicy.Get(); value != nil {
+			policy = corev1.PullPolicy(*value)
+		}
+		dst.Volume = append(dst.Volume, corev1.Volume{
+			Name: key,
+			VolumeSource: corev1.VolumeSource{
+				Image: &corev1.ImageVolumeSource{Reference: instance.GetReference(), PullPolicy: policy},
+			},
+		})
+		dst.VolumeMount = append(dst.VolumeMount, corev1.VolumeMount{
+			Name: key, MountPath: instance.GetPath(), ReadOnly: true,
+		})
+	}
+	return nil
+}
+
+func MergeImagePullSecrets(src []string, target any, _ any) *workloadsApi.Error {
+	dst, ok := target.(*[]corev1.LocalObjectReference)
+	if !ok || dst == nil {
+		return workloadsApi.NewError(http.StatusInternalServerError, fmt.Sprintf("MergeImagePullSecrets: expected non-nil *[]corev1.LocalObjectReference, got %T", target))
+	}
+	seen := make(map[string]bool, len(*dst)+len(src))
+	merged := (*dst)[:0]
+	for _, secret := range *dst {
+		if !seen[secret.Name] {
+			merged = append(merged, secret)
+			seen[secret.Name] = true
+		}
+	}
+	for _, name := range src {
+		if !seen[name] {
+			merged = append(merged, corev1.LocalObjectReference{Name: name})
+			seen[name] = true
+		}
+	}
+	*dst = merged
+	return nil
+}
