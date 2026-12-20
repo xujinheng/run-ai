@@ -71,6 +71,13 @@ var TemplatesEdit = models.PermissionSet{
 			Delete:       true,
 		},
 		{
+			ResourceType: api.RESOURCETYPE_OCI_ASSETS,
+			Create:       true,
+			Read:         true,
+			Update:       true,
+			Delete:       true,
+		},
+		{
 			ResourceType: api.RESOURCETYPE_REGISTRIES,
 			Create:       true,
 			Read:         true,

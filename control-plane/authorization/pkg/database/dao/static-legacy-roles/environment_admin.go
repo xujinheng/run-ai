@@ -101,6 +101,10 @@ var EnvironmentAdmin = models.Role{
 			Read:         true,
 		},
 		{
+			ResourceType: api.RESOURCETYPE_OCI_ASSETS,
+			Read:         true,
+		},
+		{
 			ResourceType: api.RESOURCETYPE_COMPUTE_RESOURCES,
 			Read:         true,
 		},

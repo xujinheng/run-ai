@@ -131,6 +131,10 @@ var MLEngineer = models.Role{
 			Read:         true,
 		},
 		{
+			ResourceType: api.RESOURCETYPE_OCI_ASSETS,
+			Read:         true,
+		},
+		{
 			ResourceType: api.RESOURCETYPE_SECRET_VOLUME_ASSETS,
 			Read:         true,
 		},

@@ -57,6 +57,8 @@
 
 * `S3_ASSETS` (value: `"s3-assets"`)
 
+* `OCI_ASSETS` (value: `"oci-assets"`)
+
 * `COMPUTE_RESOURCES` (value: `"compute-resources"`)
 
 * `RESOURCE_CLAIM_TEMPLATES` (value: `"resource-claim-templates"`)

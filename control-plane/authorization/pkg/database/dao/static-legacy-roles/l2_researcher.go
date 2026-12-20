@@ -103,6 +103,10 @@ var ResearcherL1 = models.Role{
 			Read:         true,
 		},
 		{
+			ResourceType: api.RESOURCETYPE_OCI_ASSETS,
+			Read:         true,
+		},
+		{
 			ResourceType: api.RESOURCETYPE_CREDENTIALS,
 			Read:         true,
 		},

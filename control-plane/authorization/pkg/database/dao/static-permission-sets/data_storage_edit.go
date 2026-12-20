@@ -64,6 +64,13 @@ var DataStorageEdit = models.PermissionSet{
 			Delete:       true,
 		},
 		{
+			ResourceType: api.RESOURCETYPE_OCI_ASSETS,
+			Create:       true,
+			Read:         true,
+			Update:       true,
+			Delete:       true,
+		},
+		{
 			ResourceType: api.RESOURCETYPE_DATAVOLUMES,
 			Create:       true,
 			Read:         true,

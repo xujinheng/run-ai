@@ -78,6 +78,10 @@ var TrainingEdit = models.PermissionSet{
 			Read:         true,
 		},
 		{
+			ResourceType: api.RESOURCETYPE_OCI_ASSETS,
+			Read:         true,
+		},
+		{
 			ResourceType: api.RESOURCETYPE_DATAVOLUMES,
 			Read:         true,
 		},
