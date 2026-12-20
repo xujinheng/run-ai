@@ -1,0 +1,5 @@
+description: OCI images to mount in the workload.
+type: array
+items:
+  $ref: "./OciInstance.yaml"
+nullable: true

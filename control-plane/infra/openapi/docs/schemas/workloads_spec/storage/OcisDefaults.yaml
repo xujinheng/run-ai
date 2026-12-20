@@ -1,0 +1,7 @@
+properties:
+  attributes:
+    $ref: "./OciInstance.yaml"
+  instances:
+    $ref: "./OciItems.yaml"
+nullable: true
+type: object

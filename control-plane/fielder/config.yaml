@@ -1428,6 +1428,23 @@ fields:
         spec: workflows/WorkflowS3Items.yaml
         targets:
           - WorkflowStorageProfileSpec
+  oci:
+    name: "storage.oci"
+    variants:
+      - spec: storage/OciItems.yaml
+        defaults: storage/OcisDefaults.yaml
+        rules: storage/OcisRules.yaml
+        targets:
+          - SupersetSpec
+          - SupersetDefaults
+          - SupersetRules
+          - InferenceSpec
+          - InferenceTemplateSpec
+          - InferenceDefaults
+          - InferenceRules
+          - StorageFieldsSpec
+          - StorageFieldsDefaults
+          - StorageFieldsRules
   nimCache:
     name: "modelStore.nimCache"
     variants:

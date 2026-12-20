@@ -729,7 +729,7 @@ var _ = Describe("GetTest", func() {
 				},
 				Policy: &api.WorkspacePolicyDefaultsAndRulesV2{
 					Defaults: &api.WorkspacePolicyDefaultsV2{
-						Storage: &api.SupersetDefaultsAllOfStorage{
+						Storage: &api.TrainingPolicyDefaultsV2AllOfStorage{
 							HostPath: &api.HostPathsDefaults{
 								Instances: &[]api.HostPathInstance{
 									{
@@ -751,7 +751,7 @@ var _ = Describe("GetTest", func() {
 				},
 				Policy: &api.WorkspacePolicyDefaultsAndRulesV2{
 					Defaults: &api.WorkspacePolicyDefaultsV2{
-						Storage: &api.SupersetDefaultsAllOfStorage{
+						Storage: &api.TrainingPolicyDefaultsV2AllOfStorage{
 							HostPath: &api.HostPathsDefaults{
 								Instances: &[]api.HostPathInstance{
 									{
@@ -773,7 +773,7 @@ var _ = Describe("GetTest", func() {
 				},
 				Policy: &api.TrainingPolicyDefaultsAndRulesV2{
 					Defaults: &api.TrainingPolicyDefaultsV2{
-						Storage: &api.SupersetDefaultsAllOfStorage{
+						Storage: &api.TrainingPolicyDefaultsV2AllOfStorage{
 							HostPath: &api.HostPathsDefaults{
 								Instances: &[]api.HostPathInstance{
 									{
@@ -795,7 +795,7 @@ var _ = Describe("GetTest", func() {
 				},
 				Policy: &api.TrainingPolicyDefaultsAndRulesV2{
 					Defaults: &api.TrainingPolicyDefaultsV2{
-						Storage: &api.SupersetDefaultsAllOfStorage{
+						Storage: &api.TrainingPolicyDefaultsV2AllOfStorage{
 							HostPath: &api.HostPathsDefaults{
 								Instances: &[]api.HostPathInstance{
 									{

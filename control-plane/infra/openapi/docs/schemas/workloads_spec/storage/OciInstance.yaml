@@ -1,0 +1,17 @@
+allOf:
+  - $ref: "./StorageInstanceName.yaml"
+  - $ref: "./OciCommon.yaml"
+  - type: object
+    nullable: true
+    properties:
+      imagePullSecret:
+        description: Name of the secret containing credentials to pull the OCI image.
+        type: string
+        minLength: 1
+        maxLength: 253
+        example: my-image-pull-secret
+        nullable: true
+        pattern: "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"
+  - $ref: "../ExcludeField.yaml"
+nullable: true
+type: object

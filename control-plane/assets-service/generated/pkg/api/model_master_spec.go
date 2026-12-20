@@ -190,8 +190,8 @@ type MasterSpec struct {
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
 
 	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
-	//Storage *SupersetSpecAllOfStorage `json:"storage,omitempty"`
-	Storage *SupersetSpecAllOfStorage `json:"storage,omitempty" gorm:"serializer:json; type:jsonb;"`
+	//Storage *MasterSpecStorage `json:"storage,omitempty"`
+	Storage *MasterSpecStorage `json:"storage,omitempty" gorm:"serializer:json; type:jsonb;"`
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
 
 	// Indicates if the job should be terminated by the system after it has been preempted.
@@ -308,7 +308,7 @@ func AssertMasterSpecRequired(obj MasterSpec) error {
 		}
 	}
 	if obj.Storage != nil {
-		if err := AssertSupersetSpecAllOfStorageRequired(*obj.Storage); err != nil {
+		if err := AssertMasterSpecStorageRequired(*obj.Storage); err != nil {
 			return err
 		}
 	}
@@ -636,7 +636,7 @@ func AssertMasterSpecConstraints(obj MasterSpec) error {
 
 	//////////////////////// RUNAI END //////////////////////////
 	if obj.Storage != nil {
-		if err := AssertSupersetSpecAllOfStorageConstraints(*obj.Storage); err != nil {
+		if err := AssertMasterSpecStorageConstraints(*obj.Storage); err != nil {
 			return err
 		}
 	}

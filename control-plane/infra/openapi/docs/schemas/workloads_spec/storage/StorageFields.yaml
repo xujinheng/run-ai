@@ -17,6 +17,8 @@ properties:
     $ref: ./HostPathItems.yaml
   nfs:
     $ref: ./NfsItems.yaml
+  oci:
+    $ref: ./OciItems.yaml
   pvc:
     $ref: ./PvcItems.yaml
   s3:

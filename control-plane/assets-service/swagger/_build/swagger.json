@@ -6619,7 +6619,8 @@
           "secret-volume",
           "data-volume",
           "ngcApiKey",
-          "resource-claim-template"
+          "resource-claim-template",
+          "oci"
         ]
       },
       "UpdateCount": {
@@ -13665,6 +13666,55 @@
         "maxItems": 1000,
         "nullable": true
       },
+      "OciInstance": {
+        "type": "object",
+        "nullable": true,
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/StorageInstanceName"
+          },
+          {
+            "$ref": "#/components/schemas/ExcludeField"
+          },
+          {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "reference": {
+                "description": "OCI image reference.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048,
+                "nullable": true
+              },
+              "path": {
+                "description": "Mount path inside the container.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "nullable": true
+              },
+              "pullPolicy": {
+                "$ref": "#/components/schemas/ImagePullPolicy"
+              },
+              "imagePullSecret": {
+                "description": "Name of the shared Secret used to pull the image.",
+                "type": "string",
+                "maxLength": 253,
+                "nullable": true
+              }
+            }
+          }
+        ]
+      },
+      "OciItems": {
+        "description": "OCI images to mount in the workload.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OciInstance"
+        },
+        "nullable": true
+      },
       "S3AccessKey": {
         "properties": {
           "accessKeySecret": {
@@ -13978,6 +14028,9 @@
                   },
                   "nfs": {
                     "$ref": "#/components/schemas/NfsItems"
+                  },
+                  "oci": {
+                    "$ref": "#/components/schemas/OciItems"
                   },
                   "pvc": {
                     "$ref": "#/components/schemas/PvcItems"

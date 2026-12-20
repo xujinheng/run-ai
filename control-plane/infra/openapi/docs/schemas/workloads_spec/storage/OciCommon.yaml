@@ -1,0 +1,19 @@
+properties:
+  reference:
+    description: OCI image reference. (mandatory)
+    type: string
+    minLength: 1
+    maxLength: 2048
+    example: nvcr.io/nvidia/pytorch:24.07-py3
+    nullable: true
+  path:
+    description: Local path within the workload to which the OCI image will be mapped. (mandatory)
+    type: string
+    minLength: 1
+    maxLength: 4096
+    example: /models
+    nullable: true
+  pullPolicy:
+    $ref: "../container/ImagePullPolicy.yaml"
+nullable: true
+type: object

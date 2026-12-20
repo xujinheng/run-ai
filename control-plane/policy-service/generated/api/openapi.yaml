@@ -11573,6 +11573,64 @@ components:
           nullable: true
           type: array
       type: object
+    OciCommon:
+      nullable: true
+      properties:
+        reference:
+          description: OCI image reference. (mandatory)
+          example: nvcr.io/nvidia/pytorch:24.07-py3
+          maxLength: 2048
+          minLength: 1
+          nullable: true
+          type: string
+        path:
+          description: Local path within the workload to which the OCI image will
+            be mapped. (mandatory)
+          example: /models
+          maxLength: 4096
+          minLength: 1
+          nullable: true
+          type: string
+        pullPolicy:
+          $ref: '#/components/schemas/ImagePullPolicy'
+      type: object
+    OciInstance:
+      allOf:
+      - $ref: '#/components/schemas/StorageInstanceName'
+      - $ref: '#/components/schemas/OciCommon'
+      - nullable: true
+        properties:
+          imagePullSecret:
+            description: Name of the secret containing credentials to pull the OCI
+              image.
+            example: my-image-pull-secret
+            maxLength: 253
+            minLength: 1
+            nullable: true
+            pattern: "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"
+            type: string
+        type: object
+      - $ref: '#/components/schemas/ExcludeField'
+      nullable: true
+      type: object
+    OciItems:
+      description: OCI images to mount in the workload.
+      items:
+        $ref: '#/components/schemas/OciInstance'
+      nullable: true
+      type: array
+    OcisDefaults:
+      nullable: true
+      properties:
+        attributes:
+          $ref: '#/components/schemas/OciInstance'
+        instances:
+          description: OCI images to mount in the workload.
+          items:
+            $ref: '#/components/schemas/OciInstance'
+          nullable: true
+          type: array
+      type: object
     S3Common:
       nullable: true
       properties:
@@ -15299,6 +15357,24 @@ components:
         instances:
           $ref: '#/components/schemas/ItemRules'
       type: object
+    OciRules:
+      nullable: true
+      properties:
+        reference:
+          $ref: '#/components/schemas/StringRules'
+        path:
+          $ref: '#/components/schemas/StringRules'
+        pullPolicy:
+          $ref: '#/components/schemas/ImagePullPolicyRules'
+      type: object
+    OcisRules:
+      nullable: true
+      properties:
+        attributes:
+          $ref: '#/components/schemas/OciRules'
+        instances:
+          $ref: '#/components/schemas/ItemRules'
+      type: object
     S3Rules:
       example:
         bucket:
@@ -15877,7 +15953,7 @@ components:
           stdin:
             $ref: '#/components/schemas/Stdin'
           storage:
-            $ref: '#/components/schemas/SupersetDefaults_allOf_storage'
+            $ref: '#/components/schemas/TrainingPolicyDefaultsV2_allOf_storage'
           terminateAfterPreemption:
             $ref: '#/components/schemas/TerminateAfterPreemption'
           terminationGracePeriodSeconds:
@@ -15983,7 +16059,7 @@ components:
           stdin:
             $ref: '#/components/schemas/BooleanRules'
           storage:
-            $ref: '#/components/schemas/SupersetRules_allOf_storage'
+            $ref: '#/components/schemas/TrainingPolicyRulesV2_allOf_storage'
           terminateAfterPreemption:
             $ref: '#/components/schemas/BooleanRules'
           terminationGracePeriodSeconds:
@@ -17470,7 +17546,7 @@ components:
           nullable: true
           type: boolean
         storage:
-          $ref: '#/components/schemas/SupersetDefaults_allOf_storage'
+          $ref: '#/components/schemas/TrainingPolicyDefaultsV2_allOf_storage'
         terminateAfterPreemption:
           description: Indicates if the job should be terminated by the system after
             it has been preempted.
@@ -21208,7 +21284,7 @@ components:
         stdin:
           $ref: '#/components/schemas/BooleanRules'
         storage:
-          $ref: '#/components/schemas/SupersetRules_allOf_storage'
+          $ref: '#/components/schemas/TrainingPolicyRulesV2_allOf_storage'
         terminateAfterPreemption:
           $ref: '#/components/schemas/BooleanRules'
         terminationGracePeriodSeconds:
@@ -39980,7 +40056,7 @@ components:
           stdin:
             $ref: '#/components/schemas/Stdin'
           storage:
-            $ref: '#/components/schemas/SupersetDefaults_allOf_storage'
+            $ref: '#/components/schemas/TrainingPolicyDefaultsV2_allOf_storage'
           terminateAfterPreemption:
             $ref: '#/components/schemas/TerminateAfterPreemption'
           terminationGracePeriodSeconds:
@@ -40053,7 +40129,7 @@ components:
           stdin:
             $ref: '#/components/schemas/BooleanRules'
           storage:
-            $ref: '#/components/schemas/SupersetRules_allOf_storage'
+            $ref: '#/components/schemas/TrainingPolicyRulesV2_allOf_storage'
           terminateAfterPreemption:
             $ref: '#/components/schemas/BooleanRules'
           terminationGracePeriodSeconds:
@@ -75805,6 +75881,398 @@ components:
           $ref: '#/components/schemas/SecretsDefaults'
       type: object
     SupersetDefaults_allOf_storage:
+      nullable: true
+      properties:
+        configMapVolume:
+          $ref: '#/components/schemas/ConfigMapsDefaults'
+        dataVolume:
+          $ref: '#/components/schemas/DataVolumesDefaults'
+        emptyDirVolume:
+          $ref: '#/components/schemas/EmptyDirsDefaults'
+        git:
+          $ref: '#/components/schemas/GitsDefaults'
+        hostPath:
+          $ref: '#/components/schemas/HostPathsDefaults'
+        nfs:
+          $ref: '#/components/schemas/NfssDefaults'
+        oci:
+          $ref: '#/components/schemas/OcisDefaults'
+        pvc:
+          $ref: '#/components/schemas/PvcsDefaults'
+        s3:
+          $ref: '#/components/schemas/S3sDefaults'
+        secretVolume:
+          $ref: '#/components/schemas/SecretsDefaults'
+      type: object
+    AutoScalingMetricOptions_options_inner:
+      properties:
+        value:
+          description: "The metric to use for autoscaling. Mandatory if minReplicas\
+            \ < maxReplicas, except for the special case where minReplicas is set\
+            \ to 0 and maxReplicas is set to 1, as in this case autoscaling decisions\
+            \ are made according to network activity rather than metrics. Use one\
+            \ of the built-in metrics of 'throughput', 'concurrency' or 'latency',\
+            \ or any other available custom metric. Only the 'throughput' and 'concurrency'\
+            \ metrics support scale-to-zero"
+          example: http_requests_total
+          nullable: true
+          pattern: "^[a-zA-Z_:][a-zA-Z0-9_:]*$"
+          type: string
+        displayed:
+          description: Textual description of the value
+          nullable: true
+          pattern: .*
+          type: string
+      required:
+      - value
+    GpuComputeModeOptions_options_inner:
+      example:
+        displayed: displayed
+        value: null
+      properties:
+        value:
+          $ref: '#/components/schemas/GpuComputeMode'
+        displayed:
+          description: Textual description of the value
+          nullable: true
+          pattern: .*
+          type: string
+      required:
+      - value
+    GpuRequestOptions_options_inner:
+      example:
+        displayed: displayed
+        value: null
+      properties:
+        value:
+          $ref: '#/components/schemas/GpuRequestType'
+        displayed:
+          description: Textual description of the value
+          nullable: true
+          pattern: .*
+          type: string
+      required:
+      - value
+    ImagePullPolicyOptions_options_inner:
+      example:
+        displayed: displayed
+        value: null
+      properties:
+        value:
+          $ref: '#/components/schemas/ImagePullPolicy'
+        displayed:
+          description: Textual description of the value
+          nullable: true
+          pattern: .*
+          type: string
+      required:
+      - value
+    PodAffinityTypeOptions_options_inner:
+      example:
+        displayed: displayed
+        value: null
+      properties:
+        value:
+          $ref: '#/components/schemas/PodAffinityType'
+        displayed:
+          description: Textual description of the value
+          nullable: true
+          pattern: .*
+          type: string
+      required:
+      - value
+    ProbeHandlerRules_httpGet:
+      example:
+        path:
+          sourceOfRule:
+            scope: project
+            projectId: 3
+          blocked: true
+          canEdit: true
+          options:
+          - value: value
+            displayed: A description of the value.
+          - value: value
+            displayed: A description of the value.
+          required: true
+        scheme:
+          sourceOfRule:
+            scope: project
+            projectId: 3
+          blocked: true
+          canEdit: true
+          options:
+          - value: value
+            displayed: A description of the value.
+          - value: value
+            displayed: A description of the value.
+          required: true
+        port:
+          sourceOfRule:
+            scope: project
+            projectId: 3
+          min: 1
+          max: 1
+          defaultFrom:
+            field: field
+            factor: 6.84685269835264
+          canEdit: true
+          step: 1
+          required: true
+        host:
+          sourceOfRule:
+            scope: project
+            projectId: 3
+          blocked: true
+          canEdit: true
+          options:
+          - value: value
+            displayed: A description of the value.
+          - value: value
+            displayed: A description of the value.
+          required: true
+      properties:
+        path:
+          $ref: '#/components/schemas/StringRules'
+        port:
+          $ref: '#/components/schemas/IntegerRules'
+        host:
+          $ref: '#/components/schemas/StringRules'
+        scheme:
+          $ref: '#/components/schemas/StringRules'
+    SeccompProfileTypeOptions_options_inner:
+      example:
+        displayed: displayed
+        value: null
+      properties:
+        value:
+          $ref: '#/components/schemas/SeccompProfileType'
+        displayed:
+          description: Textual description of the value
+          nullable: true
+          pattern: .*
+          type: string
+      required:
+      - value
+    UidGidSourceOptions_options_inner:
+      example:
+        displayed: displayed
+        value: null
+      properties:
+        value:
+          $ref: '#/components/schemas/UidGidSource'
+        displayed:
+          description: Textual description of the value
+          nullable: true
+          pattern: .*
+          type: string
+      required:
+      - value
+    TolerationOperatorOptions_options_inner:
+      example:
+        displayed: displayed
+        value: null
+      properties:
+        value:
+          $ref: '#/components/schemas/TolerationOperator'
+        displayed:
+          description: Textual description of the value
+          nullable: true
+          pattern: .*
+          type: string
+      required:
+      - value
+    TolerationEffectOptions_options_inner:
+      example:
+        displayed: displayed
+        value: null
+      properties:
+        value:
+          $ref: '#/components/schemas/TolerationEffect'
+        displayed:
+          description: Textual description of the value
+          nullable: true
+          pattern: .*
+          type: string
+      required:
+      - value
+    DistributedInferenceLeaderWorkerRulesV2_security:
+      nullable: true
+      properties:
+        capabilities:
+          $ref: '#/components/schemas/ArrayRules'
+        hostIpc:
+          $ref: '#/components/schemas/BooleanRules'
+        hostNetwork:
+          $ref: '#/components/schemas/BooleanRules'
+        privileged:
+          allOf:
+          - $ref: '#/components/schemas/BooleanRules'
+          x-internal: true
+        readOnlyRootFilesystem:
+          $ref: '#/components/schemas/BooleanRules'
+        runAsGid:
+          $ref: '#/components/schemas/IntegerRulesOptional'
+        runAsNonRoot:
+          $ref: '#/components/schemas/BooleanRules'
+        runAsUid:
+          $ref: '#/components/schemas/IntegerRulesOptional'
+        seccompProfileType:
+          $ref: '#/components/schemas/SeccompProfileTypeRules'
+        supplementalGroups:
+          $ref: '#/components/schemas/StringRules'
+        uidGidSource:
+          $ref: '#/components/schemas/UidGidSourceRules'
+      type: object
+    DistributedInferenceLeaderWorkerRulesV2_storage:
+      nullable: true
+      properties:
+        configMapVolume:
+          $ref: '#/components/schemas/ConfigMapsRules'
+        emptyDirVolume:
+          $ref: '#/components/schemas/EmptyDirsRules'
+        pvc:
+          $ref: '#/components/schemas/PvcsRules'
+        secretVolume:
+          $ref: '#/components/schemas/SecretsRules'
+      type: object
+    PreemptibilityOptions_options_inner:
+      example:
+        displayed: displayed
+        value: null
+      properties:
+        value:
+          $ref: '#/components/schemas/Preemptibility'
+        displayed:
+          description: Textual description of the value
+          nullable: true
+          pattern: .*
+          type: string
+      required:
+      - value
+    DistributedInferenceRestartPolicyOptions_options_inner:
+      properties:
+        value:
+          $ref: '#/components/schemas/DistributedInferenceRestartPolicy'
+        displayed:
+          description: Textual description of the value
+          nullable: true
+          pattern: .*
+          type: string
+      required:
+      - value
+    DistributedInferenceServingPortAuthorizationTypeOptions_options_inner:
+      properties:
+        value:
+          $ref: '#/components/schemas/DistributedInferenceServingPortAccessAuthorizationTypeEnum'
+        displayed:
+          description: Textual description of the value
+          nullable: true
+          pattern: .*
+          type: string
+      required:
+      - value
+    DistributedInferenceStartupPolicyFieldRules_startupPolicy:
+      allOf:
+      - $ref: '#/components/schemas/StringRulesCommon'
+      - $ref: '#/components/schemas/DistributedInferenceStartupPolicyOptions'
+      nullable: true
+      type: object
+    CleanPodPolicyOptions_options_inner:
+      example:
+        displayed: displayed
+        value: null
+      properties:
+        value:
+          $ref: '#/components/schemas/CleanPodPolicy'
+        displayed:
+          description: Textual description of the value
+          nullable: true
+          pattern: .*
+          type: string
+      required:
+      - value
+    DistributedFrameworkOptions_options_inner:
+      example:
+        displayed: displayed
+        value: null
+      properties:
+        value:
+          $ref: '#/components/schemas/DistributedFramework'
+        displayed:
+          description: Textual description of the value
+          nullable: true
+          pattern: .*
+          type: string
+      required:
+      - value
+    MpiLauncherCreationPolicyOptions_options_inner:
+      example:
+        displayed: displayed
+        value: null
+      properties:
+        value:
+          $ref: '#/components/schemas/MpiLauncherCreationPolicy'
+        displayed:
+          description: Textual description of the value
+          nullable: true
+          pattern: .*
+          type: string
+      required:
+      - value
+    PortServiceTypeOptions_options_inner:
+      example:
+        displayed: displayed
+        value: null
+      properties:
+        value:
+          $ref: '#/components/schemas/PortServiceType'
+        displayed:
+          description: Textual description of the value
+          nullable: true
+          pattern: .*
+          type: string
+      required:
+      - value
+    HostPathMountPropagationOptions_options_inner:
+      example:
+        displayed: displayed
+        value: null
+      properties:
+        value:
+          $ref: '#/components/schemas/HostPathMountPropagation'
+        displayed:
+          description: Textual description of the value
+          nullable: true
+          pattern: .*
+          type: string
+      required:
+      - value
+    SupersetRules_allOf_storage:
+      nullable: true
+      properties:
+        configMapVolume:
+          $ref: '#/components/schemas/ConfigMapsRules'
+        dataVolume:
+          $ref: '#/components/schemas/DataVolumesRules'
+        emptyDirVolume:
+          $ref: '#/components/schemas/EmptyDirsRules'
+        git:
+          $ref: '#/components/schemas/GitsRules'
+        hostPath:
+          $ref: '#/components/schemas/HostPathsRules'
+        nfs:
+          $ref: '#/components/schemas/NfssRules'
+        oci:
+          $ref: '#/components/schemas/OcisRules'
+        pvc:
+          $ref: '#/components/schemas/PvcsRules'
+        s3:
+          $ref: '#/components/schemas/S3sRules'
+        secretVolume:
+          $ref: '#/components/schemas/SecretsRules'
+      type: object
+    TrainingPolicyDefaultsV2_allOf_storage:
       example:
         configMapVolume:
           instances:
@@ -76298,34 +76766,13 @@ components:
         secretVolume:
           $ref: '#/components/schemas/SecretsDefaults'
       type: object
-    AutoScalingMetricOptions_options_inner:
-      properties:
-        value:
-          description: "The metric to use for autoscaling. Mandatory if minReplicas\
-            \ < maxReplicas, except for the special case where minReplicas is set\
-            \ to 0 and maxReplicas is set to 1, as in this case autoscaling decisions\
-            \ are made according to network activity rather than metrics. Use one\
-            \ of the built-in metrics of 'throughput', 'concurrency' or 'latency',\
-            \ or any other available custom metric. Only the 'throughput' and 'concurrency'\
-            \ metrics support scale-to-zero"
-          example: http_requests_total
-          nullable: true
-          pattern: "^[a-zA-Z_:][a-zA-Z0-9_:]*$"
-          type: string
-        displayed:
-          description: Textual description of the value
-          nullable: true
-          pattern: .*
-          type: string
-      required:
-      - value
-    GpuComputeModeOptions_options_inner:
+    RestartPolicyOptions_options_inner:
       example:
         displayed: displayed
         value: null
       properties:
         value:
-          $ref: '#/components/schemas/GpuComputeMode'
+          $ref: '#/components/schemas/RestartPolicy'
         displayed:
           description: Textual description of the value
           nullable: true
@@ -76333,316 +76780,7 @@ components:
           type: string
       required:
       - value
-    GpuRequestOptions_options_inner:
-      example:
-        displayed: displayed
-        value: null
-      properties:
-        value:
-          $ref: '#/components/schemas/GpuRequestType'
-        displayed:
-          description: Textual description of the value
-          nullable: true
-          pattern: .*
-          type: string
-      required:
-      - value
-    ImagePullPolicyOptions_options_inner:
-      example:
-        displayed: displayed
-        value: null
-      properties:
-        value:
-          $ref: '#/components/schemas/ImagePullPolicy'
-        displayed:
-          description: Textual description of the value
-          nullable: true
-          pattern: .*
-          type: string
-      required:
-      - value
-    PodAffinityTypeOptions_options_inner:
-      example:
-        displayed: displayed
-        value: null
-      properties:
-        value:
-          $ref: '#/components/schemas/PodAffinityType'
-        displayed:
-          description: Textual description of the value
-          nullable: true
-          pattern: .*
-          type: string
-      required:
-      - value
-    ProbeHandlerRules_httpGet:
-      example:
-        path:
-          sourceOfRule:
-            scope: project
-            projectId: 3
-          blocked: true
-          canEdit: true
-          options:
-          - value: value
-            displayed: A description of the value.
-          - value: value
-            displayed: A description of the value.
-          required: true
-        scheme:
-          sourceOfRule:
-            scope: project
-            projectId: 3
-          blocked: true
-          canEdit: true
-          options:
-          - value: value
-            displayed: A description of the value.
-          - value: value
-            displayed: A description of the value.
-          required: true
-        port:
-          sourceOfRule:
-            scope: project
-            projectId: 3
-          min: 1
-          max: 1
-          defaultFrom:
-            field: field
-            factor: 6.84685269835264
-          canEdit: true
-          step: 1
-          required: true
-        host:
-          sourceOfRule:
-            scope: project
-            projectId: 3
-          blocked: true
-          canEdit: true
-          options:
-          - value: value
-            displayed: A description of the value.
-          - value: value
-            displayed: A description of the value.
-          required: true
-      properties:
-        path:
-          $ref: '#/components/schemas/StringRules'
-        port:
-          $ref: '#/components/schemas/IntegerRules'
-        host:
-          $ref: '#/components/schemas/StringRules'
-        scheme:
-          $ref: '#/components/schemas/StringRules'
-    SeccompProfileTypeOptions_options_inner:
-      example:
-        displayed: displayed
-        value: null
-      properties:
-        value:
-          $ref: '#/components/schemas/SeccompProfileType'
-        displayed:
-          description: Textual description of the value
-          nullable: true
-          pattern: .*
-          type: string
-      required:
-      - value
-    UidGidSourceOptions_options_inner:
-      example:
-        displayed: displayed
-        value: null
-      properties:
-        value:
-          $ref: '#/components/schemas/UidGidSource'
-        displayed:
-          description: Textual description of the value
-          nullable: true
-          pattern: .*
-          type: string
-      required:
-      - value
-    TolerationOperatorOptions_options_inner:
-      example:
-        displayed: displayed
-        value: null
-      properties:
-        value:
-          $ref: '#/components/schemas/TolerationOperator'
-        displayed:
-          description: Textual description of the value
-          nullable: true
-          pattern: .*
-          type: string
-      required:
-      - value
-    TolerationEffectOptions_options_inner:
-      example:
-        displayed: displayed
-        value: null
-      properties:
-        value:
-          $ref: '#/components/schemas/TolerationEffect'
-        displayed:
-          description: Textual description of the value
-          nullable: true
-          pattern: .*
-          type: string
-      required:
-      - value
-    DistributedInferenceLeaderWorkerRulesV2_security:
-      nullable: true
-      properties:
-        capabilities:
-          $ref: '#/components/schemas/ArrayRules'
-        hostIpc:
-          $ref: '#/components/schemas/BooleanRules'
-        hostNetwork:
-          $ref: '#/components/schemas/BooleanRules'
-        privileged:
-          allOf:
-          - $ref: '#/components/schemas/BooleanRules'
-          x-internal: true
-        readOnlyRootFilesystem:
-          $ref: '#/components/schemas/BooleanRules'
-        runAsGid:
-          $ref: '#/components/schemas/IntegerRulesOptional'
-        runAsNonRoot:
-          $ref: '#/components/schemas/BooleanRules'
-        runAsUid:
-          $ref: '#/components/schemas/IntegerRulesOptional'
-        seccompProfileType:
-          $ref: '#/components/schemas/SeccompProfileTypeRules'
-        supplementalGroups:
-          $ref: '#/components/schemas/StringRules'
-        uidGidSource:
-          $ref: '#/components/schemas/UidGidSourceRules'
-      type: object
-    DistributedInferenceLeaderWorkerRulesV2_storage:
-      nullable: true
-      properties:
-        configMapVolume:
-          $ref: '#/components/schemas/ConfigMapsRules'
-        emptyDirVolume:
-          $ref: '#/components/schemas/EmptyDirsRules'
-        pvc:
-          $ref: '#/components/schemas/PvcsRules'
-        secretVolume:
-          $ref: '#/components/schemas/SecretsRules'
-      type: object
-    PreemptibilityOptions_options_inner:
-      example:
-        displayed: displayed
-        value: null
-      properties:
-        value:
-          $ref: '#/components/schemas/Preemptibility'
-        displayed:
-          description: Textual description of the value
-          nullable: true
-          pattern: .*
-          type: string
-      required:
-      - value
-    DistributedInferenceRestartPolicyOptions_options_inner:
-      properties:
-        value:
-          $ref: '#/components/schemas/DistributedInferenceRestartPolicy'
-        displayed:
-          description: Textual description of the value
-          nullable: true
-          pattern: .*
-          type: string
-      required:
-      - value
-    DistributedInferenceServingPortAuthorizationTypeOptions_options_inner:
-      properties:
-        value:
-          $ref: '#/components/schemas/DistributedInferenceServingPortAccessAuthorizationTypeEnum'
-        displayed:
-          description: Textual description of the value
-          nullable: true
-          pattern: .*
-          type: string
-      required:
-      - value
-    DistributedInferenceStartupPolicyFieldRules_startupPolicy:
-      allOf:
-      - $ref: '#/components/schemas/StringRulesCommon'
-      - $ref: '#/components/schemas/DistributedInferenceStartupPolicyOptions'
-      nullable: true
-      type: object
-    CleanPodPolicyOptions_options_inner:
-      example:
-        displayed: displayed
-        value: null
-      properties:
-        value:
-          $ref: '#/components/schemas/CleanPodPolicy'
-        displayed:
-          description: Textual description of the value
-          nullable: true
-          pattern: .*
-          type: string
-      required:
-      - value
-    DistributedFrameworkOptions_options_inner:
-      example:
-        displayed: displayed
-        value: null
-      properties:
-        value:
-          $ref: '#/components/schemas/DistributedFramework'
-        displayed:
-          description: Textual description of the value
-          nullable: true
-          pattern: .*
-          type: string
-      required:
-      - value
-    MpiLauncherCreationPolicyOptions_options_inner:
-      example:
-        displayed: displayed
-        value: null
-      properties:
-        value:
-          $ref: '#/components/schemas/MpiLauncherCreationPolicy'
-        displayed:
-          description: Textual description of the value
-          nullable: true
-          pattern: .*
-          type: string
-      required:
-      - value
-    PortServiceTypeOptions_options_inner:
-      example:
-        displayed: displayed
-        value: null
-      properties:
-        value:
-          $ref: '#/components/schemas/PortServiceType'
-        displayed:
-          description: Textual description of the value
-          nullable: true
-          pattern: .*
-          type: string
-      required:
-      - value
-    HostPathMountPropagationOptions_options_inner:
-      example:
-        displayed: displayed
-        value: null
-      properties:
-        value:
-          $ref: '#/components/schemas/HostPathMountPropagation'
-        displayed:
-          description: Textual description of the value
-          nullable: true
-          pattern: .*
-          type: string
-      required:
-      - value
-    SupersetRules_allOf_storage:
+    TrainingPolicyRulesV2_allOf_storage:
       example:
         configMapVolume:
           instances:
@@ -77141,20 +77279,6 @@ components:
         secretVolume:
           $ref: '#/components/schemas/SecretsRules'
       type: object
-    RestartPolicyOptions_options_inner:
-      example:
-        displayed: displayed
-        value: null
-      properties:
-        value:
-          $ref: '#/components/schemas/RestartPolicy'
-        displayed:
-          description: Textual description of the value
-          nullable: true
-          pattern: .*
-          type: string
-      required:
-      - value
     DistributedPolicyDefaultsV2_worker:
       allOf:
       - $ref: '#/components/schemas/ReplicaDefaultsV2'
@@ -85166,6 +85290,8 @@ components:
           $ref: '#/components/schemas/HostPathsDefaults'
         nfs:
           $ref: '#/components/schemas/NfssDefaults'
+        oci:
+          $ref: '#/components/schemas/OcisDefaults'
         pvc:
           $ref: '#/components/schemas/PvcsDefaults'
         secretVolume:
@@ -85232,6 +85358,8 @@ components:
           $ref: '#/components/schemas/HostPathsRules'
         nfs:
           $ref: '#/components/schemas/NfssRules'
+        oci:
+          $ref: '#/components/schemas/OcisRules'
         pvc:
           $ref: '#/components/schemas/PvcsRules'
         secretVolume:

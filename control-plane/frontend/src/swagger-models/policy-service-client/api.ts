@@ -4125,10 +4125,10 @@ export interface DistributedPolicyDefaultsV2Worker {
     'stdin'?: boolean | null;
     /**
      * 
-     * @type {SupersetDefaultsAllOfStorage}
+     * @type {TrainingPolicyDefaultsV2AllOfStorage}
      * @memberof DistributedPolicyDefaultsV2Worker
      */
-    'storage'?: SupersetDefaultsAllOfStorage | null;
+    'storage'?: TrainingPolicyDefaultsV2AllOfStorage | null;
     /**
      * Indicates if the job should be terminated by the system after it has been preempted.
      * @type {boolean}
@@ -4477,10 +4477,10 @@ export interface DistributedPolicyRulesV2Worker {
     'stdin'?: BooleanRules | null;
     /**
      * 
-     * @type {SupersetRulesAllOfStorage}
+     * @type {TrainingPolicyRulesV2AllOfStorage}
      * @memberof DistributedPolicyRulesV2Worker
      */
-    'storage'?: SupersetRulesAllOfStorage | null;
+    'storage'?: TrainingPolicyRulesV2AllOfStorage | null;
     /**
      * 
      * @type {BooleanRules}
@@ -8388,6 +8388,12 @@ export interface InferencePolicyDefaultsV2AllOfStorage {
     'nfs'?: NfssDefaults | null;
     /**
      * 
+     * @type {OcisDefaults}
+     * @memberof InferencePolicyDefaultsV2AllOfStorage
+     */
+    'oci'?: OcisDefaults | null;
+    /**
+     * 
      * @type {PvcsDefaults}
      * @memberof InferencePolicyDefaultsV2AllOfStorage
      */
@@ -8889,6 +8895,12 @@ export interface InferencePolicyRulesV2AllOfStorage {
      * @memberof InferencePolicyRulesV2AllOfStorage
      */
     'nfs'?: NfssRules | null;
+    /**
+     * 
+     * @type {OcisRules}
+     * @memberof InferencePolicyRulesV2AllOfStorage
+     */
+    'oci'?: OcisRules | null;
     /**
      * 
      * @type {PvcsRules}
@@ -11452,6 +11464,150 @@ export interface NumberRules {
     'defaultFrom'?: DefaultFromRule | null;
 }
 /**
+ * 
+ * @export
+ * @interface OciCommon
+ */
+export interface OciCommon {
+    /**
+     * OCI image reference. (mandatory)
+     * @type {string}
+     * @memberof OciCommon
+     */
+    'reference'?: string | null;
+    /**
+     * Local path within the workload to which the OCI image will be mapped. (mandatory)
+     * @type {string}
+     * @memberof OciCommon
+     */
+    'path'?: string | null;
+    /**
+     * 
+     * @type {ImagePullPolicy}
+     * @memberof OciCommon
+     */
+    'pullPolicy'?: ImagePullPolicy | null;
+}
+/**
+ * 
+ * @export
+ * @interface OciInstance
+ */
+export interface OciInstance {
+    /**
+     * unique name to identify the instance. primarily used for policy locked rules.
+     * @type {string}
+     * @memberof OciInstance
+     */
+    'name'?: string | null;
+    /**
+     * OCI image reference. (mandatory)
+     * @type {string}
+     * @memberof OciInstance
+     */
+    'reference'?: string | null;
+    /**
+     * Local path within the workload to which the OCI image will be mapped. (mandatory)
+     * @type {string}
+     * @memberof OciInstance
+     */
+    'path'?: string | null;
+    /**
+     * 
+     * @type {ImagePullPolicy}
+     * @memberof OciInstance
+     */
+    'pullPolicy'?: ImagePullPolicy | null;
+    /**
+     * Name of the secret containing credentials to pull the OCI image.
+     * @type {string}
+     * @memberof OciInstance
+     */
+    'imagePullSecret'?: string | null;
+    /**
+     * Use \'true\' in case the item is defined in defaults of the policy, and you wish to exclude it from the workload.
+     * @type {boolean}
+     * @memberof OciInstance
+     */
+    'exclude'?: boolean | null;
+}
+/**
+ * 
+ * @export
+ * @interface OciInstanceAllOf
+ */
+export interface OciInstanceAllOf {
+    /**
+     * Name of the secret containing credentials to pull the OCI image.
+     * @type {string}
+     * @memberof OciInstanceAllOf
+     */
+    'imagePullSecret'?: string | null;
+}
+/**
+ * 
+ * @export
+ * @interface OciRules
+ */
+export interface OciRules {
+    /**
+     * 
+     * @type {StringRules}
+     * @memberof OciRules
+     */
+    'reference'?: StringRules | null;
+    /**
+     * 
+     * @type {StringRules}
+     * @memberof OciRules
+     */
+    'path'?: StringRules | null;
+    /**
+     * 
+     * @type {ImagePullPolicyRules}
+     * @memberof OciRules
+     */
+    'pullPolicy'?: ImagePullPolicyRules | null;
+}
+/**
+ * 
+ * @export
+ * @interface OcisDefaults
+ */
+export interface OcisDefaults {
+    /**
+     * 
+     * @type {OciInstance}
+     * @memberof OcisDefaults
+     */
+    'attributes'?: OciInstance | null;
+    /**
+     * OCI images to mount in the workload.
+     * @type {Array<OciInstance>}
+     * @memberof OcisDefaults
+     */
+    'instances'?: Array<OciInstance> | null;
+}
+/**
+ * 
+ * @export
+ * @interface OcisRules
+ */
+export interface OcisRules {
+    /**
+     * 
+     * @type {OciRules}
+     * @memberof OcisRules
+     */
+    'attributes'?: OciRules | null;
+    /**
+     * 
+     * @type {ItemRules}
+     * @memberof OcisRules
+     */
+    'instances'?: ItemRules | null;
+}
+/**
  * Pod affinity scheduling rules (e.g. co-locate this workload in the same node, zone, etc. as some other workloads).
  * @export
  * @interface PodAffinity
@@ -13919,10 +14075,10 @@ export interface ReplicaDefaultsV2 {
     'stdin'?: boolean | null;
     /**
      * 
-     * @type {SupersetDefaultsAllOfStorage}
+     * @type {TrainingPolicyDefaultsV2AllOfStorage}
      * @memberof ReplicaDefaultsV2
      */
-    'storage'?: SupersetDefaultsAllOfStorage | null;
+    'storage'?: TrainingPolicyDefaultsV2AllOfStorage | null;
     /**
      * Indicates if the job should be terminated by the system after it has been preempted.
      * @type {boolean}
@@ -14130,10 +14286,10 @@ export interface ReplicaRulesV2 {
     'stdin'?: BooleanRules | null;
     /**
      * 
-     * @type {SupersetRulesAllOfStorage}
+     * @type {TrainingPolicyRulesV2AllOfStorage}
      * @memberof ReplicaRulesV2
      */
-    'storage'?: SupersetRulesAllOfStorage | null;
+    'storage'?: TrainingPolicyRulesV2AllOfStorage | null;
     /**
      * 
      * @type {BooleanRules}
@@ -16324,6 +16480,12 @@ export interface SupersetDefaultsAllOfStorage {
     'nfs'?: NfssDefaults | null;
     /**
      * 
+     * @type {OcisDefaults}
+     * @memberof SupersetDefaultsAllOfStorage
+     */
+    'oci'?: OcisDefaults | null;
+    /**
+     * 
      * @type {PvcsDefaults}
      * @memberof SupersetDefaultsAllOfStorage
      */
@@ -17233,6 +17395,12 @@ export interface SupersetRulesAllOfStorage {
     'nfs'?: NfssRules | null;
     /**
      * 
+     * @type {OcisRules}
+     * @memberof SupersetRulesAllOfStorage
+     */
+    'oci'?: OcisRules | null;
+    /**
+     * 
      * @type {PvcsRules}
      * @memberof SupersetRulesAllOfStorage
      */
@@ -17991,10 +18159,10 @@ export interface TrainingPolicyDefaultsAndRulesV2Defaults {
     'stdin'?: boolean | null;
     /**
      * 
-     * @type {SupersetDefaultsAllOfStorage}
+     * @type {TrainingPolicyDefaultsV2AllOfStorage}
      * @memberof TrainingPolicyDefaultsAndRulesV2Defaults
      */
-    'storage'?: SupersetDefaultsAllOfStorage | null;
+    'storage'?: TrainingPolicyDefaultsV2AllOfStorage | null;
     /**
      * Indicates if the job should be terminated by the system after it has been preempted.
      * @type {boolean}
@@ -18214,10 +18382,10 @@ export interface TrainingPolicyDefaultsAndRulesV2Rules {
     'stdin'?: BooleanRules | null;
     /**
      * 
-     * @type {SupersetRulesAllOfStorage}
+     * @type {TrainingPolicyRulesV2AllOfStorage}
      * @memberof TrainingPolicyDefaultsAndRulesV2Rules
      */
-    'storage'?: SupersetRulesAllOfStorage | null;
+    'storage'?: TrainingPolicyRulesV2AllOfStorage | null;
     /**
      * 
      * @type {BooleanRules}
@@ -18438,10 +18606,10 @@ export interface TrainingPolicyDefaultsV2 {
     'stdin'?: boolean | null;
     /**
      * 
-     * @type {SupersetDefaultsAllOfStorage}
+     * @type {TrainingPolicyDefaultsV2AllOfStorage}
      * @memberof TrainingPolicyDefaultsV2
      */
-    'storage'?: SupersetDefaultsAllOfStorage | null;
+    'storage'?: TrainingPolicyDefaultsV2AllOfStorage | null;
     /**
      * Indicates if the job should be terminated by the system after it has been preempted.
      * @type {boolean}
@@ -18662,10 +18830,10 @@ export interface TrainingPolicyDefaultsV2AllOf {
     'stdin'?: boolean | null;
     /**
      * 
-     * @type {SupersetDefaultsAllOfStorage}
+     * @type {TrainingPolicyDefaultsV2AllOfStorage}
      * @memberof TrainingPolicyDefaultsV2AllOf
      */
-    'storage'?: SupersetDefaultsAllOfStorage | null;
+    'storage'?: TrainingPolicyDefaultsV2AllOfStorage | null;
     /**
      * Indicates if the job should be terminated by the system after it has been preempted.
      * @type {boolean}
@@ -18696,6 +18864,67 @@ export interface TrainingPolicyDefaultsV2AllOf {
      * @memberof TrainingPolicyDefaultsV2AllOf
      */
     'workingDir'?: string | null;
+}
+/**
+ * 
+ * @export
+ * @interface TrainingPolicyDefaultsV2AllOfStorage
+ */
+export interface TrainingPolicyDefaultsV2AllOfStorage {
+    /**
+     * 
+     * @type {ConfigMapsDefaults}
+     * @memberof TrainingPolicyDefaultsV2AllOfStorage
+     */
+    'configMapVolume'?: ConfigMapsDefaults | null;
+    /**
+     * 
+     * @type {DataVolumesDefaults}
+     * @memberof TrainingPolicyDefaultsV2AllOfStorage
+     */
+    'dataVolume'?: DataVolumesDefaults | null;
+    /**
+     * 
+     * @type {EmptyDirsDefaults}
+     * @memberof TrainingPolicyDefaultsV2AllOfStorage
+     */
+    'emptyDirVolume'?: EmptyDirsDefaults | null;
+    /**
+     * 
+     * @type {GitsDefaults}
+     * @memberof TrainingPolicyDefaultsV2AllOfStorage
+     */
+    'git'?: GitsDefaults | null;
+    /**
+     * 
+     * @type {HostPathsDefaults}
+     * @memberof TrainingPolicyDefaultsV2AllOfStorage
+     */
+    'hostPath'?: HostPathsDefaults | null;
+    /**
+     * 
+     * @type {NfssDefaults}
+     * @memberof TrainingPolicyDefaultsV2AllOfStorage
+     */
+    'nfs'?: NfssDefaults | null;
+    /**
+     * 
+     * @type {PvcsDefaults}
+     * @memberof TrainingPolicyDefaultsV2AllOfStorage
+     */
+    'pvc'?: PvcsDefaults | null;
+    /**
+     * 
+     * @type {S3sDefaults}
+     * @memberof TrainingPolicyDefaultsV2AllOfStorage
+     */
+    's3'?: S3sDefaults | null;
+    /**
+     * 
+     * @type {SecretsDefaults}
+     * @memberof TrainingPolicyDefaultsV2AllOfStorage
+     */
+    'secretVolume'?: SecretsDefaults | null;
 }
 /**
  * 
@@ -18904,10 +19133,10 @@ export interface TrainingPolicyRulesV2 {
     'stdin'?: BooleanRules | null;
     /**
      * 
-     * @type {SupersetRulesAllOfStorage}
+     * @type {TrainingPolicyRulesV2AllOfStorage}
      * @memberof TrainingPolicyRulesV2
      */
-    'storage'?: SupersetRulesAllOfStorage | null;
+    'storage'?: TrainingPolicyRulesV2AllOfStorage | null;
     /**
      * 
      * @type {BooleanRules}
@@ -19127,10 +19356,10 @@ export interface TrainingPolicyRulesV2AllOf {
     'stdin'?: BooleanRules | null;
     /**
      * 
-     * @type {SupersetRulesAllOfStorage}
+     * @type {TrainingPolicyRulesV2AllOfStorage}
      * @memberof TrainingPolicyRulesV2AllOf
      */
-    'storage'?: SupersetRulesAllOfStorage | null;
+    'storage'?: TrainingPolicyRulesV2AllOfStorage | null;
     /**
      * 
      * @type {BooleanRules}
@@ -19161,6 +19390,67 @@ export interface TrainingPolicyRulesV2AllOf {
      * @memberof TrainingPolicyRulesV2AllOf
      */
     'workingDir'?: StringRules | null;
+}
+/**
+ * 
+ * @export
+ * @interface TrainingPolicyRulesV2AllOfStorage
+ */
+export interface TrainingPolicyRulesV2AllOfStorage {
+    /**
+     * 
+     * @type {ConfigMapsRules}
+     * @memberof TrainingPolicyRulesV2AllOfStorage
+     */
+    'configMapVolume'?: ConfigMapsRules | null;
+    /**
+     * 
+     * @type {DataVolumesRules}
+     * @memberof TrainingPolicyRulesV2AllOfStorage
+     */
+    'dataVolume'?: DataVolumesRules | null;
+    /**
+     * 
+     * @type {EmptyDirsRules}
+     * @memberof TrainingPolicyRulesV2AllOfStorage
+     */
+    'emptyDirVolume'?: EmptyDirsRules | null;
+    /**
+     * 
+     * @type {GitsRules}
+     * @memberof TrainingPolicyRulesV2AllOfStorage
+     */
+    'git'?: GitsRules | null;
+    /**
+     * 
+     * @type {HostPathsRules}
+     * @memberof TrainingPolicyRulesV2AllOfStorage
+     */
+    'hostPath'?: HostPathsRules | null;
+    /**
+     * 
+     * @type {NfssRules}
+     * @memberof TrainingPolicyRulesV2AllOfStorage
+     */
+    'nfs'?: NfssRules | null;
+    /**
+     * 
+     * @type {PvcsRules}
+     * @memberof TrainingPolicyRulesV2AllOfStorage
+     */
+    'pvc'?: PvcsRules | null;
+    /**
+     * 
+     * @type {S3sRules}
+     * @memberof TrainingPolicyRulesV2AllOfStorage
+     */
+    's3'?: S3sRules | null;
+    /**
+     * 
+     * @type {SecretsRules}
+     * @memberof TrainingPolicyRulesV2AllOfStorage
+     */
+    'secretVolume'?: SecretsRules | null;
 }
 /**
  * 
@@ -19572,10 +19862,10 @@ export interface WorkspacePolicyDefaultsAndRulesV2Defaults {
     'stdin'?: boolean | null;
     /**
      * 
-     * @type {SupersetDefaultsAllOfStorage}
+     * @type {TrainingPolicyDefaultsV2AllOfStorage}
      * @memberof WorkspacePolicyDefaultsAndRulesV2Defaults
      */
-    'storage'?: SupersetDefaultsAllOfStorage | null;
+    'storage'?: TrainingPolicyDefaultsV2AllOfStorage | null;
     /**
      * Indicates if the job should be terminated by the system after it has been preempted.
      * @type {boolean}
@@ -19783,10 +20073,10 @@ export interface WorkspacePolicyDefaultsAndRulesV2Rules {
     'stdin'?: BooleanRules | null;
     /**
      * 
-     * @type {SupersetRulesAllOfStorage}
+     * @type {TrainingPolicyRulesV2AllOfStorage}
      * @memberof WorkspacePolicyDefaultsAndRulesV2Rules
      */
-    'storage'?: SupersetRulesAllOfStorage | null;
+    'storage'?: TrainingPolicyRulesV2AllOfStorage | null;
     /**
      * 
      * @type {BooleanRules}
@@ -19995,10 +20285,10 @@ export interface WorkspacePolicyDefaultsV2 {
     'stdin'?: boolean | null;
     /**
      * 
-     * @type {SupersetDefaultsAllOfStorage}
+     * @type {TrainingPolicyDefaultsV2AllOfStorage}
      * @memberof WorkspacePolicyDefaultsV2
      */
-    'storage'?: SupersetDefaultsAllOfStorage | null;
+    'storage'?: TrainingPolicyDefaultsV2AllOfStorage | null;
     /**
      * Indicates if the job should be terminated by the system after it has been preempted.
      * @type {boolean}
@@ -20207,10 +20497,10 @@ export interface WorkspacePolicyDefaultsV2AllOf {
     'stdin'?: boolean | null;
     /**
      * 
-     * @type {SupersetDefaultsAllOfStorage}
+     * @type {TrainingPolicyDefaultsV2AllOfStorage}
      * @memberof WorkspacePolicyDefaultsV2AllOf
      */
-    'storage'?: SupersetDefaultsAllOfStorage | null;
+    'storage'?: TrainingPolicyDefaultsV2AllOfStorage | null;
     /**
      * Indicates if the job should be terminated by the system after it has been preempted.
      * @type {boolean}
@@ -20437,10 +20727,10 @@ export interface WorkspacePolicyRulesV2 {
     'stdin'?: BooleanRules | null;
     /**
      * 
-     * @type {SupersetRulesAllOfStorage}
+     * @type {TrainingPolicyRulesV2AllOfStorage}
      * @memberof WorkspacePolicyRulesV2
      */
-    'storage'?: SupersetRulesAllOfStorage | null;
+    'storage'?: TrainingPolicyRulesV2AllOfStorage | null;
     /**
      * 
      * @type {BooleanRules}
@@ -20648,10 +20938,10 @@ export interface WorkspacePolicyRulesV2AllOf {
     'stdin'?: BooleanRules | null;
     /**
      * 
-     * @type {SupersetRulesAllOfStorage}
+     * @type {TrainingPolicyRulesV2AllOfStorage}
      * @memberof WorkspacePolicyRulesV2AllOf
      */
-    'storage'?: SupersetRulesAllOfStorage | null;
+    'storage'?: TrainingPolicyRulesV2AllOfStorage | null;
     /**
      * 
      * @type {BooleanRules}

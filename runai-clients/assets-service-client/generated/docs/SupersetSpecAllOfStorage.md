@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **Git** | Pointer to [**[]GitInstance**](GitInstance.md) | Set of git repositories to use in the workload. | [optional] 
 **HostPath** | Pointer to [**[]HostPathInstance**](HostPathInstance.md) | Set of host paths to use in the workload. | [optional] 
 **Nfs** | Pointer to [**[]NfsInstance**](NfsInstance.md) | Set of nfs volumes to use in the workload. | [optional] 
+**Oci** | Pointer to [**[]OciInstance**](OciInstance.md) | OCI images to mount in the workload. | [optional] 
 **Pvc** | Pointer to [**[]PvcInstance**](PvcInstance.md) | Set of pvc persistent volume claims to use in the workload. | [optional] 
 **S3** | Pointer to [**[]S3Instance**](S3Instance.md) | Set of s3 buckets to use in the workload. | [optional] 
 **SecretVolume** | Pointer to [**[]SecretInstance**](SecretInstance.md) | Set of secret volumes to use in the workload | [optional] 
@@ -243,6 +244,41 @@ HasNfs returns a boolean if a field has been set.
 `func (o *SupersetSpecAllOfStorage) UnsetNfs()`
 
 UnsetNfs ensures that no value is present for Nfs, not even an explicit nil
+### GetOci
+
+`func (o *SupersetSpecAllOfStorage) GetOci() []OciInstance`
+
+GetOci returns the Oci field if non-nil, zero value otherwise.
+
+### GetOciOk
+
+`func (o *SupersetSpecAllOfStorage) GetOciOk() (*[]OciInstance, bool)`
+
+GetOciOk returns a tuple with the Oci field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetOci
+
+`func (o *SupersetSpecAllOfStorage) SetOci(v []OciInstance)`
+
+SetOci sets Oci field to given value.
+
+### HasOci
+
+`func (o *SupersetSpecAllOfStorage) HasOci() bool`
+
+HasOci returns a boolean if a field has been set.
+
+### SetOciNil
+
+`func (o *SupersetSpecAllOfStorage) SetOciNil(b bool)`
+
+ SetOciNil sets the value for Oci to be an explicit nil
+
+### UnsetOci
+`func (o *SupersetSpecAllOfStorage) UnsetOci()`
+
+UnsetOci ensures that no value is present for Oci, not even an explicit nil
 ### GetPvc
 
 `func (o *SupersetSpecAllOfStorage) GetPvc() []PvcInstance`

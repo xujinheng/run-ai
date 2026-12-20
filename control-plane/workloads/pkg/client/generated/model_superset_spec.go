@@ -102,8 +102,8 @@ type SupersetSpec struct {
 	// Specifies the directory where SSH keys are mounted. (applicable only for MPI)
 	SshAuthMountPath NullableString `json:"sshAuthMountPath,omitempty" validate:"regexp=.*"`
 	// Whether this container should allocate a buffer for stdin in the container runtime. If this is not set, reads from stdin in the container will always result in EOF
-	Stdin   NullableBool                          `json:"stdin,omitempty"`
-	Storage NullableWorkspaceSpecSpecAllOfStorage `json:"storage,omitempty"`
+	Stdin   NullableBool                     `json:"stdin,omitempty"`
+	Storage NullableSupersetSpecAllOfStorage `json:"storage,omitempty"`
 	// Indicates if the job should be terminated by the system after it has been preempted.
 	TerminateAfterPreemption NullableBool `json:"terminateAfterPreemption,omitempty"`
 	// Duration in seconds the pod needs to terminate gracefully upon probe failure. The grace period is the duration in seconds after the processes running in the pod are sent a termination signal and the time when the processes are forcibly halted with a kill signal. Set this value longer than the expected cleanup time for your process. Value must be non-negative integer. The value zero indicates stop immediately via the kill signal (no opportunity to shut down).
@@ -2141,9 +2141,9 @@ func (o *SupersetSpec) UnsetStdin() {
 }
 
 // GetStorage returns the Storage field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *SupersetSpec) GetStorage() WorkspaceSpecSpecAllOfStorage {
+func (o *SupersetSpec) GetStorage() SupersetSpecAllOfStorage {
 	if o == nil || IsNil(o.Storage.Get()) {
-		var ret WorkspaceSpecSpecAllOfStorage
+		var ret SupersetSpecAllOfStorage
 		return ret
 	}
 	return *o.Storage.Get()
@@ -2152,7 +2152,7 @@ func (o *SupersetSpec) GetStorage() WorkspaceSpecSpecAllOfStorage {
 // GetStorageOk returns a tuple with the Storage field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *SupersetSpec) GetStorageOk() (*WorkspaceSpecSpecAllOfStorage, bool) {
+func (o *SupersetSpec) GetStorageOk() (*SupersetSpecAllOfStorage, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -2168,8 +2168,8 @@ func (o *SupersetSpec) HasStorage() bool {
 	return false
 }
 
-// SetStorage gets a reference to the given NullableWorkspaceSpecSpecAllOfStorage and assigns it to the Storage field.
-func (o *SupersetSpec) SetStorage(v WorkspaceSpecSpecAllOfStorage) {
+// SetStorage gets a reference to the given NullableSupersetSpecAllOfStorage and assigns it to the Storage field.
+func (o *SupersetSpec) SetStorage(v SupersetSpecAllOfStorage) {
 	o.Storage.Set(&v)
 }
 

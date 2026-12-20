@@ -1196,7 +1196,7 @@ var _ = Describe("Workload composer validations", func() {
 			}))
 
 			spec := workloadsApi.NewSupersetSpec()
-			spec.SetStorage(workloadsApi.WorkspaceSpecSpecAllOfStorage{
+			spec.SetStorage(workloadsApi.SupersetSpecAllOfStorage{
 				DataVolume: []workloadsApi.DataVolumeInstance{
 					{
 						Id:        *workloadsApi.NewNullableString(convutils.Ref("data-volume-id")),
@@ -2533,6 +2533,27 @@ var _ = Describe("Workload composer validations", func() {
 			})
 			Expect(actualAsMap).To(Equal(expectAsMap))
 		})
+	})
+})
+
+var _ = Describe("buildResponseSpecFromMap", func() {
+	It("preserves OCI storage when projecting the merged spec back to standard inference", func() {
+		storage := map[string]interface{}{
+			"oci": []interface{}{map[string]interface{}{
+				"name": "weights", "exclude": false, "reference": "registry.example/models:v1",
+				"path": "/models", "pullPolicy": "IfNotPresent", "imagePullSecret": "shared",
+			}},
+		}
+		merged, _, submissionErr := buildResponseSpecFromMap[workloadsApi.SupersetSpec, workloadsApi.MasterSpec](
+			Inference, map[string]interface{}{"storage": storage},
+		)
+		Expect(submissionErr).To(BeNil())
+
+		var spec workloadsApi.InferenceSpecSpec
+		Expect(convutils.CopySpecs(&spec, merged)).To(Succeed())
+		got, err := gojsonq.LoadJson(spec)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(got["storage"]).To(Equal(storage))
 	})
 })
 

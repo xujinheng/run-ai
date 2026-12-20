@@ -68,7 +68,7 @@ var _ = Describe("source of rules", func() {
 								CanAdd: convutils.Ref(false),
 							},
 						},
-						Storage: &api.SupersetRulesAllOfStorage{
+						Storage: &api.TrainingPolicyRulesV2AllOfStorage{
 							HostPath: &api.HostPathsRules{
 								Attributes: &api.HostPathRules{
 									Path: &api.StringRules{
@@ -135,7 +135,7 @@ var _ = Describe("source of rules", func() {
 							Args: &api.StringRules{
 								Required: convutils.Ref(true),
 							},
-							Storage: &api.SupersetRulesAllOfStorage{
+							Storage: &api.TrainingPolicyRulesV2AllOfStorage{
 								HostPath: &api.HostPathsRules{
 									Attributes: &api.HostPathRules{
 										Path: &api.StringRules{

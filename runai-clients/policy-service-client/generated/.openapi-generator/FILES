@@ -276,6 +276,11 @@ docs/NimServiceServingPortRules.md
 docs/NodeAffinityRequired.md
 docs/NodeSelectorTerm.md
 docs/NumberRules.md
+docs/OciCommon.md
+docs/OciInstance.md
+docs/OciRules.md
+docs/OcisDefaults.md
+docs/OcisRules.md
 docs/PodAffinity.md
 docs/PodAffinityRules.md
 docs/PodAffinityType.md
@@ -453,8 +458,10 @@ docs/TolerationsRules.md
 docs/TrainingPolicyChangeRequestV2.md
 docs/TrainingPolicyDefaultsAndRulesV2.md
 docs/TrainingPolicyDefaultsV2.md
+docs/TrainingPolicyDefaultsV2AllOfStorage.md
 docs/TrainingPolicyOverwriteRequestV2.md
 docs/TrainingPolicyRulesV2.md
+docs/TrainingPolicyRulesV2AllOfStorage.md
 docs/TrainingPolicyV2.md
 docs/UidGidSource.md
 docs/UidGidSourceOptions.md
@@ -737,6 +744,11 @@ model_nim_service_serving_port_rules.go
 model_node_affinity_required.go
 model_node_selector_term.go
 model_number_rules.go
+model_oci_common.go
+model_oci_instance.go
+model_oci_rules.go
+model_ocis_defaults.go
+model_ocis_rules.go
 model_pod_affinity.go
 model_pod_affinity_rules.go
 model_pod_affinity_type.go
@@ -911,8 +923,10 @@ model_tolerations_rules.go
 model_training_policy_change_request_v2.go
 model_training_policy_defaults_and_rules_v2.go
 model_training_policy_defaults_v2.go
+model_training_policy_defaults_v2_all_of_storage.go
 model_training_policy_overwrite_request_v2.go
 model_training_policy_rules_v2.go
+model_training_policy_rules_v2_all_of_storage.go
 model_training_policy_v2.go
 model_uid_gid_source.go
 model_uid_gid_source_options.go

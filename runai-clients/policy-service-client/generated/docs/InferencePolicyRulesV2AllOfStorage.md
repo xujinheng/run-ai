@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **Git** | Pointer to [**NullableGitsRules**](GitsRules.md) |  | [optional] 
 **HostPath** | Pointer to [**NullableHostPathsRules**](HostPathsRules.md) |  | [optional] 
 **Nfs** | Pointer to [**NullableNfssRules**](NfssRules.md) |  | [optional] 
+**Oci** | Pointer to [**NullableOcisRules**](OcisRules.md) |  | [optional] 
 **Pvc** | Pointer to [**NullablePvcsRules**](PvcsRules.md) |  | [optional] 
 **SecretVolume** | Pointer to [**NullableSecretsRules**](SecretsRules.md) |  | [optional] 
 
@@ -242,6 +243,41 @@ HasNfs returns a boolean if a field has been set.
 `func (o *InferencePolicyRulesV2AllOfStorage) UnsetNfs()`
 
 UnsetNfs ensures that no value is present for Nfs, not even an explicit nil
+### GetOci
+
+`func (o *InferencePolicyRulesV2AllOfStorage) GetOci() OcisRules`
+
+GetOci returns the Oci field if non-nil, zero value otherwise.
+
+### GetOciOk
+
+`func (o *InferencePolicyRulesV2AllOfStorage) GetOciOk() (*OcisRules, bool)`
+
+GetOciOk returns a tuple with the Oci field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetOci
+
+`func (o *InferencePolicyRulesV2AllOfStorage) SetOci(v OcisRules)`
+
+SetOci sets Oci field to given value.
+
+### HasOci
+
+`func (o *InferencePolicyRulesV2AllOfStorage) HasOci() bool`
+
+HasOci returns a boolean if a field has been set.
+
+### SetOciNil
+
+`func (o *InferencePolicyRulesV2AllOfStorage) SetOciNil(b bool)`
+
+ SetOciNil sets the value for Oci to be an explicit nil
+
+### UnsetOci
+`func (o *InferencePolicyRulesV2AllOfStorage) UnsetOci()`
+
+UnsetOci ensures that no value is present for Oci, not even an explicit nil
 ### GetPvc
 
 `func (o *InferencePolicyRulesV2AllOfStorage) GetPvc() PvcsRules`

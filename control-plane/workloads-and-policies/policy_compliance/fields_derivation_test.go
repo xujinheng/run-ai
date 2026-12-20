@@ -27,7 +27,7 @@ var _ = Describe("fields derivation test", func() {
 						CanAdd: *policyApi.NewNullableBool(convutils.Ref(false)),
 					}),
 				}),
-				Storage: *policyApi.NewNullableSupersetRulesAllOfStorage(&policyApi.SupersetRulesAllOfStorage{
+				Storage: *policyApi.NewNullableTrainingPolicyRulesV2AllOfStorage(&policyApi.TrainingPolicyRulesV2AllOfStorage{
 					HostPath: *policyApi.NewNullableHostPathsRules(&policyApi.HostPathsRules{
 						Attributes: *policyApi.NewNullableHostPathRules(&policyApi.HostPathRules{
 							Path: *policyApi.NewNullableStringRules(&policyApi.StringRules{

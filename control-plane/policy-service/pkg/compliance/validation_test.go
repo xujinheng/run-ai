@@ -520,7 +520,7 @@ var _ = Describe("test compliance", func() {
 						Locked: []string{"HOME"},
 					},
 				},
-				Storage: &api.SupersetRulesAllOfStorage{
+				Storage: &api.TrainingPolicyRulesV2AllOfStorage{
 					S3: &api.S3sRules{
 						Attributes: &api.S3Rules{
 							Bucket: &api.StringRules{
@@ -550,7 +550,7 @@ var _ = Describe("test compliance", func() {
 				Security: *openapi.NewNullableWorkspaceSpecSpecAllOfSecurity(&openapi.WorkspaceSpecSpecAllOfSecurity{
 					RunAsUid: *openapi.NewNullableInt64(convutils.Ref(int64(0))),
 				}),
-				Storage: *openapi.NewNullableWorkspaceSpecSpecAllOfStorage(&openapi.WorkspaceSpecSpecAllOfStorage{
+				Storage: *openapi.NewNullableSupersetSpecAllOfStorage(&openapi.SupersetSpecAllOfStorage{
 					S3: []openapi.S3Instance{
 						{
 							Bucket: *openapi.NewNullableString(convutils.Ref("my-bucket")),
@@ -949,7 +949,7 @@ var _ = Describe("test compliance", func() {
 	Context("blocked storage", func() {
 		It("should reject any attempt to use that storage in workload", func() {
 			samplePolicy.Rules = &api.WorkspacePolicyRulesV2{
-				Storage: &api.SupersetRulesAllOfStorage{
+				Storage: &api.TrainingPolicyRulesV2AllOfStorage{
 					Nfs: &api.NfssRules{
 						Instances: &api.ItemRules{
 							CanAdd: convutils.Ref(false),
@@ -961,7 +961,7 @@ var _ = Describe("test compliance", func() {
 			finalPolicy := loadEffectivePolicy(samplePolicy)
 
 			values := openapi.SupersetSpec{
-				Storage: *openapi.NewNullableWorkspaceSpecSpecAllOfStorage(&openapi.WorkspaceSpecSpecAllOfStorage{
+				Storage: *openapi.NewNullableSupersetSpecAllOfStorage(&openapi.SupersetSpecAllOfStorage{
 					S3: []openapi.S3Instance{
 						{
 							Bucket: *openapi.NewNullableString(convutils.Ref("my_bucket")),

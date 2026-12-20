@@ -383,7 +383,7 @@ var _ = Describe("asset compliance tests", func() {
 								Required: *policyService.NewNullableBool(convutils.Ref(true)),
 							}),
 						}),
-						Storage: *policyService.NewNullableSupersetRulesAllOfStorage(&policyService.SupersetRulesAllOfStorage{
+						Storage: *policyService.NewNullableTrainingPolicyRulesV2AllOfStorage(&policyService.TrainingPolicyRulesV2AllOfStorage{
 							HostPath: *policyService.NewNullableHostPathsRules(&policyService.HostPathsRules{
 								Attributes: *policyService.NewNullableHostPathRules(&policyService.HostPathRules{
 									Path: *policyService.NewNullableStringRules(&policyService.StringRules{
@@ -414,7 +414,7 @@ var _ = Describe("asset compliance tests", func() {
 								Required: *policyService.NewNullableBool(convutils.Ref(true)),
 							}),
 						}),
-						Storage: *policyService.NewNullableSupersetRulesAllOfStorage(&policyService.SupersetRulesAllOfStorage{
+						Storage: *policyService.NewNullableTrainingPolicyRulesV2AllOfStorage(&policyService.TrainingPolicyRulesV2AllOfStorage{
 							HostPath: *policyService.NewNullableHostPathsRules(&policyService.HostPathsRules{
 								Attributes: *policyService.NewNullableHostPathRules(&policyService.HostPathRules{
 									MountPath: *policyService.NewNullableStringRules(&policyService.StringRules{
@@ -612,7 +612,7 @@ var _ = Describe("asset compliance tests", func() {
 							Required: *policyService.NewNullableBool(convutils.Ref(true)),
 						}),
 					}),
-					Storage: *policyService.NewNullableSupersetRulesAllOfStorage(&policyService.SupersetRulesAllOfStorage{
+					Storage: *policyService.NewNullableTrainingPolicyRulesV2AllOfStorage(&policyService.TrainingPolicyRulesV2AllOfStorage{
 						HostPath: *policyService.NewNullableHostPathsRules(&policyService.HostPathsRules{
 							Attributes: *policyService.NewNullableHostPathRules(&policyService.HostPathRules{
 								Path: *policyService.NewNullableStringRules(&policyService.StringRules{
@@ -772,7 +772,7 @@ var _ = Describe("asset compliance tests", func() {
 
 				effectivePolicyPayload := policyService.WorkspacePolicyDefaultsAndRulesV2{
 					Defaults: *policyService.NewNullableWorkspacePolicyDefaultsV2(&policyService.WorkspacePolicyDefaultsV2{
-						Storage: *policyService.NewNullableSupersetDefaultsAllOfStorage(&policyService.SupersetDefaultsAllOfStorage{
+						Storage: *policyService.NewNullableTrainingPolicyDefaultsV2AllOfStorage(&policyService.TrainingPolicyDefaultsV2AllOfStorage{
 							HostPath: *policyService.NewNullableHostPathsDefaults(&policyService.HostPathsDefaults{
 								Instances: []policyService.HostPathInstance{
 									{
@@ -783,7 +783,7 @@ var _ = Describe("asset compliance tests", func() {
 						}),
 					}),
 					Rules: *policyService.NewNullableWorkspacePolicyRulesV2(&policyService.WorkspacePolicyRulesV2{
-						Storage: *policyService.NewNullableSupersetRulesAllOfStorage(&policyService.SupersetRulesAllOfStorage{
+						Storage: *policyService.NewNullableTrainingPolicyRulesV2AllOfStorage(&policyService.TrainingPolicyRulesV2AllOfStorage{
 							HostPath: *policyService.NewNullableHostPathsRules(&policyService.HostPathsRules{
 								Attributes: *policyService.NewNullableHostPathRules(&policyService.HostPathRules{
 									ReadOnly: *policyService.NewNullableBooleanRules(&policyService.BooleanRules{
@@ -870,7 +870,7 @@ var _ = Describe("asset compliance tests", func() {
 			It("one asset should be ok, one not compliant", func() {
 				trainingPolicy := policyService.TrainingPolicyDefaultsAndRulesV2{
 					Rules: *policyService.NewNullableTrainingPolicyRulesV2(&policyService.TrainingPolicyRulesV2{
-						Storage: *policyService.NewNullableSupersetRulesAllOfStorage(&policyService.SupersetRulesAllOfStorage{
+						Storage: *policyService.NewNullableTrainingPolicyRulesV2AllOfStorage(&policyService.TrainingPolicyRulesV2AllOfStorage{
 							Nfs: *policyService.NewNullableNfssRules(&policyService.NfssRules{
 								Attributes: *policyService.NewNullableNfsRules(&policyService.NfsRules{
 									ReadOnly: *policyService.NewNullableBooleanRules(&policyService.BooleanRules{
@@ -952,7 +952,7 @@ var _ = Describe("asset compliance tests", func() {
 			It("one asset should be ok, one not compliant", func() {
 				workspacePolicy := policyService.WorkspacePolicyDefaultsAndRulesV2{
 					Rules: *policyService.NewNullableWorkspacePolicyRulesV2(&policyService.WorkspacePolicyRulesV2{
-						Storage: *policyService.NewNullableSupersetRulesAllOfStorage(&policyService.SupersetRulesAllOfStorage{
+						Storage: *policyService.NewNullableTrainingPolicyRulesV2AllOfStorage(&policyService.TrainingPolicyRulesV2AllOfStorage{
 							S3: *policyService.NewNullableS3sRules(&policyService.S3sRules{
 								Attributes: *policyService.NewNullableS3Rules(&policyService.S3Rules{
 									Bucket: *policyService.NewNullableStringRules(&policyService.StringRules{
@@ -1127,7 +1127,7 @@ var _ = Describe("asset compliance tests", func() {
 			It("one asset should be ok, one not compliant", func() {
 				workspacePolicy := policyService.WorkspacePolicyDefaultsAndRulesV2{
 					Rules: *policyService.NewNullableWorkspacePolicyRulesV2(&policyService.WorkspacePolicyRulesV2{
-						Storage: *policyService.NewNullableSupersetRulesAllOfStorage(&policyService.SupersetRulesAllOfStorage{
+						Storage: *policyService.NewNullableTrainingPolicyRulesV2AllOfStorage(&policyService.TrainingPolicyRulesV2AllOfStorage{
 							Git: *policyService.NewNullableGitsRules(&policyService.GitsRules{
 								Attributes: *policyService.NewNullableGitRules(&policyService.GitRules{
 									Revision: *policyService.NewNullableStringRules(&policyService.StringRules{

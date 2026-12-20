@@ -64,7 +64,7 @@ var _ = Describe("PVC compliance tests", func() {
 		It("one asset should be ok, one not compliant to policy, two existing - one ok, one missing in cluster", func() {
 			workspacePolicy := policyService.WorkspacePolicyDefaultsAndRulesV2{
 				Rules: *policyService.NewNullableWorkspacePolicyRulesV2(&policyService.WorkspacePolicyRulesV2{
-					Storage: *policyService.NewNullableSupersetRulesAllOfStorage(&policyService.SupersetRulesAllOfStorage{
+					Storage: *policyService.NewNullableTrainingPolicyRulesV2AllOfStorage(&policyService.TrainingPolicyRulesV2AllOfStorage{
 						Pvc: *policyService.NewNullablePvcsRules(&policyService.PvcsRules{
 							Attributes: *policyService.NewNullablePvcRules(&policyService.PvcRules{
 								ReadOnly: *policyService.NewNullableBooleanRules(&policyService.BooleanRules{

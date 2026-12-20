@@ -102,6 +102,8 @@ allOf:
           $ref: ./storage/HostPathsRules.yaml
         nfs:
           $ref: ./storage/NfssRules.yaml
+        oci:
+          $ref: ./storage/OcisRules.yaml
         pvc:
           $ref: ./storage/PvcsRules.yaml
         s3:

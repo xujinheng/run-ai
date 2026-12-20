@@ -52,7 +52,7 @@ Name | Type | Description | Notes
 **SlotsPerWorker** | Pointer to **NullableInt32** | Specifies the number of slots per worker used in hostfile. Defaults to 1. (applicable only for MPI) | [optional] [default to 1]
 **SshAuthMountPath** | Pointer to **NullableString** | Specifies the directory where SSH keys are mounted. (applicable only for MPI) | [optional] [default to "/root/.ssh"]
 **Stdin** | Pointer to **NullableBool** | Whether this container should allocate a buffer for stdin in the container runtime. If this is not set, reads from stdin in the container will always result in EOF | [optional] 
-**Storage** | Pointer to [**NullableWorkspaceSpecSpecAllOfStorage**](WorkspaceSpecSpecAllOfStorage.md) |  | [optional] 
+**Storage** | Pointer to [**NullableSupersetSpecAllOfStorage**](SupersetSpecAllOfStorage.md) |  | [optional] 
 **TerminateAfterPreemption** | Pointer to **NullableBool** | Indicates if the job should be terminated by the system after it has been preempted. | [optional] 
 **TerminationGracePeriodSeconds** | Pointer to **NullableInt64** | Duration in seconds the pod needs to terminate gracefully upon probe failure. The grace period is the duration in seconds after the processes running in the pod are sent a termination signal and the time when the processes are forcibly halted with a kill signal. Set this value longer than the expected cleanup time for your process. Value must be non-negative integer. The value zero indicates stop immediately via the kill signal (no opportunity to shut down). | [optional] 
 **Tolerations** | Pointer to [**[]Toleration**](Toleration.md) | Set of tolerations to apply to the workload. | [optional] 
@@ -1760,20 +1760,20 @@ HasStdin returns a boolean if a field has been set.
 UnsetStdin ensures that no value is present for Stdin, not even an explicit nil
 ### GetStorage
 
-`func (o *SupersetSpec) GetStorage() WorkspaceSpecSpecAllOfStorage`
+`func (o *SupersetSpec) GetStorage() SupersetSpecAllOfStorage`
 
 GetStorage returns the Storage field if non-nil, zero value otherwise.
 
 ### GetStorageOk
 
-`func (o *SupersetSpec) GetStorageOk() (*WorkspaceSpecSpecAllOfStorage, bool)`
+`func (o *SupersetSpec) GetStorageOk() (*SupersetSpecAllOfStorage, bool)`
 
 GetStorageOk returns a tuple with the Storage field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetStorage
 
-`func (o *SupersetSpec) SetStorage(v WorkspaceSpecSpecAllOfStorage)`
+`func (o *SupersetSpec) SetStorage(v SupersetSpecAllOfStorage)`
 
 SetStorage sets Storage field to given value.
 

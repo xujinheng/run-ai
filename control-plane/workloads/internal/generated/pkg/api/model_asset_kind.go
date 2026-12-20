@@ -47,6 +47,7 @@ const (
 	ASSETKIND_DATA_VOLUME             AssetKind = "data-volume"
 	ASSETKIND_NGC_API_KEY             AssetKind = "ngcApiKey"
 	ASSETKIND_RESOURCE_CLAIM_TEMPLATE AssetKind = "resource-claim-template"
+	ASSETKIND_OCI                     AssetKind = "oci"
 )
 
 // AllowedAssetKindEnumValues is all the allowed values of AssetKind enum
@@ -69,6 +70,7 @@ var AllowedAssetKindEnumValues = []AssetKind{
 	"data-volume",
 	"ngcApiKey",
 	"resource-claim-template",
+	"oci",
 }
 
 // validAssetKindEnumValue provides a map of AssetKinds for fast verification of use input
@@ -91,6 +93,7 @@ var validAssetKindEnumValues = map[AssetKind]struct{}{
 	"data-volume":             {},
 	"ngcApiKey":               {},
 	"resource-claim-template": {},
+	"oci":                     {},
 }
 
 // IsValid return true if the value is valid for the enum, false otherwise

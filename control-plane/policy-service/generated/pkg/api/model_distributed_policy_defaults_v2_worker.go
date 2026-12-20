@@ -180,8 +180,8 @@ type DistributedPolicyDefaultsV2Worker struct {
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
 
 	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
-	//Storage *SupersetDefaultsAllOfStorage `json:"storage,omitempty"`
-	Storage *SupersetDefaultsAllOfStorage `json:"storage,omitempty" gorm:"serializer:json; type:jsonb;"`
+	//Storage *TrainingPolicyDefaultsV2AllOfStorage `json:"storage,omitempty"`
+	Storage *TrainingPolicyDefaultsV2AllOfStorage `json:"storage,omitempty" gorm:"serializer:json; type:jsonb;"`
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
 
 	// Indicates if the job should be terminated by the system after it has been preempted.
@@ -327,7 +327,7 @@ func AssertDistributedPolicyDefaultsV2WorkerRequired(obj DistributedPolicyDefaul
 		}
 	}
 	if obj.Storage != nil {
-		if err := AssertSupersetDefaultsAllOfStorageRequired(*obj.Storage); err != nil {
+		if err := AssertTrainingPolicyDefaultsV2AllOfStorageRequired(*obj.Storage); err != nil {
 			return err
 		}
 	}
@@ -618,7 +618,7 @@ func AssertDistributedPolicyDefaultsV2WorkerConstraints(obj DistributedPolicyDef
 
 	//////////////////////// RUNAI END //////////////////////////
 	if obj.Storage != nil {
-		if err := AssertSupersetDefaultsAllOfStorageConstraints(*obj.Storage); err != nil {
+		if err := AssertTrainingPolicyDefaultsV2AllOfStorageConstraints(*obj.Storage); err != nil {
 			return err
 		}
 	}

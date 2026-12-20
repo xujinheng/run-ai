@@ -164,6 +164,8 @@ allOf:
           $ref: ./storage/HostPathItems.yaml
         nfs:
           $ref: ./storage/NfsItems.yaml
+        oci:
+          $ref: ./storage/OciItems.yaml
         pvc:
           $ref: ./storage/PvcItems.yaml
         s3:

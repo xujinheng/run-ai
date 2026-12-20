@@ -371,6 +371,11 @@ pkg/api/model_nfss_rules.go
 pkg/api/model_node_affinity_required.go
 pkg/api/model_node_selector_term.go
 pkg/api/model_number_rules.go
+pkg/api/model_oci_common.go
+pkg/api/model_oci_instance.go
+pkg/api/model_oci_rules.go
+pkg/api/model_ocis_defaults.go
+pkg/api/model_ocis_rules.go
 pkg/api/model_org_type.go
 pkg/api/model_org_unit_ranking_item.go
 pkg/api/model_pagination_info.go
@@ -518,6 +523,7 @@ pkg/api/model_superset_rules_all_of_storage.go
 pkg/api/model_superset_serving_port.go
 pkg/api/model_superset_serving_port_rules.go
 pkg/api/model_superset_spec.go
+pkg/api/model_superset_spec_all_of_storage.go
 pkg/api/model_superset_template.go
 pkg/api/model_superset_workload.go
 pkg/api/model_sync_jobs_backwards_request.go

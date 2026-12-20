@@ -356,6 +356,11 @@ docs/NfssRules.md
 docs/NodeAffinityRequired.md
 docs/NodeSelectorTerm.md
 docs/NumberRules.md
+docs/OciCommon.md
+docs/OciInstance.md
+docs/OciRules.md
+docs/OcisDefaults.md
+docs/OcisRules.md
 docs/OrgType.md
 docs/OrgUnitRankingItem.md
 docs/PaginationInfo.md
@@ -507,6 +512,7 @@ docs/SupersetRulesAllOfStorage.md
 docs/SupersetServingPort.md
 docs/SupersetServingPortRules.md
 docs/SupersetSpec.md
+docs/SupersetSpecAllOfStorage.md
 docs/SupersetTemplate.md
 docs/SupersetWorkload.md
 docs/SyncAPI.md
@@ -1012,6 +1018,11 @@ model_nfss_rules.go
 model_node_affinity_required.go
 model_node_selector_term.go
 model_number_rules.go
+model_oci_common.go
+model_oci_instance.go
+model_oci_rules.go
+model_ocis_defaults.go
+model_ocis_rules.go
 model_org_type.go
 model_org_unit_ranking_item.go
 model_pagination_info.go
@@ -1159,6 +1170,7 @@ model_superset_rules_all_of_storage.go
 model_superset_serving_port.go
 model_superset_serving_port_rules.go
 model_superset_spec.go
+model_superset_spec_all_of_storage.go
 model_superset_template.go
 model_superset_workload.go
 model_sync_jobs_backwards_request.go

@@ -73,7 +73,7 @@ var _ = Describe("calculate effective test", func() {
 						Instances: itemRules,
 					},
 				},
-				Storage: &api.SupersetRulesAllOfStorage{
+				Storage: &api.TrainingPolicyRulesV2AllOfStorage{
 					Pvc: &api.PvcsRules{
 						Attributes: &api.PvcRules{
 							ClaimName: stringRules,
@@ -238,7 +238,7 @@ var _ = Describe("calculate effective test", func() {
 						GpuDevicesRequest: integerRules,
 						GpuPortionLimit:   numberRules,
 					},
-					Storage: &api.SupersetRulesAllOfStorage{
+					Storage: &api.TrainingPolicyRulesV2AllOfStorage{
 						Pvc: &api.PvcsRules{
 							Attributes: &api.PvcRules{
 								ClaimInfo: &api.ClaimInfoRules{
@@ -273,7 +273,7 @@ var _ = Describe("calculate effective test", func() {
 							Instances: itemRules,
 						},
 					},
-					Storage: &api.SupersetRulesAllOfStorage{
+					Storage: &api.TrainingPolicyRulesV2AllOfStorage{
 						Pvc: &api.PvcsRules{
 							Attributes: &api.PvcRules{
 								ClaimName: stringRules,

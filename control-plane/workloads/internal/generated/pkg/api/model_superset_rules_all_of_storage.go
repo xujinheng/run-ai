@@ -53,6 +53,11 @@ type SupersetRulesAllOfStorage struct {
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
 
 	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
+	//Oci *OcisRules `json:"oci,omitempty"`
+	Oci *OcisRules `json:"oci,omitempty" gorm:"serializer:json; type:jsonb;"`
+	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
+
+	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
 	//Pvc *PvcsRules `json:"pvc,omitempty"`
 	Pvc *PvcsRules `json:"pvc,omitempty" gorm:"serializer:json; type:jsonb;"`
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
@@ -97,6 +102,11 @@ func AssertSupersetRulesAllOfStorageRequired(obj SupersetRulesAllOfStorage) erro
 	}
 	if obj.Nfs != nil {
 		if err := AssertNfssRulesRequired(*obj.Nfs); err != nil {
+			return err
+		}
+	}
+	if obj.Oci != nil {
+		if err := AssertOcisRulesRequired(*obj.Oci); err != nil {
 			return err
 		}
 	}
@@ -177,6 +187,16 @@ func AssertSupersetRulesAllOfStorageConstraints(obj SupersetRulesAllOfStorage) e
 	//////////////////////// RUNAI END //////////////////////////
 	if obj.Nfs != nil {
 		if err := AssertNfssRulesConstraints(*obj.Nfs); err != nil {
+			return err
+		}
+	}
+	//////////////////////// RUNAI START (18.2) //////////////////////////
+	//////////////////////// RUNAI END //////////////////////////
+	//////////////////////// RUNAI START (2.1) //////////////////////////
+
+	//////////////////////// RUNAI END //////////////////////////
+	if obj.Oci != nil {
+		if err := AssertOcisRulesConstraints(*obj.Oci); err != nil {
 			return err
 		}
 	}

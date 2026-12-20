@@ -163,8 +163,8 @@ type DistributedPolicyRulesV2Worker struct {
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
 
 	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
-	//Storage *SupersetRulesAllOfStorage `json:"storage,omitempty"`
-	Storage *SupersetRulesAllOfStorage `json:"storage,omitempty" gorm:"serializer:json; type:jsonb;"`
+	//Storage *TrainingPolicyRulesV2AllOfStorage `json:"storage,omitempty"`
+	Storage *TrainingPolicyRulesV2AllOfStorage `json:"storage,omitempty" gorm:"serializer:json; type:jsonb;"`
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
 
 	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
@@ -376,7 +376,7 @@ func AssertDistributedPolicyRulesV2WorkerRequired(obj DistributedPolicyRulesV2Wo
 		}
 	}
 	if obj.Storage != nil {
-		if err := AssertSupersetRulesAllOfStorageRequired(*obj.Storage); err != nil {
+		if err := AssertTrainingPolicyRulesV2AllOfStorageRequired(*obj.Storage); err != nil {
 			return err
 		}
 	}
@@ -736,7 +736,7 @@ func AssertDistributedPolicyRulesV2WorkerConstraints(obj DistributedPolicyRulesV
 
 	//////////////////////// RUNAI END //////////////////////////
 	if obj.Storage != nil {
-		if err := AssertSupersetRulesAllOfStorageConstraints(*obj.Storage); err != nil {
+		if err := AssertTrainingPolicyRulesV2AllOfStorageConstraints(*obj.Storage); err != nil {
 			return err
 		}
 	}

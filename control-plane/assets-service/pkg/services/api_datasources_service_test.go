@@ -288,7 +288,7 @@ var _ = Describe("datasources specific tests", func() {
 		DescribeTable("compliance info should be correct", func(workloadType string) {
 			trainingPolicy := policyService.TrainingPolicyDefaultsAndRulesV2{
 				Rules: *policyService.NewNullableTrainingPolicyRulesV2(&policyService.TrainingPolicyRulesV2{
-					Storage: *policyService.NewNullableSupersetRulesAllOfStorage(&policyService.SupersetRulesAllOfStorage{
+					Storage: *policyService.NewNullableTrainingPolicyRulesV2AllOfStorage(&policyService.TrainingPolicyRulesV2AllOfStorage{
 						Nfs: *policyService.NewNullableNfssRules(&policyService.NfssRules{
 							Attributes: *policyService.NewNullableNfsRules(&policyService.NfsRules{
 								Path: *policyService.NewNullableStringRules(&policyService.StringRules{
