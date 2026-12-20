@@ -32,6 +32,8 @@ func GetAssetModel(kind api.AssetKind) interface{} {
 		return &ModelAssetRec{}
 	case api.ASSETKIND_NFS:
 		return &NFSAssetRec{}
+	case api.ASSETKIND_OCI:
+		return &OciAssetRec{}
 	case api.ASSETKIND_PASSWORD:
 		return &PasswordRecord{}
 	case api.ASSETKIND_PVC:

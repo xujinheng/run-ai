@@ -81,6 +81,7 @@ var workloadClusterAssets = map[api.AssetKind]struct{}{
 	api.ASSETKIND_PVC:           {},
 	api.ASSETKIND_S3:            {},
 	api.ASSETKIND_GIT:           {},
+	api.ASSETKIND_OCI:           {},
 	api.ASSETKIND_CONFIG_MAP:    {},
 	api.ASSETKIND_SECRET_VOLUME: {},
 }
@@ -413,7 +414,7 @@ func (cip *ComplianceInfoPatcher) clusterBasedStatus(ctx context.Context) *api.E
 		switch assetInfo.Meta.Kind {
 		case api.ASSETKIND_PVC, api.ASSETKIND_CONFIG_MAP:
 			message = datasourceMsg
-		case api.ASSETKIND_S3, api.ASSETKIND_GIT, api.ASSETKIND_SECRET_VOLUME:
+		case api.ASSETKIND_S3, api.ASSETKIND_GIT, api.ASSETKIND_OCI, api.ASSETKIND_SECRET_VOLUME:
 			message = dependentCredentialsMsg
 		default:
 			logger.Errorf("unknown asset kind: %s", assetInfo.Meta.Kind)

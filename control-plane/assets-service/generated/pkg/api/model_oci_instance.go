@@ -28,19 +28,13 @@ type OciInstance struct {
 	Name *string `json:"name,omitempty" gorm:""`
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
 
-	// Use 'true' in case the item is defined in defaults of the policy, and you wish to exclude it from the workload.
-	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
-	//Exclude *bool `json:"exclude,omitempty"`
-	Exclude *bool `json:"exclude,omitempty" gorm:""`
-	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
-
-	// OCI image reference.
+	// OCI image reference. (mandatory)
 	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
 	//Reference *string `json:"reference,omitempty"`
 	Reference *string `json:"reference,omitempty" gorm:""`
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
 
-	// Mount path inside the container.
+	// Local path within the workload to which the OCI image will be mapped. (mandatory)
 	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
 	//Path *string `json:"path,omitempty"`
 	Path *string `json:"path,omitempty" gorm:""`
@@ -51,10 +45,16 @@ type OciInstance struct {
 	PullPolicy *ImagePullPolicy `json:"pullPolicy,omitempty" gorm:""`
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
 
-	// Name of the shared Secret used to pull the image.
+	// Use 'true' in case the item is defined in defaults of the policy, and you wish to exclude it from the workload.
 	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
-	//ImagePullSecret *string `json:"imagePullSecret,omitempty"`
-	ImagePullSecret *string `json:"imagePullSecret,omitempty" gorm:""`
+	//Exclude *bool `json:"exclude,omitempty"`
+	Exclude *bool `json:"exclude,omitempty" gorm:""`
+	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
+
+	// Name of the secret containing credentials to pull the OCI image.
+	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
+	//ImagePullSecret *string `json:"imagePullSecret,omitempty" validate:"regexp=^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"`
+	ImagePullSecret *string `json:"imagePullSecret,omitempty" gorm:"" validate:"regexp=^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"`
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
 }
 
@@ -72,11 +72,6 @@ func AssertOciInstanceConstraints(obj OciInstance) error {
 	if maxLengthErr := runaihttp.AssertMaxLength(obj.Name, "Name", 63); maxLengthErr != nil {
 		return &ParsingError{Param: "Name", Err: maxLengthErr}
 	}
-	//////////////////////// RUNAI END //////////////////////////
-	//////////////////////// RUNAI START (2.1) //////////////////////////
-
-	//////////////////////// RUNAI END //////////////////////////
-	//////////////////////// RUNAI START (18.2) //////////////////////////
 	//////////////////////// RUNAI END //////////////////////////
 	//////////////////////// RUNAI START (2.1) //////////////////////////
 
@@ -115,6 +110,17 @@ func AssertOciInstanceConstraints(obj OciInstance) error {
 
 	//////////////////////// RUNAI END //////////////////////////
 	//////////////////////// RUNAI START (18.2) //////////////////////////
+	//////////////////////// RUNAI END //////////////////////////
+	//////////////////////// RUNAI START (2.1) //////////////////////////
+
+	//////////////////////// RUNAI END //////////////////////////
+	//////////////////////// RUNAI START (18.2) //////////////////////////
+	if patternErr := runaihttp.AssertPattern(obj.ImagePullSecret, "ImagePullSecret", "/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/"); patternErr != nil {
+		return &ParsingError{Param: "ImagePullSecret", Err: patternErr}
+	}
+	if minLengthErr := runaihttp.AssertMinLength(obj.ImagePullSecret, "ImagePullSecret", 1); minLengthErr != nil {
+		return &ParsingError{Param: "ImagePullSecret", Err: minLengthErr}
+	}
 	if maxLengthErr := runaihttp.AssertMaxLength(obj.ImagePullSecret, "ImagePullSecret", 253); maxLengthErr != nil {
 		return &ParsingError{Param: "ImagePullSecret", Err: maxLengthErr}
 	}

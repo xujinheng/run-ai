@@ -27,8 +27,7 @@ const (
 	drList       = drCols + ` ` + drJoins + ` WHERE assets_metadata.kind = ? AND ` + drScope + ` AND assets_metadata.deleted_at IS NULL`
 	drListDel    = drCols + ` ` + drJoins + ` WHERE assets_metadata.kind = ? AND ` + drScope
 
-	drInsert  = `INSERT INTO assets_docker_registry (asset_id,existing_secret_name,user,password,url,key_id) VALUES (?,?,?,?,?,?)`
-	drHardDel = `DELETE FROM assets_docker_registry WHERE assets_docker_registry.asset_id = ?`
+	drInsert = `INSERT INTO assets_docker_registry (asset_id,existing_secret_name,user,password,url,key_id) VALUES (?,?,?,?,?,?)`
 )
 
 func drRow() []dbmodel.DockerRegistryFullRecord { return []dbmodel.DockerRegistryFullRecord{{}} }
@@ -82,16 +81,6 @@ func TestCreateDockerRegistry(t *testing.T) {
 	require.NotNil(t, got)
 }
 
-func TestDeleteDockerRegistry_Hard(t *testing.T) {
-	m := setupDaoMock(t)
-	m.ExpectTransaction().Begin()
-	expectHardDeleteAssetMeta(m)
-	m.ExpectExec(drHardDel, dbtesting.AnyArg()).Returns(1)
-	m.ExpectTransaction().Commit()
-	apiErr := dao.DeleteDockerRegistry(auth.MockAuthInfo(), &api.AssetMeta{Id: "asset-1", Kind: api.ASSETKIND_DOCKER_REGISTRY}, dao.HardDelete)
-	require.Nil(t, apiErr)
-}
-
 func TestUpdateDockerRegistry(t *testing.T) {
 	m := setupDaoMock(t)
 	m.ExpectTransaction().Begin()
@@ -103,11 +92,71 @@ func TestUpdateDockerRegistry(t *testing.T) {
 	require.NotNil(t, got)
 }
 
+const (
+	drCountOci  = `SELECT count(*) FROM assets_oci WHERE assets_oci.credential_id = ?`
+	drCountSecV = `SELECT count(*) FROM assets_secret_volume WHERE assets_secret_volume.credential_asset_id = ?`
+	drHardDel   = `DELETE FROM assets_docker_registry WHERE assets_docker_registry.asset_id = ?`
+)
+
+func drExpectNotInUse(m dbtesting.Mocker) {
+	m.ExpectQuery(drCountOci, dbtesting.AnyArg()).Returns(zero())
+	m.ExpectQuery(drCountSecV, dbtesting.AnyArg()).Returns(zero())
+	m.ExpectQuery(sqlCountEnv, dbtesting.AnyArg(), dbtesting.AnyArg(), dbtesting.AnyArg(), dbtesting.AnyArg()).Returns(zero())
+}
+
 func TestDeleteDockerRegistry_Soft(t *testing.T) {
 	m := setupDaoMock(t)
 	m.ExpectTransaction().Begin()
+	drExpectNotInUse(m)
 	expectSoftDeleteAssetMeta(m, "dockerRegistry")
 	m.ExpectTransaction().Commit()
 	apiErr := dao.DeleteDockerRegistry(auth.MockAuthInfo(), &api.AssetMeta{Id: "asset-1", Kind: api.ASSETKIND_DOCKER_REGISTRY}, dao.SoftDelete)
 	require.Nil(t, apiErr)
+}
+
+func TestDeleteDockerRegistry_Hard(t *testing.T) {
+	m := setupDaoMock(t)
+	m.ExpectTransaction().Begin()
+	drExpectNotInUse(m)
+	expectHardDeleteAssetMeta(m)
+	m.ExpectExec(drHardDel, dbtesting.AnyArg()).Returns(1)
+	m.ExpectTransaction().Commit()
+	apiErr := dao.DeleteDockerRegistry(auth.MockAuthInfo(), &api.AssetMeta{Id: "asset-1", Kind: api.ASSETKIND_DOCKER_REGISTRY}, dao.HardDelete)
+	require.Nil(t, apiErr)
+}
+
+func TestDeleteDockerRegistry_InUse(t *testing.T) {
+	m := setupDaoMock(t)
+	m.ExpectTransaction().Begin()
+	m.ExpectQuery(drCountOci, dbtesting.AnyArg()).Returns([]struct{ C int64 }{{1}})
+	m.ExpectTransaction().Rollback()
+
+	apiErr := dao.DeleteDockerRegistry(auth.MockAuthInfo(), &api.AssetMeta{Id: "asset-1", Kind: api.ASSETKIND_DOCKER_REGISTRY}, dao.SoftDelete)
+	require.NotNil(t, apiErr)
+	require.Equal(t, int32(412), apiErr.Code)
+}
+
+func TestDeleteDockerRegistry_InUseSecretVolume(t *testing.T) {
+	m := setupDaoMock(t)
+	m.ExpectTransaction().Begin()
+	m.ExpectQuery(drCountOci, dbtesting.AnyArg()).Returns(zero())
+	m.ExpectQuery(drCountSecV, dbtesting.AnyArg()).Returns([]struct{ C int64 }{{1}})
+	m.ExpectTransaction().Rollback()
+
+	apiErr := dao.DeleteDockerRegistry(auth.MockAuthInfo(), &api.AssetMeta{Id: "asset-1", Kind: api.ASSETKIND_DOCKER_REGISTRY}, dao.SoftDelete)
+	require.NotNil(t, apiErr)
+	require.Equal(t, int32(412), apiErr.Code)
+}
+
+func TestDeleteDockerRegistry_InUseEnvVar(t *testing.T) {
+	m := setupDaoMock(t)
+	m.ExpectTransaction().Begin()
+	m.ExpectQuery(drCountOci, dbtesting.AnyArg()).Returns(zero())
+	m.ExpectQuery(drCountSecV, dbtesting.AnyArg()).Returns(zero())
+	m.ExpectQuery(sqlCountEnv, dbtesting.AnyArg(), dbtesting.AnyArg(), dbtesting.AnyArg(), dbtesting.AnyArg()).Returns([]struct{ C int64 }{{1}})
+	m.ExpectTransaction().Rollback()
+
+	apiErr := dao.DeleteDockerRegistry(auth.MockAuthInfo(), &api.AssetMeta{Id: "asset-1", Kind: api.ASSETKIND_DOCKER_REGISTRY}, dao.SoftDelete)
+	require.NotNil(t, apiErr)
+	require.Equal(t, int32(412), apiErr.Code)
 }

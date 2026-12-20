@@ -230,6 +230,14 @@ func DeleteDockerRegistry(ctx context.Context, assetMeta *api.AssetMeta, deletio
 	committed := false
 	defer orm.FinalizeTransaction(tx, &committed)
 
+	inuse, err := checkDockerRegistryInUse(ctx, tx, assetMeta.Id)
+	if err != nil {
+		return err
+	}
+	if inuse {
+		return api.NewError(http.StatusPreconditionFailed, "Cannot delete docker registry since it is inuse", nil)
+	}
+
 	rowsAffected, apiErr, dbErr := deleteAssetMeta(ctx, tx, assetMeta.Id, deletionType)
 	if apiErr != nil {
 		return apiErr
@@ -255,4 +263,33 @@ func DeleteDockerRegistry(ctx context.Context, assetMeta *api.AssetMeta, deletio
 	NotifyAssetDeleted(ctx, assetMeta.Id, assetMeta.Kind, ScopeInfoOfAssetMeta(assetMeta))
 
 	return nil
+}
+
+func checkDockerRegistryInUse(ctx context.Context, tx orm.DB, id string) (bool, *api.Error) {
+	// Docker registry is used by OCI, Secret Volumes and Environment assets
+	count, err := countOciAssetsUsingCredentialId(tx, id)
+	if err != nil {
+		return false, err
+	}
+	if count > 0 {
+		return true, nil
+	}
+
+	count, err = countSecretVolumeAssetsUsingCredentialId(tx, id)
+	if err != nil {
+		return false, err
+	}
+	if count > 0 {
+		return true, nil
+	}
+
+	count, err = countEnvironmentAssetsUsingCredentialAsEnvVar(ctx, id)
+	if err != nil {
+		return false, err
+	}
+	if count > 0 {
+		return true, nil
+	}
+
+	return false, nil
 }

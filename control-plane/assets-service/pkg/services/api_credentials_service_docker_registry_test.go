@@ -485,5 +485,20 @@ var _ = Describe("TestCredentialsDockerRegistry", func() {
 				getDockerRegistryByIdAndExpect(fmt.Sprintf("%s/%s", urlDockerRegistry, private_Id1), headerForAdmin(randoms), http.StatusNotFound, "expect to not find the deleted secret")
 			})
 		})
+
+		Context("Test Delete docker registry with existing data source which used it", func() {
+			It("deletion should return precondition failed used by OCI", func() {
+				dockerRegistry, _, _ := createDockerRegistry(&randoms.ClusterId, buildRandomProjectDockerRegistry(randoms), router, headerForAdmin(randoms))
+				createOciAsset(buildRandomProjectOci(randoms, &dockerRegistry.Meta.Id), router, headerForAdmin(randoms))
+
+				deleteHttpReq, err := http.NewRequest("DELETE", fmt.Sprintf("%s/%s", urlDockerRegistry, dockerRegistry.Meta.Id), nil)
+				Expect(err).To(BeNil())
+				deleteHttpReq.Header = *headerForAdmin(randoms)
+
+				deleteHttpResp := httptest.NewRecorder()
+				router.ServeHTTP(deleteHttpResp, deleteHttpReq)
+				Expect(deleteHttpResp.Code).To(Equal(http.StatusPreconditionFailed))
+			})
+		})
 	})
 })

@@ -91,6 +91,7 @@ type AssetTest struct {
 	supportsPresets           bool // supports preset assets
 	supportsWorkloadType      bool // supports preset assets
 	supportsAutoDeletion      bool
+	flatWorkloadType          api.WorkloadType
 	// minClusterVersion, when non-empty, marks the asset as requiring a
 	// Run:ai cluster at least at this version (semver-ish, matches whatever
 	// checker.NewClusterCapabilitiesCheckerForVersion parses). Generic tests
@@ -276,6 +277,15 @@ func NewAssetKindTable(router chi.Router) []ginkgo.TableEntry {
 			supportsCleanup:    true,
 		}),
 
+		ginkgo.Entry(string(api.ASSETKIND_OCI), AssetTest{
+			kind: api.ASSETKIND_OCI, factory: NewOciTestFactory(router), url: urlOci,
+			testUsageInfo:      true,
+			testComplianceInfo: true,
+			supportsPresets:    true,
+			supportsCleanup:    true,
+			flatWorkloadType:   api.WORKLOADTYPE_INFERENCE,
+		}),
+
 		ginkgo.Entry(string(api.ASSETKIND_GIT), AssetTest{
 			kind: api.ASSETKIND_GIT, factory: NewGitTestFactory(router), url: urlGit,
 			testUsageInfo:      true,
@@ -382,6 +392,7 @@ type AssetSpec interface {
 		api.DockerRegistrySpec |
 		api.GitAssetSpec |
 		api.S3AssetSpec |
+		api.OciAssetSpec |
 		api.NfsAssetSpec |
 		api.PvcAssetSpec |
 		api.HostPathSpec |

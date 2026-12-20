@@ -53,7 +53,8 @@ type AssetSupportingPresets interface {
 		dbmodel.HostPathAssetRec |
 		dbmodel.NFSAssetRec |
 		dbmodel.GitAssetRec |
-		dbmodel.S3AssetRec
+		dbmodel.S3AssetRec |
+		dbmodel.OciAssetRec
 
 	TableName() string  // we need to know the name of the specs table for this asset
 	GetAssetId() string // a function to return the asset id from a record holding the spec
@@ -224,6 +225,7 @@ var LoadPresetSpecsByKind = map[api.AssetKind]LoadPresetSpecsProto{
 	api.ASSETKIND_NFS:         LoadPresetSpecs[dbmodel.NFSAssetRec],
 	api.ASSETKIND_GIT:         LoadPresetSpecs[dbmodel.GitAssetRec],
 	api.ASSETKIND_S3:          LoadPresetSpecs[dbmodel.S3AssetRec],
+	api.ASSETKIND_OCI:         LoadPresetSpecs[dbmodel.OciAssetRec],
 }
 
 var StorePresetSpecsByKind = map[api.AssetKind]StorePresetSpecsProto{
@@ -233,6 +235,7 @@ var StorePresetSpecsByKind = map[api.AssetKind]StorePresetSpecsProto{
 	api.ASSETKIND_NFS:         StorePresetSpecs[dbmodel.NFSAssetRec],
 	api.ASSETKIND_GIT:         StorePresetSpecs[dbmodel.GitAssetRec],
 	api.ASSETKIND_S3:          StorePresetSpecs[dbmodel.S3AssetRec],
+	api.ASSETKIND_OCI:         StorePresetSpecs[dbmodel.OciAssetRec],
 }
 
 func clonePresetSpecsToTenant(ctx context.Context, tx orm.DB, tenantId int32, assetKind api.AssetKind, assetIds []string, presetAssetIdToTenantAssetId map[string]string) error {
@@ -257,6 +260,8 @@ func clonePresetSpecsToTenant(ctx context.Context, tx orm.DB, tenantId int32, as
 		dbmodel.ReplaceGitSpecIds(specsArr, presetAssetIdToTenantAssetId)
 	case []dbmodel.S3AssetRec:
 		dbmodel.ReplaceS3SpecIds(specsArr, presetAssetIdToTenantAssetId)
+	case []dbmodel.OciAssetRec:
+		dbmodel.ReplaceOciSpecIds(specsArr, presetAssetIdToTenantAssetId)
 	}
 
 	if storeErr := StorePresetSpecsByKind[assetKind](ctx, tx, assetKind, specs, tenantId); storeErr != nil {

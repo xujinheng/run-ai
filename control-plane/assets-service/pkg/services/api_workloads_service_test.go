@@ -46,6 +46,7 @@ const (
 var (
 	forWorkspaces = Entry(auth.WorkloadTypeWorkspace, auth.WorkloadTypeWorkspace)
 	forTrainings  = Entry(auth.WorkloadTypeTraining, auth.WorkloadTypeTraining)
+	forInference  = Entry(auth.WorkloadTypeInference, auth.WorkloadTypeInference)
 )
 
 // seedLegacyWorkload supplies historical rows to the readers that outlive the asset submission API.

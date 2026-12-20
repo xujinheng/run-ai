@@ -7,6 +7,7 @@ package flat_workloads
 
 import (
 	"context"
+	"encoding/json"
 	"time"
 
 	"github.com/dsx-ai-factory/run-ai/control-plane/assets-service/pkg/clients/org_unit"
@@ -1290,6 +1291,177 @@ var _ = Describe("asset compliance tests", func() {
 				}))
 			})
 		})
+
+		Context("list assets to include compliance info - OCI", func() {
+			It("one asset should be ok, one not compliant", func() {
+				inferencePolicy := policyService.InferencePolicyDefaultsAndRulesV2{
+					Rules: *policyService.NewNullableInferencePolicyRulesV2(&policyService.InferencePolicyRulesV2{
+						Storage: *policyService.NewNullableInferencePolicyRulesV2AllOfStorage(&policyService.InferencePolicyRulesV2AllOfStorage{
+							Oci: *policyService.NewNullableOcisRules(&policyService.OcisRules{
+								Attributes: *policyService.NewNullableOciRules(&policyService.OciRules{
+									Path: *policyService.NewNullableStringRules(&policyService.StringRules{
+										Required: *policyService.NewNullableBool(convutils.Ref(true)),
+									}),
+								}),
+							}),
+						}),
+					}),
+				}
+
+				policies.SetMock(policies.SimpleMockClientFactory{
+					SimpleMockClient: policies.SimpleMockClient{
+						EffectiveUpdatedAt:         policyMockUpdateTime,
+						EffectiveInferencePolicyV2: convertToInferencePolicy(&inferencePolicy),
+					},
+				})
+
+				nameValidationQuery, _ := scope.GetNameValidationQuery(context.Background(), "existing-dept-1", api.SCOPE_DEPARTMENT, nil, &randoms.DepartmentId, &randoms.ClusterId, nil, api.ASSETKIND_DOCKER_REGISTRY, nil)
+				existingDockerRegistry, err := dao.CreateDockerRegistry(context.Background(), api.DockerRegistryCreationRequest{
+					Meta: api.AssetCreationRequest{
+						Name:         "existing-dept-1",
+						Scope:        api.SCOPE_DEPARTMENT,
+						ClusterId:    convutils.Ref(randoms.ClusterId),
+						DepartmentId: convutils.Ref(randoms.DepartmentId),
+					},
+					Spec: api.DockerRegistryCreationSpec{
+						User:     convutils.Ref("user"),
+						Password: convutils.Ref("password"),
+						Url:      convutils.Ref("registry.example.com"),
+					},
+				}, 0, nameValidationQuery)
+				Expect(err).To(BeNil())
+
+				var existingDockerRegistryCreReq api.DockerRegistryCreationRequest
+				copier.Copy(&existingDockerRegistryCreReq, &existingDockerRegistry)
+
+				nameValidationQuery, _ = scope.GetNameValidationQuery(context.Background(), "missing-dept-1", api.SCOPE_DEPARTMENT, nil, &randoms.DepartmentId, &randoms.ClusterId, nil, api.ASSETKIND_DOCKER_REGISTRY, nil)
+				missingDockerRegistry, err := dao.CreateDockerRegistry(context.Background(), api.DockerRegistryCreationRequest{
+					Meta: api.AssetCreationRequest{
+						Name:         "missing-dept-1",
+						Scope:        api.SCOPE_DEPARTMENT,
+						ClusterId:    convutils.Ref(randoms.ClusterId),
+						DepartmentId: convutils.Ref(randoms.DepartmentId),
+					},
+					Spec: api.DockerRegistryCreationSpec{
+						User:     convutils.Ref("user"),
+						Password: convutils.Ref("password"),
+						Url:      convutils.Ref("registry.example.com"),
+					},
+				}, 0, nameValidationQuery)
+				Expect(err).To(BeNil())
+
+				goodAsset := api.OciAsset{
+					Meta: api.AssetMeta{
+						Id:        uuid.NewString(),
+						ClusterId: convutils.Ref(randoms.ClusterId),
+						Name:      "good",
+						Kind:      api.ASSETKIND_OCI,
+					},
+					Spec: api.OciAssetSpec{
+						Reference: convutils.Ref("registry/model:v1"),
+						Path:      convutils.Ref("/models"),
+					},
+					Compliance: &api.ComplianceInfo{},
+				}
+
+				badAsset := api.OciAsset{
+					Meta: api.AssetMeta{
+						Id:   uuid.NewString(),
+						Name: "bad",
+						Kind: api.ASSETKIND_OCI,
+					},
+					Spec: api.OciAssetSpec{
+						Reference: convutils.Ref("registry/model:v1"),
+					},
+					Compliance: &api.ComplianceInfo{},
+				}
+
+				existingInCluster := api.OciAsset{
+					Meta: api.AssetMeta{
+						Id:        uuid.NewString(),
+						ClusterId: convutils.Ref(randoms.ClusterId),
+						Name:      "oci-existing-dept-1",
+						Kind:      api.ASSETKIND_OCI,
+					},
+					Spec: api.OciAssetSpec{
+						Reference:    convutils.Ref("registry/model:v1"),
+						Path:         convutils.Ref("/models"),
+						CredentialId: convutils.Ref(existingDockerRegistry.Meta.Id),
+					},
+					Compliance: &api.ComplianceInfo{},
+				}
+
+				missingInCluster := api.OciAsset{
+					Meta: api.AssetMeta{
+						Id:        uuid.NewString(),
+						Name:      "oci-missing-dept-1",
+						ClusterId: convutils.Ref(randoms.ClusterId),
+						Kind:      api.ASSETKIND_OCI,
+					},
+					Spec: api.OciAssetSpec{
+						Reference:    convutils.Ref("registry/model:v1"),
+						Path:         convutils.Ref("/models"),
+						CredentialId: convutils.Ref(missingDockerRegistry.Meta.Id),
+					},
+					Compliance: &api.ComplianceInfo{},
+				}
+
+				k8sObjectsTracker.SetMock(k8sObjectsTracker.NewSimpleMockClient().
+					WithDockerRegistry(randoms.ClusterId, &existingDockerRegistryCreReq, nil))
+
+				assetsToPatch := make(map[string]response_patching.ResponsePatchingPtrs)
+				assetsToPatch[goodAsset.Meta.Id] = response_patching.ResponsePatchingPtrs{
+					Meta:           &goodAsset.Meta,
+					Spec:           &goodAsset.Spec,
+					ComplianceInfo: &goodAsset.Compliance,
+				}
+				assetsToPatch[badAsset.Meta.Id] = response_patching.ResponsePatchingPtrs{
+					Meta:           &badAsset.Meta,
+					Spec:           &badAsset.Spec,
+					ComplianceInfo: &badAsset.Compliance,
+				}
+				assetsToPatch[existingInCluster.Meta.Id] = response_patching.ResponsePatchingPtrs{
+					Meta:           &existingInCluster.Meta,
+					Spec:           &existingInCluster.Spec,
+					ComplianceInfo: &existingInCluster.Compliance,
+				}
+				assetsToPatch[missingInCluster.Meta.Id] = response_patching.ResponsePatchingPtrs{
+					Meta:           &missingInCluster.Meta,
+					Spec:           &missingInCluster.Spec,
+					ComplianceInfo: &missingInCluster.Compliance,
+				}
+
+				permittedScopes := auth.PermittedScopes{}
+
+				assetClusterStatus := asset_cluster_status.NewAssetClusterStatus(assetsToPatch, &permittedScopes)
+
+				patcher, err := NewComplianceInfoPatcher(context.Background(),
+					int32(randoms.ProjectId), auth.WorkloadTypeInference, "", assetsToPatch, &permittedScopes, assetClusterStatus)
+				Expect(err).To(BeNil())
+
+				err = patcher.PatchComplianceInfo(context.Background())
+				Expect(err).To(BeNil())
+
+				Expect((*assetsToPatch[goodAsset.Meta.Id].ComplianceInfo).Compliance).To(Equal(true))
+				Expect((*assetsToPatch[badAsset.Meta.Id].ComplianceInfo).Compliance).To(Equal(false))
+				Expect((*assetsToPatch[existingInCluster.Meta.Id].ComplianceInfo).Compliance).To(Equal(true))
+				Expect((*assetsToPatch[missingInCluster.Meta.Id].ComplianceInfo).Compliance).To(Equal(false))
+
+				Expect((*assetsToPatch[badAsset.Meta.Id].ComplianceInfo).Reason).To(Equal([]api.ComplianceInfoReason{
+					{
+						Field:   convutils.Ref("storage.oci.attributes.path"),
+						Details: "value must be provided for required fields",
+						Rule:    convutils.Ref(api.POLICYRULEENUM_REQUIRED),
+					},
+				}))
+
+				Expect((*assetsToPatch[missingInCluster.Meta.Id].ComplianceInfo).Reason).To(Equal([]api.ComplianceInfoReason{
+					{
+						Details: "This data source can't be selected because its credentials' status is \"Issues found\". Contact your administrator",
+					},
+				}))
+			})
+		})
 	})
 
 	Context("list assets to include compliance info - distributed inference", func() {
@@ -1476,3 +1648,14 @@ var _ = Describe("asset compliance tests", func() {
 	})
 
 })
+
+func convertToInferencePolicy(rules *policyService.InferencePolicyDefaultsAndRulesV2) *policyService.InferencePolicyDefaultsAndRulesV2 {
+	asJson, err := json.Marshal(rules)
+	Expect(err).To(BeNil())
+
+	var converted policyService.InferencePolicyDefaultsAndRulesV2
+	err = json.Unmarshal(asJson, &converted)
+	Expect(err).To(BeNil())
+
+	return &converted
+}

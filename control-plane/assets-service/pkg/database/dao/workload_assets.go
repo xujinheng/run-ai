@@ -133,8 +133,14 @@ func ValidateContainedAssets(ctx context.Context, workloadTypePtr *string, targe
 	//
 	// inference workload requires some special handling
 	//
-	if convutils.Deref(workloadTypePtr, "") == auth.WorkloadTypeInference {
+	workloadType := convutils.Deref(workloadTypePtr, "")
+	if workloadType == auth.WorkloadTypeInference {
 		err := validateContainedAssetsForInferenceWorkload(ctx, targetClusterId, containedAssetIds, workloadVolumeAssets, &assetsMetaById)
+		if err != nil {
+			return nil, err
+		}
+	} else if workloadType != "" {
+		err := validateContainedAssetsForNonInferenceWorkload(workloadType, containedAssetIds, &assetsMetaById)
 		if err != nil {
 			return nil, err
 		}
@@ -213,6 +219,19 @@ func validateContainedAssetsForInferenceWorkload(ctx context.Context, clusterId 
 		assetMeta := (*assetMetaById)[assetId]
 		if assetMeta.Kind == api.ASSETKIND_S3 {
 			return api.NewError(http.StatusBadRequest, fmt.Sprintf("inference workload cannot use data-source asset of type %s", assetMeta.Kind), nil)
+		}
+	}
+
+	return nil
+}
+
+// validateContainedAssetsForNonInferenceWorkload rejects OCI datasources on every
+// workload type other than inference. OCI image mounts are supported for inference only.
+func validateContainedAssetsForNonInferenceWorkload(workloadType string, containedAssetIds []string, assetMetaById *dbmodel.AssetIdToMetaMap) *api.Error {
+	for _, assetId := range containedAssetIds {
+		assetMeta := (*assetMetaById)[assetId]
+		if assetMeta.Kind == api.ASSETKIND_OCI {
+			return api.NewError(http.StatusBadRequest, fmt.Sprintf("%s workload cannot use data-source asset of type %s", workloadType, assetMeta.Kind), nil)
 		}
 	}
 

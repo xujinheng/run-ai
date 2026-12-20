@@ -1494,8 +1494,12 @@ var _ = Describe("Test Asset Service CRUD logic", func() {
 				meta1, _, _ := testData.factory.createProjectBasedAsset(randoms, headerForAdmin(randoms))
 				testData.factory.createProjectBasedAsset(randoms, headerForAdmin(randoms))
 
+				workloadType := testData.flatWorkloadType
+				if workloadType == "" {
+					workloadType = api.WORKLOADTYPE_WORKSPACE
+				}
 				payload := api.AssetFlatRequest{
-					WorkloadType: api.WORKLOADTYPE_WORKSPACE,
+					WorkloadType: workloadType,
 					ProjectId:    randoms.ProjectIdStr,
 					ClusterId:    randoms.ClusterId,
 					AssetId:      meta1.Id,

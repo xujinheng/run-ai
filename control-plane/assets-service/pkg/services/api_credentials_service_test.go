@@ -272,6 +272,70 @@ var _ = Describe("credentials specific tests", func() {
 			Expect(err).To(BeNil())
 			validateUsageInfoOfCredentials("get generic secret", gs1.Meta, getGenericSecretResp.UsedBy, expectedUsageOfAsset[gs1.Meta.Id])
 		})
+
+		It("should include the referencing OCI datasource in docker-registry usedBy", func() {
+			dockerRegistry, _, _ := createDockerRegistry(&randoms.ClusterId, buildRandomProjectDockerRegistry(randoms), router, headerForAdmin(randoms))
+			ociUsingRegistry, _, _ := createOciAsset(buildRandomProjectOci(randoms, &dockerRegistry.Meta.Id), router, headerForAdmin(randoms))
+			unusedRegistry, _, _ := createDockerRegistry(&randoms.ClusterId, buildRandomProjectDockerRegistry(randoms), router, headerForAdmin(randoms))
+
+			expectedUsageOfAsset := map[string]datastructs.Set[string]{
+				dockerRegistry.Meta.Id: {
+					ociUsingRegistry.Meta.Id: false,
+				},
+				unusedRegistry.Meta.Id: {},
+			}
+
+			getHttpReq, err := http.NewRequest("GET", fmt.Sprintf("%s?usageInfo=true", urlDockerRegistry), nil)
+			Expect(err).To(BeNil())
+			getHttpReq.Header = *headerForAdmin(randoms)
+
+			getHttpResp := httptest.NewRecorder()
+			router.ServeHTTP(getHttpResp, getHttpReq)
+			Expect(getHttpResp.Code).To(Equal(http.StatusOK), getHttpResp.Body.String())
+
+			var listDockerRegistryResp api.DockerRegistryListResponse
+			err = json.Unmarshal(getHttpResp.Body.Bytes(), &listDockerRegistryResp)
+			Expect(err).To(BeNil())
+			Expect(len(listDockerRegistryResp.Entries)).To(Equal(2))
+
+			for _, entry := range listDockerRegistryResp.Entries {
+				validateUsageInfoOfCredentials("list docker registries", entry.Meta, entry.UsedBy, expectedUsageOfAsset[entry.Meta.Id])
+			}
+
+			getHttpReq, err = http.NewRequest("GET", fmt.Sprintf("%s/%s?usageInfo=true", urlDockerRegistry, dockerRegistry.Meta.Id), nil)
+			Expect(err).To(BeNil())
+			getHttpReq.Header = *headerForAdmin(randoms)
+
+			getHttpResp = httptest.NewRecorder()
+			router.ServeHTTP(getHttpResp, getHttpReq)
+			Expect(getHttpResp.Code).To(Equal(http.StatusOK), getHttpResp.Body.String())
+
+			var getDockerRegistryResp api.DockerRegistry
+			err = json.Unmarshal(getHttpResp.Body.Bytes(), &getDockerRegistryResp)
+			Expect(err).To(BeNil())
+			validateUsageInfoOfCredentials("get docker registry", dockerRegistry.Meta, getDockerRegistryResp.UsedBy, expectedUsageOfAsset[dockerRegistry.Meta.Id])
+
+			getHttpReq, err = http.NewRequest("GET", fmt.Sprintf("%s?usageInfo=true&type=dockerRegistry", urlCredentials), nil)
+			Expect(err).To(BeNil())
+			getHttpReq.Header = *headerForAdmin(randoms)
+
+			getHttpResp = httptest.NewRecorder()
+			router.ServeHTTP(getHttpResp, getHttpReq)
+			Expect(getHttpResp.Code).To(Equal(http.StatusOK), getHttpResp.Body.String())
+
+			var listResp api.CredentialsListResponse
+			err = json.Unmarshal(getHttpResp.Body.Bytes(), &listResp)
+			Expect(err).To(BeNil())
+
+			foundUsed := false
+			for _, entry := range listResp.Entries {
+				if entry.Meta.Id == dockerRegistry.Meta.Id {
+					validateUsageInfoOfCredentials("list credentials", entry.Meta, entry.UsedBy, expectedUsageOfAsset[entry.Meta.Id])
+					foundUsed = true
+				}
+			}
+			Expect(foundUsed).To(BeTrue())
+		})
 	})
 
 	Context("test includeDescendants and filter by type params", func() {

@@ -5,11 +5,11 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Name** | Pointer to **NullableString** | unique name to identify the instance. primarily used for policy locked rules. | [optional] 
-**Exclude** | Pointer to **NullableBool** | Use &#39;true&#39; in case the item is defined in defaults of the policy, and you wish to exclude it from the workload. | [optional] [default to false]
-**Reference** | Pointer to **NullableString** | OCI image reference. | [optional] 
-**Path** | Pointer to **NullableString** | Mount path inside the container. | [optional] 
+**Reference** | Pointer to **NullableString** | OCI image reference. (mandatory) | [optional] 
+**Path** | Pointer to **NullableString** | Local path within the workload to which the OCI image will be mapped. (mandatory) | [optional] 
 **PullPolicy** | Pointer to [**NullableImagePullPolicy**](ImagePullPolicy.md) |  | [optional] 
-**ImagePullSecret** | Pointer to **NullableString** | Name of the shared Secret used to pull the image. | [optional] 
+**Exclude** | Pointer to **NullableBool** | Use &#39;true&#39; in case the item is defined in defaults of the policy, and you wish to exclude it from the workload. | [optional] [default to false]
+**ImagePullSecret** | Pointer to **NullableString** | Name of the secret containing credentials to pull the OCI image. | [optional] 
 
 ## Methods
 
@@ -65,41 +65,6 @@ HasName returns a boolean if a field has been set.
 `func (o *OciInstance) UnsetName()`
 
 UnsetName ensures that no value is present for Name, not even an explicit nil
-### GetExclude
-
-`func (o *OciInstance) GetExclude() bool`
-
-GetExclude returns the Exclude field if non-nil, zero value otherwise.
-
-### GetExcludeOk
-
-`func (o *OciInstance) GetExcludeOk() (*bool, bool)`
-
-GetExcludeOk returns a tuple with the Exclude field if it's non-nil, zero value otherwise
-and a boolean to check if the value has been set.
-
-### SetExclude
-
-`func (o *OciInstance) SetExclude(v bool)`
-
-SetExclude sets Exclude field to given value.
-
-### HasExclude
-
-`func (o *OciInstance) HasExclude() bool`
-
-HasExclude returns a boolean if a field has been set.
-
-### SetExcludeNil
-
-`func (o *OciInstance) SetExcludeNil(b bool)`
-
- SetExcludeNil sets the value for Exclude to be an explicit nil
-
-### UnsetExclude
-`func (o *OciInstance) UnsetExclude()`
-
-UnsetExclude ensures that no value is present for Exclude, not even an explicit nil
 ### GetReference
 
 `func (o *OciInstance) GetReference() string`
@@ -205,6 +170,41 @@ HasPullPolicy returns a boolean if a field has been set.
 `func (o *OciInstance) UnsetPullPolicy()`
 
 UnsetPullPolicy ensures that no value is present for PullPolicy, not even an explicit nil
+### GetExclude
+
+`func (o *OciInstance) GetExclude() bool`
+
+GetExclude returns the Exclude field if non-nil, zero value otherwise.
+
+### GetExcludeOk
+
+`func (o *OciInstance) GetExcludeOk() (*bool, bool)`
+
+GetExcludeOk returns a tuple with the Exclude field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetExclude
+
+`func (o *OciInstance) SetExclude(v bool)`
+
+SetExclude sets Exclude field to given value.
+
+### HasExclude
+
+`func (o *OciInstance) HasExclude() bool`
+
+HasExclude returns a boolean if a field has been set.
+
+### SetExcludeNil
+
+`func (o *OciInstance) SetExcludeNil(b bool)`
+
+ SetExcludeNil sets the value for Exclude to be an explicit nil
+
+### UnsetExclude
+`func (o *OciInstance) UnsetExclude()`
+
+UnsetExclude ensures that no value is present for Exclude, not even an explicit nil
 ### GetImagePullSecret
 
 `func (o *OciInstance) GetImagePullSecret() string`

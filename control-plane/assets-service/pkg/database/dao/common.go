@@ -51,6 +51,7 @@ func DeleteAssetsByScope(ctx context.Context, scopeType api.ScopeType, scopeId s
 		api.ASSETKIND_CONFIG_MAP,
 		api.ASSETKIND_NFS,
 		api.ASSETKIND_S3,
+		api.ASSETKIND_OCI,
 		api.ASSETKIND_GIT,
 		api.ASSETKIND_SECRET_VOLUME,
 		api.ASSETKIND_HOST_PATH,

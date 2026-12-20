@@ -23,6 +23,17 @@ func ConvertToWorkspacePolicy(rules *policyService.WorkspacePolicyDefaultsAndRul
 	return &converted
 }
 
+func ConvertToInferencePolicy(rules *policyService.InferencePolicyDefaultsAndRulesV2) *policyService.InferencePolicyDefaultsAndRulesV2 {
+	asJson, err := json.Marshal(rules)
+	Expect(err).To(BeNil())
+
+	var converted policyService.InferencePolicyDefaultsAndRulesV2
+	err = json.Unmarshal(asJson, &converted)
+	Expect(err).To(BeNil())
+
+	return &converted
+}
+
 func ConvertToTrainingPolicy(rules *policyService.TrainingPolicyDefaultsAndRulesV2) *policyService.TrainingPolicyDefaultsAndRulesV2 {
 	asJson, err := json.Marshal(rules)
 	Expect(err).To(BeNil())

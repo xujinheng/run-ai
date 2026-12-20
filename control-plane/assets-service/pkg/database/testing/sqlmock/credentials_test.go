@@ -52,6 +52,11 @@ func TestIdentifyCredentialAssets(t *testing.T) {
 					return a
 				}(),
 				func() dbmodel.AssetsContainedInWorkload {
+					a := metaRec(api.ASSETKIND_OCI)
+					a.AssetsOci = &dbmodel.OciAssetRec{}
+					return a
+				}(),
+				func() dbmodel.AssetsContainedInWorkload {
 					a := metaRec(api.ASSETKIND_GIT)
 					a.AssetsGit = &dbmodel.GitAssetRec{}
 					return a
@@ -73,6 +78,13 @@ func TestIdentifyCredentialAssets(t *testing.T) {
 					a := metaRec(api.ASSETKIND_S3)
 					a.AssetsS3 = &dbmodel.S3AssetRec{
 						S3AssetSpec: api.S3AssetSpec{AccessKeyAssetId: convutils.Ref("s3-key-1")},
+					}
+					return a
+				}(),
+				func() dbmodel.AssetsContainedInWorkload {
+					a := metaRec(api.ASSETKIND_OCI)
+					a.AssetsOci = &dbmodel.OciAssetRec{
+						OciAssetSpec: api.OciAssetSpec{CredentialId: convutils.Ref("oci-registry-1")},
 					}
 					return a
 				}(),
@@ -108,7 +120,7 @@ func TestIdentifyCredentialAssets(t *testing.T) {
 				}(),
 			},
 			expected: []string{
-				"env-cred-1", "env-cred-2", "git-cred-1", "git-pass-1", "s3-key-1", "secret-cred-1",
+				"env-cred-1", "env-cred-2", "git-cred-1", "git-pass-1", "oci-registry-1", "s3-key-1", "secret-cred-1",
 			},
 		},
 		{
@@ -118,6 +130,13 @@ func TestIdentifyCredentialAssets(t *testing.T) {
 					a := metaRec(api.ASSETKIND_S3)
 					a.AssetsS3 = &dbmodel.S3AssetRec{
 						S3AssetSpec: api.S3AssetSpec{AccessKeyAssetId: convutils.Ref("dup-cred")},
+					}
+					return a
+				}(),
+				func() dbmodel.AssetsContainedInWorkload {
+					a := metaRec(api.ASSETKIND_OCI)
+					a.AssetsOci = &dbmodel.OciAssetRec{
+						OciAssetSpec: api.OciAssetSpec{CredentialId: convutils.Ref("dup-cred")},
 					}
 					return a
 				}(),

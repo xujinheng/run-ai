@@ -24,15 +24,15 @@ var _ MappedNullable = &OciInstance{}
 type OciInstance struct {
 	// unique name to identify the instance. primarily used for policy locked rules.
 	Name NullableString `json:"name,omitempty"`
-	// Use 'true' in case the item is defined in defaults of the policy, and you wish to exclude it from the workload.
-	Exclude NullableBool `json:"exclude,omitempty"`
-	// OCI image reference.
+	// OCI image reference. (mandatory)
 	Reference NullableString `json:"reference,omitempty"`
-	// Mount path inside the container.
+	// Local path within the workload to which the OCI image will be mapped. (mandatory)
 	Path       NullableString          `json:"path,omitempty"`
 	PullPolicy NullableImagePullPolicy `json:"pullPolicy,omitempty"`
-	// Name of the shared Secret used to pull the image.
-	ImagePullSecret NullableString `json:"imagePullSecret,omitempty"`
+	// Use 'true' in case the item is defined in defaults of the policy, and you wish to exclude it from the workload.
+	Exclude NullableBool `json:"exclude,omitempty"`
+	// Name of the secret containing credentials to pull the OCI image.
+	ImagePullSecret NullableString `json:"imagePullSecret,omitempty" validate:"regexp=^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"`
 }
 
 // NewOciInstance instantiates a new OciInstance object
@@ -97,49 +97,6 @@ func (o *OciInstance) SetNameNil() {
 // UnsetName ensures that no value is present for Name, not even an explicit nil
 func (o *OciInstance) UnsetName() {
 	o.Name.Unset()
-}
-
-// GetExclude returns the Exclude field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *OciInstance) GetExclude() bool {
-	if o == nil || IsNil(o.Exclude.Get()) {
-		var ret bool
-		return ret
-	}
-	return *o.Exclude.Get()
-}
-
-// GetExcludeOk returns a tuple with the Exclude field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *OciInstance) GetExcludeOk() (*bool, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return o.Exclude.Get(), o.Exclude.IsSet()
-}
-
-// HasExclude returns a boolean if a field has been set.
-func (o *OciInstance) HasExclude() bool {
-	if o != nil && o.Exclude.IsSet() {
-		return true
-	}
-
-	return false
-}
-
-// SetExclude gets a reference to the given NullableBool and assigns it to the Exclude field.
-func (o *OciInstance) SetExclude(v bool) {
-	o.Exclude.Set(&v)
-}
-
-// SetExcludeNil sets the value for Exclude to be an explicit nil
-func (o *OciInstance) SetExcludeNil() {
-	o.Exclude.Set(nil)
-}
-
-// UnsetExclude ensures that no value is present for Exclude, not even an explicit nil
-func (o *OciInstance) UnsetExclude() {
-	o.Exclude.Unset()
 }
 
 // GetReference returns the Reference field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -271,6 +228,49 @@ func (o *OciInstance) UnsetPullPolicy() {
 	o.PullPolicy.Unset()
 }
 
+// GetExclude returns the Exclude field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *OciInstance) GetExclude() bool {
+	if o == nil || IsNil(o.Exclude.Get()) {
+		var ret bool
+		return ret
+	}
+	return *o.Exclude.Get()
+}
+
+// GetExcludeOk returns a tuple with the Exclude field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *OciInstance) GetExcludeOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Exclude.Get(), o.Exclude.IsSet()
+}
+
+// HasExclude returns a boolean if a field has been set.
+func (o *OciInstance) HasExclude() bool {
+	if o != nil && o.Exclude.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetExclude gets a reference to the given NullableBool and assigns it to the Exclude field.
+func (o *OciInstance) SetExclude(v bool) {
+	o.Exclude.Set(&v)
+}
+
+// SetExcludeNil sets the value for Exclude to be an explicit nil
+func (o *OciInstance) SetExcludeNil() {
+	o.Exclude.Set(nil)
+}
+
+// UnsetExclude ensures that no value is present for Exclude, not even an explicit nil
+func (o *OciInstance) UnsetExclude() {
+	o.Exclude.Unset()
+}
+
 // GetImagePullSecret returns the ImagePullSecret field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *OciInstance) GetImagePullSecret() string {
 	if o == nil || IsNil(o.ImagePullSecret.Get()) {
@@ -327,9 +327,6 @@ func (o OciInstance) ToMap() (map[string]interface{}, error) {
 	if o.Name.IsSet() {
 		toSerialize["name"] = o.Name.Get()
 	}
-	if o.Exclude.IsSet() {
-		toSerialize["exclude"] = o.Exclude.Get()
-	}
 	if o.Reference.IsSet() {
 		toSerialize["reference"] = o.Reference.Get()
 	}
@@ -338,6 +335,9 @@ func (o OciInstance) ToMap() (map[string]interface{}, error) {
 	}
 	if o.PullPolicy.IsSet() {
 		toSerialize["pullPolicy"] = o.PullPolicy.Get()
+	}
+	if o.Exclude.IsSet() {
+		toSerialize["exclude"] = o.Exclude.Get()
 	}
 	if o.ImagePullSecret.IsSet() {
 		toSerialize["imagePullSecret"] = o.ImagePullSecret.Get()

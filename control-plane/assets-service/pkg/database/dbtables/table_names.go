@@ -44,6 +44,9 @@ const (
 	TableNameAssetsS3        = "assets_s3"
 	S3ColumnAccessKeyAssetId = "access_key_asset_id"
 
+	TableNameAssetsOci    = "assets_oci"
+	OciColumnCredentialId = "credential_id"
+
 	TableNameAssetsGit       = "assets_git"
 	GitColumnPasswordAssetId = "password_asset_id"
 	GitColumnCredentialId    = "credential_id"
@@ -133,6 +136,7 @@ var TableToClean = map[string]string{
 	TableNameAssetsHostPath:         AssetIdColumnName,
 	TableNameModel:                  AssetIdColumnName,
 	TableNameAssetsNFS:              AssetIdColumnName,
+	TableNameAssetsOci:              AssetIdColumnName,
 	TableNameAssetsPassword:         AssetIdColumnName,
 	TableNameAssetsPVC:              AssetIdColumnName,
 	TableNameAssetsRegistry:         AssetIdColumnName,
@@ -151,6 +155,7 @@ var TablesOfWorkloadAssets = []string{
 	TableNameAssetsEnvironment,
 	TableNameAssetsCompute,
 	TableNameAssetsS3,
+	TableNameAssetsOci,
 	TableNameAssetsGit,
 	TableNameAssetsNFS,
 	TableNameAssetsPVC,
@@ -174,6 +179,7 @@ var TableOfCredentials = []string{
 	TableNameAssetsPassword,
 	TableNameAssetsGenericSecret,
 	TableNameAssetsNgcApiKey,
+	TableNameAssetsDockerRegistry,
 }
 
 // ScopeIdColumnName returns the column name of the scope id for a given scope type

@@ -79,6 +79,7 @@ var assetKindToClusterResourceType = map[api.AssetKind]openapi.ClusterResourceTy
 	api.ASSETKIND_DOCKER_REGISTRY:         openapi.CLUSTERRESOURCETYPE_SECRET,
 	api.ASSETKIND_S3:                      openapi.CLUSTERRESOURCETYPE_SECRET,
 	api.ASSETKIND_GIT:                     openapi.CLUSTERRESOURCETYPE_SECRET,
+	api.ASSETKIND_OCI:                     openapi.CLUSTERRESOURCETYPE_SECRET,
 	api.ASSETKIND_GENERIC_SECRET:          openapi.CLUSTERRESOURCETYPE_SECRET,
 	api.ASSETKIND_CONFIG_MAP:              openapi.CLUSTERRESOURCETYPE_CONFIG_MAP,
 	api.ASSETKIND_SECRET_VOLUME:           openapi.CLUSTERRESOURCETYPE_SECRET,
@@ -125,6 +126,7 @@ var assetKindToTargetAssetType = map[api.AssetKind]targetAssetType{
 	api.ASSETKIND_DOCKER_REGISTRY: targetAssetType_Secret,
 	api.ASSETKIND_S3:              targetAssetType_Credential,
 	api.ASSETKIND_GIT:             targetAssetType_Credential,
+	api.ASSETKIND_OCI:             targetAssetType_Credential,
 	api.ASSETKIND_GENERIC_SECRET:  targetAssetType_Secret,
 	api.ASSETKIND_CONFIG_MAP:      targetAssetType_K8SResource,
 	api.ASSETKIND_SECRET_VOLUME:   targetAssetType_Credential,
@@ -452,7 +454,7 @@ func (acs *AssetClusterStatus) getAssetCredentialsStatus(ctx context.Context,
 				statusInfo = newClusterVersionNotSupportedStatus()
 			} else {
 				// If the cluster version supports the resource status and didn't have the resource, we set the status to NOT_CREATED
-				// Sending S3 hardcoded because it's the same message for all datasource that contains a credential (s3/git)
+				// Sending S3 hardcoded because it's the same message for all datasource that contains a credential (s3/git/oci)
 				statusInfo = newNotCreatedStatusInfo(scopeInfo.ScopeId, string(scopeInfo.Scope), api.ASSETKIND_S3)
 			}
 		} else {
@@ -461,10 +463,10 @@ func (acs *AssetClusterStatus) getAssetCredentialsStatus(ctx context.Context,
 				Issues: getResourceIssues(currClusterResource),
 			}
 			if len(statusInfo.Issues) == 0 {
-				// Sending S3 hardcoded because it's the same message for all datasource that contains a credential (s3/git)
+				// Sending S3 hardcoded because it's the same message for all datasource that contains a credential (s3/git/oci)
 				getAssetNoIssuesFoundMessage(&statusInfo, api.ASSETKIND_S3)
 			} else {
-				// Sending S3 hardcoded because it's the same message for all datasource that contains a credential (s3/git)
+				// Sending S3 hardcoded because it's the same message for all datasource that contains a credential (s3/git/oci)
 				getAssetIssuesFoundMessage(&statusInfo, api.ASSETKIND_S3)
 			}
 		}
@@ -624,6 +626,9 @@ func getCredentialResourceName(credential dbmodel.CredentialsAssetSpecs) string 
 	if credential.AssetsGenericSecret != nil && credential.AssetsGenericSecret.ExistingSecretName != nil {
 		return *credential.AssetsGenericSecret.ExistingSecretName
 	}
+	if credential.AssetsDockerRegistry != nil && credential.AssetsDockerRegistry.ExistingSecretName != nil {
+		return *credential.AssetsDockerRegistry.ExistingSecretName
+	}
 
 	resourceName := fmt.Sprintf("%s-%s", dbmodel.SecretTypeMap[credential.Kind], credential.Name)
 	return resourceName
@@ -763,7 +768,7 @@ func getAssetClusterResourceName(ctx context.Context, patchingInfo response_patc
 // getCredentialIdUsedByAsset returns a list of all credentials used an asset
 func getCredentialIdUsedByAsset(patchingInfo response_patching.ResponsePatchingPtrs) []string {
 	switch patchingInfo.Meta.Kind {
-	case api.ASSETKIND_S3, api.ASSETKIND_GIT, api.ASSETKIND_SECRET_VOLUME:
+	case api.ASSETKIND_S3, api.ASSETKIND_GIT, api.ASSETKIND_OCI, api.ASSETKIND_SECRET_VOLUME:
 		credentialId := getDatasourceCredentialId(patchingInfo)
 		if credentialId == nil {
 			return nil
@@ -793,6 +798,8 @@ func getDatasourceCredentialId(patchingInfo response_patching.ResponsePatchingPt
 		}
 	case *api.GitAssetSpec:
 		return dbmodel.GetGitCredentialId(*assetSpec)
+	case *api.OciAssetSpec:
+		return assetSpec.CredentialId
 	case *api.SecretAssetSpec:
 		if assetSpec.CredentialAssetId != nil {
 			return assetSpec.CredentialAssetId
@@ -803,6 +810,9 @@ func getDatasourceCredentialId(patchingInfo response_patching.ResponsePatchingPt
 		}
 		if assetSpec.S3 != nil && assetSpec.S3.AccessKeyAssetId != nil {
 			return assetSpec.S3.AccessKeyAssetId
+		}
+		if assetSpec.Oci != nil {
+			return assetSpec.Oci.CredentialId
 		}
 		if assetSpec.Secret != nil && assetSpec.Secret.CredentialAssetId != nil {
 			return assetSpec.Secret.CredentialAssetId

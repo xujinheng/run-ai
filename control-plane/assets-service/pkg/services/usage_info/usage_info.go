@@ -77,6 +77,17 @@ func PatchUsageInfo(ctx context.Context, assetKind api.AssetKind, patchingInfo m
 		if dbError != nil {
 			return dbError
 		}
+	case api.ASSETKIND_DOCKER_REGISTRY:
+		dbError := findOciAssetsUsingCredentialId(ctx, patchingInfo, singleId)
+		if dbError != nil {
+			return dbError
+		}
+		for _, workloadType := range []string{auth.WorkloadTypeWorkspace, auth.WorkloadTypeTraining, auth.WorkloadTypeInference, auth.WorkloadTypeDistributed} {
+			dbError := findWorkloadsWhichUseGivenAssets(ctx, workloadType, assetKind, patchingInfo, singleId, &allowedProjectIds)
+			if dbError != nil {
+				return dbError
+			}
+		}
 	default:
 		for _, workloadType := range []string{auth.WorkloadTypeWorkspace, auth.WorkloadTypeTraining, auth.WorkloadTypeInference, auth.WorkloadTypeDistributed} {
 			dbError := findWorkloadsWhichUseGivenAssets(ctx, workloadType, assetKind, patchingInfo, singleId, &allowedProjectIds)
@@ -317,6 +328,31 @@ func findEnvironmentAssesUsingCredentials(ctx context.Context, patchingInfo map[
 
 				(*curPatch.UsedBy).Assets.Environments = append((*curPatch.UsedBy).Assets.Environments, curTemplateInfo)
 			}
+		}
+	}
+
+	return nil
+}
+
+func findOciAssetsUsingCredentialId(ctx context.Context, patchingInfo map[string]response_patching.ResponsePatchingPtrs, singleId *string) *api.Error {
+	ociAssets, err := dao.ListOciUsingCredentialId(ctx, singleId)
+	if err != nil {
+		return err
+	}
+	for _, ociAsset := range ociAssets.Entries {
+		curPatch, ok := patchingInfo[*ociAsset.Spec.CredentialId]
+		if ok {
+			curTemplateInfo := api.AssetDatasourceRef{
+				Id:   ociAsset.Meta.Id,
+				Name: ociAsset.Meta.Name,
+				Kind: ociAsset.Meta.Kind,
+			}
+
+			if *curPatch.UsedBy == nil {
+				*curPatch.UsedBy = NewAssetUsageInfo()
+			}
+
+			(*curPatch.UsedBy).Assets.Datasources = append((*curPatch.UsedBy).Assets.Datasources, curTemplateInfo)
 		}
 	}
 

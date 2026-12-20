@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **Pvc** | Pointer to [**NullablePVCAssetSpec**](PVCAssetSpec.md) |  | [optional] 
 **Git** | Pointer to [**NullableGitAssetSpec**](GitAssetSpec.md) |  | [optional] 
 **S3** | Pointer to [**NullableS3AssetSpec**](S3AssetSpec.md) |  | [optional] 
+**Oci** | Pointer to [**NullableOciAssetSpec**](OciAssetSpec.md) |  | [optional] 
 **ConfigMap** | Pointer to [**NullableConfigMapAssetSpec**](ConfigMapAssetSpec.md) |  | [optional] 
 **Secret** | Pointer to [**NullableSecretAssetSpec**](SecretAssetSpec.md) |  | [optional] 
 **DataVolume** | Pointer to [**NullableDataVolumeAssetSpec**](DataVolumeAssetSpec.md) |  | [optional] 
@@ -207,6 +208,41 @@ HasS3 returns a boolean if a field has been set.
 `func (o *DatasourceListResponseAssetSpec) UnsetS3()`
 
 UnsetS3 ensures that no value is present for S3, not even an explicit nil
+### GetOci
+
+`func (o *DatasourceListResponseAssetSpec) GetOci() OciAssetSpec`
+
+GetOci returns the Oci field if non-nil, zero value otherwise.
+
+### GetOciOk
+
+`func (o *DatasourceListResponseAssetSpec) GetOciOk() (*OciAssetSpec, bool)`
+
+GetOciOk returns a tuple with the Oci field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetOci
+
+`func (o *DatasourceListResponseAssetSpec) SetOci(v OciAssetSpec)`
+
+SetOci sets Oci field to given value.
+
+### HasOci
+
+`func (o *DatasourceListResponseAssetSpec) HasOci() bool`
+
+HasOci returns a boolean if a field has been set.
+
+### SetOciNil
+
+`func (o *DatasourceListResponseAssetSpec) SetOciNil(b bool)`
+
+ SetOciNil sets the value for Oci to be an explicit nil
+
+### UnsetOci
+`func (o *DatasourceListResponseAssetSpec) UnsetOci()`
+
+UnsetOci ensures that no value is present for Oci, not even an explicit nil
 ### GetConfigMap
 
 `func (o *DatasourceListResponseAssetSpec) GetConfigMap() ConfigMapAssetSpec`

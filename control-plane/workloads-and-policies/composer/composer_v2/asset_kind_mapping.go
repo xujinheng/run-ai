@@ -45,7 +45,7 @@ var MapAssetKindToDatasourcesList = map[string]string{
 	AssetKind_NFS:           datasourcesListCracker.NameOf(&datasourcesListCracker.Struct().Nfs),
 	AssetKind_PVC:           datasourcesListCracker.NameOf(&datasourcesListCracker.Struct().Pvc),
 	AssetKind_S3:            datasourcesListCracker.NameOf(&datasourcesListCracker.Struct().S3),
-	AssetKind_OCI:           "oci",
+	AssetKind_OCI:           datasourcesListCracker.NameOf(&datasourcesListCracker.Struct().Oci),
 	AssetKind_GIT:           datasourcesListCracker.NameOf(&datasourcesListCracker.Struct().Git),
 	AssetKind_CONFIG_MAP:    datasourcesListCracker.NameOf(&datasourcesListCracker.Struct().ConfigMap),
 	AssetKind_SECRET_VOLUME: datasourcesListCracker.NameOf(&datasourcesListCracker.Struct().Secret),

@@ -146,6 +146,11 @@ Class | Method | HTTP request | Description
 *NFSAPI* | [**GetNfsAssetById**](docs/NFSAPI.md#getnfsassetbyid) | **Get** /api/v1/asset/datasource/nfs/{AssetId} | Get an NFS asset.
 *NFSAPI* | [**ListNfsAssets**](docs/NFSAPI.md#listnfsassets) | **Get** /api/v1/asset/datasource/nfs | List NFS assets.
 *NFSAPI* | [**UpdateNfsAssetById**](docs/NFSAPI.md#updatenfsassetbyid) | **Put** /api/v1/asset/datasource/nfs/{AssetId} | Update an NFS asset.
+*OciAPI* | [**CreateOciAsset**](docs/OciAPI.md#createociasset) | **Post** /api/v1/asset/datasource/oci | Create an OCI asset.
+*OciAPI* | [**DeleteOciAssetById**](docs/OciAPI.md#deleteociassetbyid) | **Delete** /api/v1/asset/datasource/oci/{AssetId} | Delete an OCI asset.
+*OciAPI* | [**GetOciAssetById**](docs/OciAPI.md#getociassetbyid) | **Get** /api/v1/asset/datasource/oci/{AssetId} | Get an OCI asset.
+*OciAPI* | [**ListOciAssets**](docs/OciAPI.md#listociassets) | **Get** /api/v1/asset/datasource/oci | List OCI assets.
+*OciAPI* | [**UpdateOciAssetById**](docs/OciAPI.md#updateociassetbyid) | **Put** /api/v1/asset/datasource/oci/{AssetId} | Update an OCI asset.
 *PVCAPI* | [**CreatePvcAsset**](docs/PVCAPI.md#createpvcasset) | **Post** /api/v1/asset/datasource/pvc | Create a PVC asset.
 *PVCAPI* | [**DeletePvcAssetById**](docs/PVCAPI.md#deletepvcassetbyid) | **Delete** /api/v1/asset/datasource/pvc/{AssetId} | Delete a PVC asset.
 *PVCAPI* | [**GetPvcAssetById**](docs/PVCAPI.md#getpvcassetbyid) | **Get** /api/v1/asset/datasource/pvc/{AssetId} | Get a PVC asset.
@@ -425,7 +430,14 @@ Class | Method | HTTP request | Description
  - [NodePortInfo](docs/NodePortInfo.md)
  - [NodeSelectorTerm](docs/NodeSelectorTerm.md)
  - [NonOverridableSpecFields](docs/NonOverridableSpecFields.md)
+ - [OciAsset](docs/OciAsset.md)
+ - [OciAssetSpec](docs/OciAssetSpec.md)
+ - [OciCommon](docs/OciCommon.md)
+ - [OciCreationRequest](docs/OciCreationRequest.md)
+ - [OciCredentialId](docs/OciCredentialId.md)
  - [OciInstance](docs/OciInstance.md)
+ - [OciListResponse](docs/OciListResponse.md)
+ - [OciUpdateRequest](docs/OciUpdateRequest.md)
  - [OverridableSpecFields](docs/OverridableSpecFields.md)
  - [PVCAsset](docs/PVCAsset.md)
  - [PVCAssetSpec](docs/PVCAssetSpec.md)

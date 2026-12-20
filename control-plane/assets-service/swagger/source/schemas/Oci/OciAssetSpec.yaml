@@ -1,0 +1,3 @@
+allOf:
+  - $ref: "../../../../../infra/openapi/docs/schemas/workloads_spec/storage/OciCommon.yaml"
+  - $ref: "./OciCredentialId.yaml"

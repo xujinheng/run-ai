@@ -34,6 +34,9 @@ func CreateRouter() chi.Router {
 	S3ApiService := NewS3ApiService()
 	S3ApiController := api.NewS3APIController(S3ApiService)
 
+	OciApiService := NewOciApiService()
+	OciApiController := api.NewOciAPIController(OciApiService)
+
 	GitApiService := NewGitApiService()
 	GitApiController := api.NewGitAPIController(GitApiService)
 
@@ -109,6 +112,7 @@ func CreateRouter() chi.Router {
 			AssetsApiController,
 			CredentialsApiController,
 			S3ApiController,
+			OciApiController,
 			GitApiController,
 			nfsApiController,
 			pvcApiController,

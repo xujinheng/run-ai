@@ -61,4 +61,11 @@ var _ = Describe("workload assets validation", func() {
 			Expect(rec.AssetId).To(Equal(rec.GetAssetId()))
 		})
 	})
+
+	Context("getAssetId -> oci", func() {
+		It("should return the correct asset id", func() {
+			rec := OciAssetRec{AssetId: testutils.RandString(5)}
+			Expect(rec.AssetId).To(Equal(rec.GetAssetId()))
+		})
+	})
 })

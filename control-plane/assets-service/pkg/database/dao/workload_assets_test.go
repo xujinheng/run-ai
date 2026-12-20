@@ -60,6 +60,8 @@ var _ = Describe("workload assets validation", func() {
 					{Kind: api.ASSETKIND_GIT, Id: "git-2"},
 					{Kind: api.ASSETKIND_S3, Id: "s3-1"},
 					{Kind: api.ASSETKIND_S3, Id: "s3-2"},
+					{Kind: api.ASSETKIND_OCI, Id: "oci-1"},
+					{Kind: api.ASSETKIND_OCI, Id: "oci-2"},
 				},
 			}
 			assets, kindToIdMap, workloadVolume := assetIdsContainedInWorkload(&ids)
@@ -78,6 +80,8 @@ var _ = Describe("workload assets validation", func() {
 				"git-2",
 				"s3-1",
 				"s3-2",
+				"oci-1",
+				"oci-2",
 			}
 			sort.Strings(assets)
 			sort.Strings(expectedAssets)
@@ -91,6 +95,7 @@ var _ = Describe("workload assets validation", func() {
 				api.ASSETKIND_PVC:         []string{"pvc-1", "pvc-2"},
 				api.ASSETKIND_S3:          []string{"s3-1", "s3-2"},
 				api.ASSETKIND_GIT:         []string{"git-1", "git-2"},
+				api.ASSETKIND_OCI:         []string{"oci-1", "oci-2"},
 			}
 			Expect(kindToIdMap).To(Equal(expectedKindMap))
 		})

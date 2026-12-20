@@ -75,6 +75,7 @@ var (
 var (
 	hostPathSpecCracker       = jsonutils.NewJsonCracker(api.HostPathSpec{})
 	s3AssetSpecCracker        = jsonutils.NewJsonCracker(api.S3AssetSpec{})
+	ociAssetSpecCracker       = jsonutils.NewJsonCracker(api.OciAssetSpec{})
 	gitAssetSpecCracker       = jsonutils.NewJsonCracker(api.GitAssetSpec{})
 	nfsAssetSpecCracker       = jsonutils.NewJsonCracker(api.NfsAssetSpec{})
 	pvcAssetSpecCracker       = jsonutils.NewJsonCracker(api.PvcAssetSpec{})
@@ -92,6 +93,7 @@ var assetKindToContainerPathKey = map[api.AssetKind]string{
 	api.ASSETKIND_NFS:           nfsAssetSpecCracker.NameOf(&nfsAssetSpecCracker.Struct().MountPath),
 	api.ASSETKIND_PVC:           pvcAssetSpecCracker.NameOf(&pvcAssetSpecCracker.Struct().Path),
 	api.ASSETKIND_S3:            s3AssetSpecCracker.NameOf(&s3AssetSpecCracker.Struct().Path),
+	api.ASSETKIND_OCI:           ociAssetSpecCracker.NameOf(&ociAssetSpecCracker.Struct().Path),
 	api.ASSETKIND_GIT:           gitAssetSpecCracker.NameOf(&gitAssetSpecCracker.Struct().Path),
 	api.ASSETKIND_CONFIG_MAP:    configMapAssetSpecCracker.NameOf(&configMapAssetSpecCracker.Struct().MountPath),
 	api.ASSETKIND_SECRET_VOLUME: secretAssetSpecCracker.NameOf(&secretAssetSpecCracker.Struct().MountPath),
@@ -249,6 +251,21 @@ func TranslateToFlatWorkload(ctx context.Context, workloadType string, workloadA
 			// the explicit secret details from this asset
 			patchSecretDetails(ctx, workloadAsset.Kind, workloadAsset.AssetsS3.AccessKeyAssetId, credentialsAssets, assetAsJson)
 
+		case api.ASSETKIND_OCI:
+			if workloadType != "" && workloadType != string(api.WORKLOADTYPE_INFERENCE) {
+				return nil, nil, api.NewError(http.StatusBadRequest, fmt.Sprintf("%s workload cannot use data-source asset of type %s", workloadType, api.ASSETKIND_OCI), nil)
+			}
+			spec := workloadAsset.AssetsOci.OciAssetSpec
+			assetAsJson, jsonErr = gojsonq.LoadJson(spec)
+			patchDatasourceOverrides(assetAsJson, workloadAsset.Kind, assetOverrides)
+			delete(assetAsJson, "credentialId")
+			if spec.CredentialId != nil {
+				credential, ok := credentialsAssets[*spec.CredentialId]
+				if !ok || credential.AssetsDockerRegistry == nil || credential.Kind != api.ASSETKIND_DOCKER_REGISTRY || credential.IsPrivate() {
+					return nil, nil, api.NewValidationError("OCI requires a shared docker-registry credential")
+				}
+				assetAsJson["imagePullSecret"] = *credential.SecretName()
+			}
 		case api.ASSETKIND_CONFIG_MAP:
 			assetAsJson, jsonErr = gojsonq.LoadJson(workloadAsset.AssetsConfigMap.ConfigMapAssetSpec)
 			patchDatasourceOverrides(assetAsJson, workloadAsset.Kind, assetOverrides)

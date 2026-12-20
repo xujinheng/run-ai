@@ -48,6 +48,11 @@ type DatasourceListResponseAssetSpec struct {
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
 
 	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
+	//Oci *OciAssetSpec `json:"oci,omitempty"`
+	Oci *OciAssetSpec `json:"oci,omitempty" gorm:"serializer:json; type:jsonb;"`
+	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
+
+	//////////////////////////////////// RUNAI START (19) ///////////////////////////////////////////
 	//ConfigMap *ConfigMapAssetSpec `json:"config_map,omitempty"`
 	ConfigMap *ConfigMapAssetSpec `json:"config_map,omitempty" gorm:"serializer:json; type:jsonb;"`
 	//////////////////////////////////// RUNAI END ///////////////////////////////////////////
@@ -87,6 +92,11 @@ func AssertDatasourceListResponseAssetSpecRequired(obj DatasourceListResponseAss
 	}
 	if obj.S3 != nil {
 		if err := AssertS3AssetSpecRequired(*obj.S3); err != nil {
+			return err
+		}
+	}
+	if obj.Oci != nil {
+		if err := AssertOciAssetSpecRequired(*obj.Oci); err != nil {
 			return err
 		}
 	}
@@ -157,6 +167,16 @@ func AssertDatasourceListResponseAssetSpecConstraints(obj DatasourceListResponse
 	//////////////////////// RUNAI END //////////////////////////
 	if obj.S3 != nil {
 		if err := AssertS3AssetSpecConstraints(*obj.S3); err != nil {
+			return err
+		}
+	}
+	//////////////////////// RUNAI START (18.2) //////////////////////////
+	//////////////////////// RUNAI END //////////////////////////
+	//////////////////////// RUNAI START (2.1) //////////////////////////
+
+	//////////////////////// RUNAI END //////////////////////////
+	if obj.Oci != nil {
+		if err := AssertOciAssetSpecConstraints(*obj.Oci); err != nil {
 			return err
 		}
 	}

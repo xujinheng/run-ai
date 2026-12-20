@@ -35,6 +35,7 @@ func CleanTables() {
 		dbmodel.EnvironmentAssetRec{},
 
 		dbmodel.S3AssetRec{},
+		dbmodel.OciAssetRec{},
 		dbmodel.GitAssetRec{},
 		dbmodel.NFSAssetRec{},
 		dbmodel.PVCAssetRec{},

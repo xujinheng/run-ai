@@ -22,7 +22,7 @@ properties:
       $ref: "../Workload/WorkloadRefAndStatus.yaml"
   assets:
     description: list of other assets that use this asset. 
-      specifically, accessKeys used by s3, and passwords used by git.
+      specifically, accessKeys used by s3, passwords used by git, and docker-registry credentials used by oci.
     $ref: "../Asset/AssetsUsageRef.yaml"
   usedByDataVolumes:
     description: whether the asset is used by data volumes.

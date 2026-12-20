@@ -1523,8 +1523,10 @@ func addPasswords(ctx context.Context, result *api.CredentialsListResponse,
 }
 
 func addDockerRegistries(ctx context.Context, result *api.CredentialsListResponse,
-	queryParams *query_types.QueryParams, permittedScopes *auth.PermittedScopes, _ /*usageInfo*/ bool, statusInfo bool,
+	queryParams *query_types.QueryParams, permittedScopes *auth.PermittedScopes, usageInfo bool, statusInfo bool,
 ) *api.Error {
+	assetKind := api.ASSETKIND_DOCKER_REGISTRY
+
 	options := dao.CredentialsOptions{
 		MaskCredentials: true,
 		IncludeDeleted:  statusInfo, // if status info is displayed, we also include deleted assets with their dtatus
@@ -1548,6 +1550,13 @@ func addDockerRegistries(ctx context.Context, result *api.CredentialsListRespons
 	patchingPointers := response_patching.LoadResponsePatchingPtrs(entries)
 
 	projects.PatchProjectNames(ctx, patchingPointers)
+
+	if usageInfo {
+		patchErr := usage_info.PatchUsageInfo(ctx, assetKind, patchingPointers, queryParams.AllowedOrgUnits.AllowedProjects)
+		if patchErr != nil {
+			return patchErr
+		}
+	}
 
 	if statusInfo {
 		assetClusterStatus := asset_cluster_status.NewAssetClusterStatus(patchingPointers, permittedScopes)
@@ -1685,6 +1694,10 @@ func validateAssetVsCredentials(ctx context.Context, assetScope api.Scope, asset
 		return getError
 	}
 
+	return validateCredentialScope(ctx, assetScope, assetScopeId, credentials)
+}
+
+func validateCredentialScope(ctx context.Context, assetScope api.Scope, assetScopeId string, credentials *dbmodel.AssetMeta) *api.Error {
 	if assetScope == api.SCOPE_TENANT || assetScope == api.SCOPE_SYSTEM {
 		if credentials.Scope != assetScope {
 			return api.NewValidationError(fmt.Sprintf("%s scope asset must use %s scope %s", assetScope, assetScope, credentials.Kind))

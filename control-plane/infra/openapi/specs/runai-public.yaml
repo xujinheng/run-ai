@@ -17602,7 +17602,7 @@ components:
           items:
             $ref: '#/components/schemas/WorkloadRefAndStatus'
         assets:
-          description: list of other assets that use this asset. specifically, accessKeys used by s3, and passwords used by git.
+          description: list of other assets that use this asset. specifically, accessKeys used by s3, passwords used by git, and docker-registry credentials used by oci.
           $ref: '#/components/schemas/AssetsUsageRef'
       nullable: true
       type: object
@@ -19374,6 +19374,38 @@ components:
       allOf:
         - $ref: '#/components/schemas/S3Common'
         - $ref: '#/components/schemas/S3AccessKeyAsset'
+    OciCommon:
+      properties:
+        reference:
+          description: OCI image reference. (mandatory)
+          type: string
+          minLength: 1
+          maxLength: 2048
+          example: nvcr.io/nvidia/pytorch:24.07-py3
+          nullable: true
+        path:
+          description: Local path within the workload to which the OCI image will be mapped. (mandatory)
+          type: string
+          minLength: 1
+          maxLength: 4096
+          example: /models
+          nullable: true
+        pullPolicy:
+          $ref: '#/components/schemas/ImagePullPolicy'
+      nullable: true
+      type: object
+    OciCredentialId:
+      properties:
+        credentialId:
+          description: UUID of a shared docker-registry credential asset required for authenticating with private OCI registries.
+          type: string
+          format: uuid
+          nullable: true
+          minLength: 1
+    OciAssetSpec:
+      allOf:
+        - $ref: '#/components/schemas/OciCommon'
+        - $ref: '#/components/schemas/OciCredentialId'
     DefaultMode:
       type: string
       description: |
@@ -19460,6 +19492,11 @@ components:
           type: object
           allOf:
             - $ref: '#/components/schemas/S3AssetSpec'
+        oci:
+          nullable: true
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/OciAssetSpec'
         config_map:
           nullable: true
           type: object
@@ -21470,33 +21507,23 @@ components:
       maxItems: 1000
       nullable: true
     OciInstance:
-      type: object
-      nullable: true
       allOf:
         - $ref: '#/components/schemas/StorageInstanceName'
-        - $ref: '#/components/schemas/ExcludeField'
+        - $ref: '#/components/schemas/OciCommon'
         - type: object
           nullable: true
           properties:
-            reference:
-              description: OCI image reference.
-              type: string
-              minLength: 1
-              maxLength: 2048
-              nullable: true
-            path:
-              description: Mount path inside the container.
-              type: string
-              minLength: 1
-              maxLength: 4096
-              nullable: true
-            pullPolicy:
-              $ref: '#/components/schemas/ImagePullPolicy'
             imagePullSecret:
-              description: Name of the shared Secret used to pull the image.
+              description: Name of the secret containing credentials to pull the OCI image.
               type: string
+              minLength: 1
               maxLength: 253
+              example: my-image-pull-secret
               nullable: true
+              pattern: ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$
+        - $ref: '#/components/schemas/ExcludeField'
+      nullable: true
+      type: object
     OciItems:
       description: OCI images to mount in the workload.
       type: array
@@ -23861,8 +23888,6 @@ components:
           $ref: '#/components/schemas/StringRules'
         pullPolicy:
           $ref: '#/components/schemas/ImagePullPolicyRules'
-        imagePullSecret:
-          $ref: '#/components/schemas/StringRules'
       nullable: true
       type: object
     OcisRules:

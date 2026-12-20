@@ -24,6 +24,7 @@ import (
 	dbTesting "github.com/dsx-ai-factory/run-ai/control-plane/assets-service/pkg/database/testing"
 	"github.com/dsx-ai-factory/run-ai/control-plane/assets-service/pkg/flat_workloads"
 	"github.com/dsx-ai-factory/run-ai/control-plane/assets-service/pkg/testing"
+	"github.com/dsx-ai-factory/run-ai/control-plane/workloads-and-policies/auth"
 	"github.com/dsx-ai-factory/run-ai/control-plane/workloads-and-policies/clients/authorization"
 	policies "github.com/dsx-ai-factory/run-ai/control-plane/workloads-and-policies/clients/policies"
 	policyService "github.com/dsx-ai-factory/run-ai/runai-clients/policy-service-client/generated"
@@ -91,6 +92,7 @@ var _ = Describe("datasources specific tests", func() {
 		createHostPathAsset(buildRandomProjectHostPathAsset(differentProject), router, headerForAdmin(randoms))
 		createGitAsset(buildRandomProjectGit(randoms, nil), router, headerForAdmin(randoms))
 		createS3Asset(buildRandomProjectS3(randoms, nil), router, headerForAdmin(randoms))
+		createOciAsset(buildRandomProjectOci(randoms, nil), router, headerForAdmin(randoms))
 		createSecretVolumeAsset(&randoms.ClusterId, testing.BuildRandomProjectSecretVolumeAsset(randoms, nil), router, headerForAdmin(randoms))
 
 		nfsAsset = buildRandomTenantNFSAsset()
@@ -127,6 +129,7 @@ var _ = Describe("datasources specific tests", func() {
 				api.ASSETKIND_PVC:           {Expected: 1},
 				api.ASSETKIND_GIT:           {Expected: 1},
 				api.ASSETKIND_S3:            {Expected: 1},
+				api.ASSETKIND_OCI:           {Expected: 1},
 				api.ASSETKIND_CONFIG_MAP:    {Expected: 1},
 				api.ASSETKIND_SECRET_VOLUME: {Expected: 1},
 			})
@@ -152,6 +155,7 @@ var _ = Describe("datasources specific tests", func() {
 				api.ASSETKIND_PVC:           {Expected: 1},
 				api.ASSETKIND_GIT:           {Expected: 1},
 				api.ASSETKIND_S3:            {Expected: 1},
+				api.ASSETKIND_OCI:           {Expected: 1},
 				api.ASSETKIND_CONFIG_MAP:    {Expected: 1},
 				api.ASSETKIND_SECRET_VOLUME: {Expected: 1},
 			})
@@ -196,11 +200,13 @@ var _ = Describe("datasources specific tests", func() {
 			nfsAsset, _, _ := createNFSAsset(buildRandomTenantNFSAsset(), router, headerForAdmin(randoms))
 			gitAsset, _, _ := createGitAsset(buildRandomProjectGit(randoms, nil), router, headerForAdmin(randoms))
 			s3Asset, _, _ := createS3Asset(buildRandomProjectS3(randoms, nil), router, headerForAdmin(randoms))
+			ociAsset, _, _ := createOciAsset(buildRandomProjectOci(randoms, nil), router, headerForAdmin(randoms))
 			secretVolumeAsset, _, _ := createSecretVolumeAsset(&randoms.ClusterId, testing.BuildRandomProjectSecretVolumeAsset(randoms, nil), router, headerForAdmin(randoms))
 
 			seedLegacyWorkload(randoms, workloadType, "pvc-nfs-s3", envAsset.Meta, pvcAsset.Meta, nfsAsset.Meta, s3Asset.Meta)
 			seedLegacyWorkload(randoms, workloadType, "volume-nfs-git", envAsset.Meta, volumeAsset.Meta, nfsAsset.Meta, gitAsset.Meta)
 			seedLegacyWorkload(randoms, workloadType, "configmap-secret-volume", envAsset.Meta, secretVolumeAsset.Meta, configMapAsset.Meta)
+			seedLegacyWorkload(randoms, auth.WorkloadTypeInference, "oci-inference", envAsset.Meta, ociAsset.Meta)
 
 			listDsHttpReq, err := http.NewRequest("GET", fmt.Sprintf("%s?usageInfo=true", urlDatasource), nil)
 			Expect(err).To(BeNil())
@@ -228,6 +234,9 @@ var _ = Describe("datasources specific tests", func() {
 					for _, training := range entry.UsedBy.Trainings {
 						actualUsage[kind].Add(training.Name)
 					}
+					for _, inference := range entry.UsedBy.Inferences {
+						actualUsage[kind].Add(inference.Name)
+					}
 				}
 			}
 
@@ -237,6 +246,7 @@ var _ = Describe("datasources specific tests", func() {
 				api.ASSETKIND_PVC:           {"pvc-nfs-s3": false},
 				api.ASSETKIND_GIT:           {"volume-nfs-git": false},
 				api.ASSETKIND_S3:            {"pvc-nfs-s3": false},
+				api.ASSETKIND_OCI:           {"oci-inference": false},
 				api.ASSETKIND_CONFIG_MAP:    {"configmap-secret-volume": false},
 				api.ASSETKIND_SECRET_VOLUME: {"configmap-secret-volume": false},
 			}
@@ -255,7 +265,7 @@ var _ = Describe("datasources specific tests", func() {
 
 			//  list with compliance info
 			listDsHttpReq, err := http.NewRequest("GET", fmt.Sprintf(
-				"%s?complyToProject=%d&complyToWorkloadType=Training", urlDatasource, randoms.ProjectId), nil)
+				"%s?complyToProject=%d&complyToWorkloadType=%s", urlDatasource, randoms.ProjectId, workloadType), nil)
 			Expect(err).To(BeNil())
 			listDsHttpReq.Header = *headerForAdmin(randoms)
 
@@ -281,7 +291,7 @@ var _ = Describe("datasources specific tests", func() {
 					Expect(entry.Compliance.Compliance).To(Equal(true), entry.Meta.Name, entry.Meta.Kind)
 				}
 			}
-		}, forWorkspaces)
+		}, forWorkspaces, forTrainings, forInference)
 	})
 
 	Context("test policy compliance info - negative", func() {
@@ -365,7 +375,74 @@ var _ = Describe("datasources specific tests", func() {
 					Expect(entry.Compliance.Compliance).To(Equal(true), entry.Meta.Name, entry.Meta.Kind)
 				}
 			}
-		}, forWorkspaces)
+		}, forTrainings)
+	})
+
+	Context("test policy compliance info - negative inference", func() {
+		It("OCI compliance should follow Inference policy rules", func() {
+			inferencePolicy := policyService.InferencePolicyDefaultsAndRulesV2{
+				Rules: *policyService.NewNullableInferencePolicyRulesV2(&policyService.InferencePolicyRulesV2{
+					Storage: *policyService.NewNullableInferencePolicyRulesV2AllOfStorage(&policyService.InferencePolicyRulesV2AllOfStorage{
+						Oci: *policyService.NewNullableOcisRules(&policyService.OcisRules{
+							Attributes: *policyService.NewNullableOciRules(&policyService.OciRules{
+								Path: *policyService.NewNullableStringRules(&policyService.StringRules{
+									Options: []policyService.StringOption{
+										{Value: "xxx"},
+										{Value: "yyy"},
+									},
+								}),
+							}),
+						}),
+					}),
+				}),
+			}
+
+			policies.SetMock(policies.SimpleMockClientFactory{
+				SimpleMockClient: policies.SimpleMockClient{
+					EffectiveUpdatedAt:         time.Now(),
+					EffectiveInferencePolicyV2: flat_workloads.ConvertToInferencePolicy(&inferencePolicy),
+				},
+			})
+
+			listDsHttpReq, err := http.NewRequest("GET", fmt.Sprintf(
+				"%s?complyToProject=%d&complyToWorkloadType=%s", urlDatasource, randoms.ProjectId, auth.WorkloadTypeInference), nil)
+			Expect(err).To(BeNil())
+			listDsHttpReq.Header = *headerForAdmin(randoms)
+
+			listHttpResp := httptest.NewRecorder()
+			router.ServeHTTP(listHttpResp, listDsHttpReq)
+			Expect(listHttpResp.Code).To(Equal(http.StatusOK))
+
+			var listPayload api.DatasourceListResponse
+			err = json.Unmarshal(listHttpResp.Body.Bytes(), &listPayload)
+			Expect(err).To(BeNil())
+			Expect(len(listPayload.Entries)).To(BeNumerically(">", 0))
+
+			foundOci := false
+			for _, entry := range listPayload.Entries {
+				if entry.Meta.Kind == api.ASSETKIND_OCI {
+					foundOci = true
+					Expect(entry.Compliance.Compliance).To(Equal(false))
+					Expect(entry.Compliance.Reason).To(Equal([]api.ComplianceInfoReason{
+						{
+							Field:   convutils.Ref("storage.oci.attributes.path"),
+							Details: "the value of this field must be one of: xxx, yyy",
+							Rule:    convutils.Ref(api.POLICYRULEENUM_OPTIONS),
+						},
+					}))
+				} else if entry.Meta.Kind == api.ASSETKIND_PVC || entry.Meta.Kind == api.ASSETKIND_CONFIG_MAP {
+					Expect(entry.Compliance.Compliance).To(Equal(false))
+					Expect(entry.Compliance.Reason).To(Equal([]api.ComplianceInfoReason{
+						{
+							Details: "This data source can't be selected yet, because it is being synchronized to the cluster.",
+						},
+					}))
+				} else {
+					Expect(entry.Compliance.Compliance).To(Equal(true), entry.Meta.Name, entry.Meta.Kind)
+				}
+			}
+			Expect(foundOci).To(BeTrue())
+		})
 	})
 
 	Context("test status info - positive", func() {
@@ -410,6 +487,7 @@ var _ = Describe("datasources specific tests", func() {
 				{"pvc", api.ASSETKIND_PVC},
 				{"git", api.ASSETKIND_GIT},
 				{"s3", api.ASSETKIND_S3},
+				{"oci", api.ASSETKIND_OCI},
 				{"configMap", api.ASSETKIND_CONFIG_MAP},
 				{"secretVolume", api.ASSETKIND_SECRET_VOLUME},
 			}
