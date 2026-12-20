@@ -61,6 +61,7 @@ export default defineComponent({
         case AssetKind.Git:
         case AssetKind.Nfs:
         case AssetKind.S3:
+        case AssetKind.Oci:
         case AssetKind.Pvc:
         case AssetKind.SecretVolume:
           return EPolicyGroup.Storage;

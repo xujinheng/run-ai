@@ -104,6 +104,12 @@ const permissionsWithGroup: Array<RolePermission & { groupId: ResourceTypeGroupI
     actions: ["create", "read", "update", "delete"],
   },
   {
+    resourceType: "oci-assets",
+    displayName: "Data sources",
+    groupId: "workload-asset",
+    actions: ["create", "read", "update", "delete"],
+  },
+  {
     resourceType: "compute-resources",
     displayName: "Compute resources",
     groupId: "workload-asset",

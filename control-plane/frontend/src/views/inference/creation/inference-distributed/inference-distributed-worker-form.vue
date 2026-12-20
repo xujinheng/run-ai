@@ -196,7 +196,7 @@ function applyItemModificationsAfterLoaded(
   clusterId?: string,
 ): IDrawerListItem[] {
   if (entity === WorkloadCreationDrawerEntities.DataSource || entity === WorkloadCreationDrawerEntities.ModelStorage) {
-    return inferenceDataSourceRestrictionsUtil.applyInferenceDataSourceRestrictions(items, clusterId || "");
+    return inferenceDataSourceRestrictionsUtil.applyInferenceDataSourceRestrictions(items, clusterId || "", false, true);
   }
   return items;
 }
@@ -333,16 +333,18 @@ export default defineComponent({
     shouldOpenDataSourceSection(): boolean {
       return (
         !!this.$route.query.createdEntityId &&
-        [
-          AssetKind.HostPath,
-          AssetKind.Nfs,
-          AssetKind.Pvc,
-          AssetKind.Git,
-          AssetKind.S3,
-          AssetKind.ConfigMap,
-          AssetKind.SecretVolume,
-          AssetKind.DataVolume,
-        ].includes(this.$route.query.kind as TDataSourceKinds)
+        (
+          [
+            AssetKind.HostPath,
+            AssetKind.Nfs,
+            AssetKind.Pvc,
+            AssetKind.Git,
+            AssetKind.S3,
+            AssetKind.ConfigMap,
+            AssetKind.SecretVolume,
+            AssetKind.DataVolume,
+          ] as TDataSourceKinds[]
+        ).includes(this.$route.query.kind as TDataSourceKinds)
       );
     },
     inferenceSupportedDataSources(): Set<TDataSourceKinds> {

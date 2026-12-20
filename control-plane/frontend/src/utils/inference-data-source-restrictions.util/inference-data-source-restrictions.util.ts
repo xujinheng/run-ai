@@ -12,6 +12,7 @@ import { useClusterStore } from "@/stores/cluster.store";
 export const inferenceDataSourceRestrictionsUtil = {
   getDataSourceRestrictionInfo,
   applyInferenceDataSourceRestrictions,
+  applyUnsupportedWorkloadOciRestrictions,
 };
 
 interface IDataSourceRestrictionConfig {
@@ -30,6 +31,10 @@ const tooltipForUnsupportedModelStore = (type: string) =>
 
 const INFERENCE_DATA_SOURCE_RESTRICTIONS: Partial<Record<AssetKind, IDataSourceRestrictionConfig>> = {
   [AssetKind.Pvc]: {
+    dataStorageSupported: true,
+    modelStoreSupported: true,
+  },
+  [AssetKind.Oci]: {
     dataStorageSupported: true,
     modelStoreSupported: true,
   },
@@ -68,16 +73,25 @@ const INFERENCE_DATA_SOURCE_RESTRICTIONS: Partial<Record<AssetKind, IDataSourceR
  * @param kind - The AssetKind to check
  * @param clusterId - cluster ID to check version requirements
  * @param isModelStoreContext - Whether this is a model store context (HF/NIM)
+ * @param isDistributedInference - Whether this is a distributed inference workload
  * @returns Object with disabled flag and optional disabledInfo message
  */
 function getDataSourceRestrictionInfo(
   kind: AssetKind,
   clusterId: string,
   isModelStoreContext = false,
+  isDistributedInference = false,
 ): { disabled: boolean; disabledInfo?: string } {
   const clusterStore = useClusterStore();
   const restriction = INFERENCE_DATA_SOURCE_RESTRICTIONS[kind];
   const dataSourceType = DATA_SOURCE_TYPE[kind as keyof typeof DATA_SOURCE_TYPE] || kind;
+
+  if (isDistributedInference && kind === AssetKind.Oci) {
+    return {
+      disabled: true,
+      disabledInfo: `This setup cannot be selected because Inference workload does not support data sources of type ${dataSourceType}.`,
+    };
+  }
 
   // If the data source type is not in our config, it's not supported for inference
   if (!restriction || !restriction.dataStorageSupported) {
@@ -121,12 +135,14 @@ function getDataSourceRestrictionInfo(
  * @param items - List of drawer items to process
  * @param clusterId - cluster ID to check version requirements
  * @param isModelStoreContext - Whether this is a model store context (HF/NIM) where Git is not supported (default: false)
+ * @param isDistributedInference - Whether this is a distributed inference workload where OCI is not supported (default: false)
  * @returns Modified list of items with disabled flags and tooltips applied
  */
 function applyInferenceDataSourceRestrictions(
   items: IDrawerListItem[],
   clusterId: string,
   isModelStoreContext = false,
+  isDistributedInference = false,
 ): IDrawerListItem[] {
   return items.map((item) => {
     // If the item doesn't have a kind, return it as is
@@ -135,7 +151,7 @@ function applyInferenceDataSourceRestrictions(
       return item;
     }
 
-    const restrictionInfo = getDataSourceRestrictionInfo(kind, clusterId, isModelStoreContext);
+    const restrictionInfo = getDataSourceRestrictionInfo(kind, clusterId, isModelStoreContext, isDistributedInference);
 
     if (restrictionInfo.disabled) {
       return {
@@ -147,5 +163,22 @@ function applyInferenceDataSourceRestrictions(
 
     // If all checks pass, return the item as is
     return item;
+  });
+}
+
+/**
+ * Disables OCI data sources for workloads that do not support them, matching the inference restriction tooltip style.
+ */
+function applyUnsupportedWorkloadOciRestrictions(items: IDrawerListItem[], workloadType: string): IDrawerListItem[] {
+  const dataSourceType = DATA_SOURCE_TYPE[AssetKind.Oci];
+  return items.map((item) => {
+    if (item.kind !== AssetKind.Oci) {
+      return item;
+    }
+    return {
+      ...item,
+      disabled: true,
+      disabledInfo: `This setup cannot be selected because ${workloadType} workload does not support data sources of type ${dataSourceType}.`,
+    };
   });
 }

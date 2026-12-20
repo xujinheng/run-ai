@@ -9,6 +9,18 @@ import type { SupersetRulesAllOfStorage } from "@/swagger-models/policy-service-
 import { dataSourceUtil } from "./data-source.util";
 
 describe("data-source.util", () => {
+  describe("isDataSource", () => {
+    it("should treat AssetKind.Oci as a data source", () => {
+      expect(dataSourceUtil.isDataSource(AssetKind.Oci)).toBe(true);
+    });
+  });
+
+  describe("isTDataSourceKinds", () => {
+    it("should treat AssetKind.Oci as a TDataSourceKinds value", () => {
+      expect(dataSourceUtil.isTDataSourceKinds(AssetKind.Oci)).toBe(true);
+    });
+  });
+
   describe("filterDataSourcesByPolicyRules", () => {
     it("should return the original set when datasourcesRules is undefined", () => {
       const inputSet = new Set([AssetKind.Pvc, AssetKind.Nfs]);
@@ -82,6 +94,7 @@ describe("data-source.util", () => {
         AssetKind.Pvc,
         AssetKind.Nfs,
         AssetKind.S3,
+        AssetKind.Oci,
         AssetKind.Git,
         AssetKind.HostPath,
         AssetKind.SecretVolume,
@@ -91,6 +104,7 @@ describe("data-source.util", () => {
         pvc: { instances: { canAdd: false } },
         nfs: { instances: { canAdd: true } },
         s3: { instances: { canAdd: false } },
+        oci: { instances: { canAdd: true } },
         git: { instances: { canAdd: true } },
         hostPath: { instances: { canAdd: false } },
         secretVolume: { instances: { canAdd: true } },
@@ -98,7 +112,29 @@ describe("data-source.util", () => {
       };
 
       const result = dataSourceUtil.filterDataSourcesByPolicyRules(inputSet, rules);
-      expect(result).toEqual(new Set([AssetKind.Nfs, AssetKind.Git, AssetKind.SecretVolume]));
+      expect(result).toEqual(new Set([AssetKind.Nfs, AssetKind.Oci, AssetKind.Git, AssetKind.SecretVolume]));
+    });
+
+    it("should filter out AssetKind.Oci when rules.oci.instances.canAdd is false", () => {
+      const inputSet = new Set([AssetKind.Pvc, AssetKind.Oci]);
+      const rules: SupersetRulesAllOfStorage = {
+        oci: { instances: { canAdd: false } },
+        pvc: { instances: { canAdd: true } },
+      };
+
+      const result = dataSourceUtil.filterDataSourcesByPolicyRules(inputSet, rules);
+      expect(result).toEqual(new Set([AssetKind.Pvc]));
+    });
+
+    it("should keep AssetKind.Oci when rules.oci.instances.canAdd is true", () => {
+      const inputSet = new Set([AssetKind.Pvc, AssetKind.Oci]);
+      const rules: SupersetRulesAllOfStorage = {
+        oci: { instances: { canAdd: true } },
+        pvc: { instances: { canAdd: true } },
+      };
+
+      const result = dataSourceUtil.filterDataSourcesByPolicyRules(inputSet, rules);
+      expect(result).toEqual(new Set([AssetKind.Pvc, AssetKind.Oci]));
     });
   });
 });

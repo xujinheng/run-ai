@@ -8,6 +8,7 @@ export interface IHybridDataSourceSectionDisableFields {
   git?: string;
   hostPath?: string;
   nfs?: string;
+  oci?: string;
   volume?: string;
   configMap?: string;
   emptyDir?: string;

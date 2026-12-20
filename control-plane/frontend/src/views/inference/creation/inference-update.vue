@@ -309,6 +309,7 @@ export default defineComponent({
         git: disableMessage,
         hostPath: disableMessage,
         nfs: disableMessage,
+        oci: disableMessage,
         volume: disableMessage,
         configMap: disableMessage,
       };

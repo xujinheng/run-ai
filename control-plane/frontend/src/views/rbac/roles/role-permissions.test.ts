@@ -122,6 +122,12 @@ const permissionsWithGroup: RolePermissionWithGroup[] = [
     actions: ["create", "read", "update", "delete"],
   },
   {
+    resourceType: "oci-assets",
+    displayName: "Data sources",
+    groupId: "workload-asset",
+    actions: ["create", "read", "update", "delete"],
+  },
+  {
     resourceType: "compute-resources",
     displayName: "Compute resources",
     groupId: "workload-asset",
@@ -237,6 +243,7 @@ describe("role-permission.vue", () => {
       expect(resourceTypeElement.text()).eql("Data sources");
 
       expect(wrapper.findAll(`[aid="${ResourceType.S3Assets}"]`).length).eql(0);
+      expect(wrapper.findAll(`[aid="${ResourceType.OciAssets}"]`).length).eql(0);
       expect(wrapper.findAll(`[aid="${ResourceType.NfsAssets}"]`).length).eql(0);
       expect(wrapper.findAll(`[aid="${ResourceType.GitAssets}"]`).length).eql(0);
       expect(wrapper.findAll(`[aid="${ResourceType.CmVolumeAssets}"]`).length).eql(0);

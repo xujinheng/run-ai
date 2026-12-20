@@ -12,6 +12,8 @@ import { EWorkloadTypeSupportedInAssetsService } from "@/models/workload.model";
 import type { IAssetsFilter } from "@/models/filter.model";
 import { workloadCreationDrawerEntityMapper } from "./content-mapper";
 import { WorkloadCreationDrawerEntities, type IDrawerListItem } from "@/models/workload-creation-drawer-model";
+import { DATA_SOURCES_TYPES_TO_NAMES } from "@/models/data-source.model";
+import { DATA_SOURCE_ICONS_NAMES } from "@/common/icons.constant";
 import type { DatasourceListResponseEntry } from "@/swagger-models/assets-service-client";
 import { AssetKind } from "@/swagger-models/assets-service-client";
 
@@ -63,6 +65,25 @@ describe("content-mapper loadDataSources", () => {
         },
       },
     },
+    {
+      meta: {
+        id: "3",
+        name: "test-ds-3",
+        kind: AssetKind.Oci,
+        scope: "tenant",
+        tenantId: 1001,
+        createdBy: "test@run.ai",
+        createdAt: "2024-12-23T14:14:53.104798Z",
+        updatedBy: "test@run.ai",
+        updatedAt: "2024-12-23T14:14:53.104798Z",
+      },
+      spec: {
+        oci: {
+          reference: "nvcr.io/nim/microsoft/phi-4:latest",
+          path: "/oci-mount",
+        },
+      },
+    },
   ];
 
   const mockDrawerItems: IDrawerListItem[] = [
@@ -82,6 +103,18 @@ describe("content-mapper loadDataSources", () => {
       id: "2",
       name: "test-ds-2",
       kind: AssetKind.S3,
+      details: [],
+      description: "",
+      icons: [],
+      policy: { compliance: true },
+      createdAt: "2024-12-23T14:14:53.104798Z",
+      lastUsed: "",
+      disabled: false,
+    },
+    {
+      id: "3",
+      name: "test-ds-3",
+      kind: AssetKind.Oci,
       details: [],
       description: "",
       icons: [],
@@ -238,6 +271,30 @@ describe("content-mapper loadDataSources", () => {
       const result = await loadDataSources(filter);
 
       expect(result).toEqual(mockDrawerItems);
+    });
+  });
+
+  describe("creationOptions", () => {
+    it("should include OCI in DataSource creation options", () => {
+      const options = workloadCreationDrawerEntityMapper[WorkloadCreationDrawerEntities.DataSource].creationOptions;
+
+      expect(options).toContainEqual({
+        label: DATA_SOURCES_TYPES_TO_NAMES.OCI,
+        value: AssetKind.Oci,
+        svg: DATA_SOURCE_ICONS_NAMES.oci,
+        aid: `ds-${AssetKind.Oci}-option`,
+      });
+    });
+
+    it("should include OCI in ModelStorage creation options", () => {
+      const options = workloadCreationDrawerEntityMapper[WorkloadCreationDrawerEntities.ModelStorage].creationOptions;
+
+      expect(options).toContainEqual({
+        label: DATA_SOURCES_TYPES_TO_NAMES.OCI,
+        value: AssetKind.Oci,
+        svg: DATA_SOURCE_ICONS_NAMES.oci,
+        aid: `ds-${AssetKind.Oci}-option`,
+      });
     });
   });
 });

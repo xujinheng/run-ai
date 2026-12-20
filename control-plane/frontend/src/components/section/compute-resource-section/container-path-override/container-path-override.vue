@@ -124,6 +124,8 @@ export default defineComponent({
           return this.policyRules?.pvc?.attributes?.path || null;
         case "s3":
           return this.policyRules?.s3?.attributes?.path || null;
+        case "oci":
+          return this.policyRules?.oci?.attributes?.path || null;
         case "config-map":
           return this.policyRules?.configMapVolume?.attributes?.mountPath || null;
         case "nfs":

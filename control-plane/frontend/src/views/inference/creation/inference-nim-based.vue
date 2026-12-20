@@ -265,6 +265,7 @@ const InferenceNimBased = defineComponent({
             AssetKind.Pvc,
             AssetKind.Git,
             AssetKind.S3,
+            AssetKind.Oci,
             AssetKind.ConfigMap,
             AssetKind.SecretVolume,
             AssetKind.DataVolume,
@@ -377,29 +378,29 @@ const InferenceNimBased = defineComponent({
         workloadHybridUtil.getRelevantStorageFields(base);
     },
     async onSubmit(submitType: string): Promise<void> {
-      this.inference = inferenceWorkloadUtil.adjustNimWorkloadProperties(this.inference);
+      const adjustedInference = inferenceWorkloadUtil.adjustNimWorkloadProperties(deepCopy(this.inference));
       switch (submitType) {
         case SUBMIT_OPTIONS.submit.value:
-          await this.submitInference();
+          await this.submitInference(adjustedInference);
           break;
         case SUBMIT_OPTIONS.advancedSetup.value:
-          await this.continueWithAdvancedSetup();
+          await this.continueWithAdvancedSetup(adjustedInference);
           break;
         default:
           console.warn(`submit type ${submitType} not found`);
       }
     },
-    async continueWithAdvancedSetup(): Promise<void> {
-      this.saveFormState();
-      this.inferenceStore.setPresetFormModel(deepCopy(this.inference));
+    async continueWithAdvancedSetup(adjustedInference: IUISuperWorkloadCreationRequest): Promise<void> {
+      this.saveFormState(adjustedInference);
+      this.inferenceStore.setPresetFormModel(adjustedInference);
       this.$router.push({
         name: INFERENCE_ROUTE_NAMES.INFERENCE_FLAT_HYBRID,
       });
     },
-    async submitInference(): Promise<void> {
+    async submitInference(adjustedInference?: IUISuperWorkloadCreationRequest): Promise<void> {
       try {
         this.submitting = true;
-        const inferenceModelCopy = deepCopy(this.inference);
+        const inferenceModelCopy = adjustedInference ?? deepCopy(this.inference);
         inferenceModelCopy.spec = policyUtil.cleanupFlatItemizeBeforeSubmission(inferenceModelCopy.spec, this.policy);
         const workloadCreationRequest: WorkspaceCreationRequest =
           inferenceWorkloadUtil.prepareInferenceFlatRequest(inferenceModelCopy);
@@ -479,7 +480,7 @@ const InferenceNimBased = defineComponent({
       this.saveFormState();
       this.onCreateNewSetup(type, { workloadType: EWorkloadFormType.Inference });
     },
-    saveFormState(): void {
+    saveFormState(workloadModel?: IUISuperWorkloadCreationRequest): void {
       const formState: THybridFormState = {
         projectInfo: this.projectInfo,
         projectNodePoolsResources: this.projectNodePoolsResources,
@@ -487,7 +488,7 @@ const InferenceNimBased = defineComponent({
         policy: this.policy,
         policyViewDetails: this.policyViewDetails,
         selectedProjectNodeTypes: this.selectedProjectNodeTypes,
-        workloadModel: this.inference,
+        workloadModel: workloadModel ?? this.inference,
       };
       this.inferenceStore.setFlatFormState(deepCopy(formState));
       const modelName = inferenceWorkloadUtil.getNimModelNameFromImage(this.inference.spec.image || "");

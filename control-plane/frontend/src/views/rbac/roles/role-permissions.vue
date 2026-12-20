@@ -122,6 +122,7 @@ export default defineComponent({
         [ResourceType.HostPathAssets]: ResourceType.HostPathAssets,
         [ResourceType.CmVolumeAssets]: ResourceType.CmVolumeAssets,
         [ResourceType.S3Assets]: ResourceType.S3Assets,
+        [ResourceType.OciAssets]: ResourceType.OciAssets,
         [ResourceType.NfsAssets]: ResourceType.NfsAssets,
         [ResourceType.GitAssets]: ResourceType.GitAssets,
         [ResourceType.SecretVolumeAssets]: ResourceType.SecretVolumeAssets,

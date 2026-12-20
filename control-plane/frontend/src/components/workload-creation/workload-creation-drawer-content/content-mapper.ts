@@ -63,6 +63,12 @@ const DATA_SOURCE_CREATION_OPTIONS = {
     svg: DATA_SOURCE_ICONS_NAMES.s3,
     aid: `ds-${AssetKind.S3}-option`,
   },
+  OCI: {
+    label: DATA_SOURCES_TYPES_TO_NAMES.OCI,
+    value: AssetKind.Oci,
+    svg: DATA_SOURCE_ICONS_NAMES.oci,
+    aid: `ds-${AssetKind.Oci}-option`,
+  },
   GIT: {
     label: DATA_SOURCES_TYPES_TO_NAMES.GIT,
     value: AssetKind.Git,
@@ -117,6 +123,7 @@ export const workloadCreationDrawerEntityMapper: Record<WorkloadCreationDrawerEn
       DATA_SOURCE_CREATION_OPTIONS.NFS,
       DATA_SOURCE_CREATION_OPTIONS.PVC,
       DATA_SOURCE_CREATION_OPTIONS.S3,
+      DATA_SOURCE_CREATION_OPTIONS.OCI,
       DATA_SOURCE_CREATION_OPTIONS.GIT,
       DATA_SOURCE_CREATION_OPTIONS.HOST_PATH,
       DATA_SOURCE_CREATION_OPTIONS.CONFIG_MAP,
@@ -133,6 +140,7 @@ export const workloadCreationDrawerEntityMapper: Record<WorkloadCreationDrawerEn
     creationOptions: [
       DATA_SOURCE_CREATION_OPTIONS.NFS,
       DATA_SOURCE_CREATION_OPTIONS.PVC,
+      DATA_SOURCE_CREATION_OPTIONS.OCI,
       DATA_SOURCE_CREATION_OPTIONS.GIT,
       DATA_SOURCE_CREATION_OPTIONS.HOST_PATH,
       DATA_SOURCE_CREATION_OPTIONS.CONFIG_MAP,

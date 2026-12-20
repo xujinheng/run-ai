@@ -87,6 +87,7 @@ const STORAGE_TYPE_LABELS = [
   { key: "pvc", label: "PVC" },
   { key: "dataVolume", label: "Data volume" },
   { key: "s3", label: "S3" },
+  { key: "oci", label: "OCI" },
   { key: "nfs", label: "NFS" },
   { key: "configMapVolume", label: "Config map" },
   { key: "hostPath", label: "Host path" },

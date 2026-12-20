@@ -550,6 +550,7 @@ describe("cleanupFlatItemizeBeforeSubmission", () => {
         pvc: [{ name: "pvc1" }, { name: "pvc2" }],
         nfs: [{ name: "nfs1" }, { name: "nfs2" }],
         s3: [{ name: "s3-locked" }, { name: "s3-kept" }],
+        oci: [{ name: "oci-locked" }, { name: "oci-kept" }],
         hostPath: [{ name: "hp1" }],
         git: [{ name: "git1" }, { name: "git2" }],
         configMapVolume: [{ name: "cm1" }],
@@ -564,6 +565,7 @@ describe("cleanupFlatItemizeBeforeSubmission", () => {
           pvc: { instances: { locked: ["pvc1"] } },
           nfs: { instances: { locked: ["nfs2"] } },
           s3: { instances: { locked: ["s3-locked"] } },
+          oci: { instances: { locked: ["oci-locked"] } },
           hostPath: { instances: { locked: ["hp1"] } },
           git: { instances: { locked: ["git1"] } },
           configMapVolume: { instances: { locked: ["cm1"] } },
@@ -578,6 +580,7 @@ describe("cleanupFlatItemizeBeforeSubmission", () => {
     expect(result.storage?.pvc).toEqual([{ name: "pvc2" }]);
     expect(result.storage?.nfs).toEqual([{ name: "nfs1" }]);
     expect(result.storage?.s3).toEqual([{ name: "s3-kept" }]);
+    expect(result.storage?.oci).toEqual([{ name: "oci-kept" }]);
     expect(result.storage?.hostPath).toEqual([]);
     expect(result.storage?.git).toEqual([{ name: "git2" }]);
     expect(result.storage?.configMapVolume).toEqual([]);

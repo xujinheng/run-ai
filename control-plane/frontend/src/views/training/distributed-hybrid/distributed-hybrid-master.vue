@@ -76,7 +76,7 @@
         :secrets="secrets"
         :policy-rules="policy?.rules?.storage"
         :policy-defaults="policy?.defaults?.storage"
-        :allowed-data-source-types="allowedDataSources"
+        :allowed-data-source-types="allowedDataSourcesWithoutOci"
         :cluster-id="formMetaData.clusterId"
       />
 
@@ -98,7 +98,8 @@
       :entity="hybridContext.drawerDataEntity.value"
       :policy-details="policyViewDetails"
       :created-entity-id="hybridContext.recentlyCreatedEntityId.value"
-      :allowed-data-source-options="allowedDataSources"
+      :allowed-data-source-options="allowedDataSourcesWithoutOci"
+      :apply-item-modifications-after-loaded="applyItemModificationsAfterLoaded"
       @close="hybridContext.closeDrawer"
       @select="hybridContext.handleSelection"
       @select-multiple="hybridContext.handleMultiSelection"
@@ -135,6 +136,8 @@ import {
   MIN_CLUSTER_VERSION_FOR_TOLERATIONS,
 } from "@/common/version.constant";
 import type { TDataSourceKinds } from "@/models/data-source.model";
+import { WorkloadCreationDrawerEntities, type IDrawerListItem } from "@/models/workload-creation-drawer-model";
+import { inferenceDataSourceRestrictionsUtil } from "@/utils/inference-data-source-restrictions.util/inference-data-source-restrictions.util";
 import type { IAssetsFilter } from "@/models/filter.model";
 import type { IUIGeneralSectionModel } from "@/components/section/general-section";
 import type { IItemizedListItem } from "@/components/common/runai-itemized-list";
@@ -148,6 +151,16 @@ import type { useHybridTemplates } from "@/composables/use-hybrid-templates.comp
 import type { TProjectData } from "./distributed-hybrid-worker.vue";
 import type { IHideSpecificSections } from "@/models/workload-hybrid.model";
 import type { TDistributedFormMetaInfo } from "./distributed-hybrid.model";
+
+function applyItemModificationsAfterLoaded(
+  entity: WorkloadCreationDrawerEntities,
+  items: IDrawerListItem[],
+): IDrawerListItem[] {
+  if (entity === WorkloadCreationDrawerEntities.DataSource || entity === WorkloadCreationDrawerEntities.ModelStorage) {
+    return inferenceDataSourceRestrictionsUtil.applyUnsupportedWorkloadOciRestrictions(items, "Distributed");
+  }
+  return items;
+}
 
 const DistributedHybridMaster = defineComponent({
   name: "distributed-hybrid-master",
@@ -231,6 +244,7 @@ const DistributedHybridMaster = defineComponent({
 
       EWorkloadFormType,
       EDistributedReplicaType,
+      applyItemModificationsAfterLoaded: applyItemModificationsAfterLoaded,
     };
   },
   async created() {
@@ -265,17 +279,27 @@ const DistributedHybridMaster = defineComponent({
     shouldOpenDataSourceSection(): boolean {
       return (
         !!this.$route.query.createdEntityId &&
-        [
-          AssetKind.HostPath,
-          AssetKind.Nfs,
-          AssetKind.Pvc,
-          AssetKind.Git,
-          AssetKind.S3,
-          AssetKind.ConfigMap,
-          AssetKind.SecretVolume,
-          AssetKind.DataVolume,
-        ].includes(this.$route.query.kind as TDataSourceKinds)
+        (
+          [
+            AssetKind.HostPath,
+            AssetKind.Nfs,
+            AssetKind.Pvc,
+            AssetKind.Git,
+            AssetKind.S3,
+            AssetKind.ConfigMap,
+            AssetKind.SecretVolume,
+            AssetKind.DataVolume,
+          ] as TDataSourceKinds[]
+        ).includes(this.$route.query.kind as TDataSourceKinds)
       );
+    },
+    allowedDataSourcesWithoutOci(): Set<TDataSourceKinds> | undefined {
+      if (!this.allowedDataSources) {
+        return undefined;
+      }
+      const options = new Set(this.allowedDataSources);
+      options.delete(AssetKind.Oci);
+      return options;
     },
     drawerFilters(): IAssetsFilter {
       if (this.isTemplate) {

@@ -23,6 +23,7 @@ import type {
   HostPathInstance,
   NfsInstance,
   S3Instance,
+  OciInstance,
   GitInstance,
   SecretInstance,
   ConfigMapInstance,
@@ -574,6 +575,7 @@ export type TUIStorageInstance =
   | IUIHostPathInstance
   | IUIGitInstance
   | IUIS3Instance
+  | IUIOciInstance
   | IUIConfigMapInstance
   | IUISecretVolumeInstance
   | IUIPvcInstance;
@@ -597,6 +599,12 @@ export interface IUIGitInstance extends GitInstance {
 }
 
 export interface IUIS3Instance extends S3Instance {
+  id: string;
+  type: TUIDataSourceInstancesKinds;
+  createdAt?: number;
+}
+
+export interface IUIOciInstance extends OciInstance {
   id: string;
   type: TUIDataSourceInstancesKinds;
   createdAt?: number;
@@ -638,6 +646,7 @@ export interface IUIStorageFields {
   hostPath?: IUIHostPathInstance[];
   git?: IUIGitInstance[];
   s3?: IUIS3Instance[];
+  oci?: IUIOciInstance[];
   configMapVolume?: IUIConfigMapInstance[];
   secretVolume?: IUISecretVolumeInstance[];
   pvc?: IUIPvcInstance[];
@@ -651,6 +660,7 @@ export type IUIStorageInstance =
   | IUIHostPathInstance
   | IUIGitInstance
   | IUIS3Instance
+  | IUIOciInstance
   | IUIConfigMapInstance
   | IUISecretVolumeInstance
   | IUIPvcInstance

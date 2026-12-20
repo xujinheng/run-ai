@@ -745,8 +745,9 @@ function _getAuthorizationType(
  *
  * By default, the function includes the following data sources:
  * - PVC (Persistent Volume Claim)
- * - Git repository
- * - ConfigMap
+ * - OCI (Open Container Initiative)
+ * - Git repository (when not in model store only mode)
+ * - ConfigMap (when not in model store only mode)
  *
  * If `isVersion219OrHigher` is `true`, additional data sources supported from cluster version 2.19 are included:
  * - HostPath
@@ -755,13 +756,14 @@ function _getAuthorizationType(
  *
  * @param {Object} options - Configuration options.
  * @param {boolean} options.isVersion219OrHigher - Whether the cluster is version 2.19 or later.
+ * @param {boolean} [options.modelStoreSupportOnly] - Whether to include only data sources supported as model stores.
  * @returns {TDataSourceKinds[]} A list of supported data source type names.
  */
 function getInferenceSupportedDataSources(options: {
   isVersion219OrHigher: boolean;
   modelStoreSupportOnly?: boolean;
 }): TDataSourceKinds[] {
-  const BASE_SUPPORTED_DATA_SOURCES: TDataSourceKinds[] = [AssetKind.Pvc];
+  const BASE_SUPPORTED_DATA_SOURCES: TDataSourceKinds[] = [AssetKind.Pvc, AssetKind.Oci];
   const EXTENDED_DATA_SOURCES: TDataSourceKinds[] = [AssetKind.Git, AssetKind.ConfigMap];
   const VERSION_219_DATA_SOURCES: TDataSourceKinds[] = [AssetKind.HostPath, AssetKind.Nfs];
   const VERSION_219_EXTENDED_DATA_SOURCES: TDataSourceKinds[] = [AssetKind.DataVolume];
@@ -953,6 +955,19 @@ function _orderHfEnvironmentVariables(
 
 function adjustHFWorkloadProperties(model: IUISuperWorkloadCreationRequest): IUISuperWorkloadCreationRequest {
   _cleanStorageAndSetEnvVar(model, EHuggingFaceEnvVariableNames.HF_HOME);
+  const path = model.spec.storage?.oci?.find((item) => !item.exclude)?.path;
+  if (path) {
+    const args = model.spec.args || "";
+    const modelId = getHFModelNameFromArgs(args);
+    model.spec.args = getHFArgsForModel(path.includes(" ") ? JSON.stringify(path) : path, args);
+    if (modelId && !modelId.startsWith("/") && !/(^|\s)--served-model-name(?:\s|=|$)/.test(args)) {
+      model.spec.args += ` --served-model-name ${modelId}`;
+    }
+    const envs = model.spec.environmentVariables ?? [];
+    _ensureDefaultEnvVar(envs, EHuggingFaceEnvVariableNames.HF_HUB_OFFLINE, "1");
+    _ensureDefaultEnvVar(envs, EHuggingFaceEnvVariableNames.TRANSFORMERS_OFFLINE, "1");
+    model.spec.environmentVariables = envs;
+  }
   model.spec.environmentVariables = _ensureDefaultEnvVar(
     model.spec.environmentVariables || [],
     EHuggingFaceEnvVariableNames.HF_HOME,
@@ -964,6 +979,20 @@ function adjustHFWorkloadProperties(model: IUISuperWorkloadCreationRequest): IUI
 
 function adjustNimWorkloadProperties(model: IUISuperWorkloadCreationRequest): IUISuperWorkloadCreationRequest {
   _cleanStorageAndSetEnvVar(model, ENimEnvVariableNames.NimCachePath);
+  const path = model.spec.storage?.oci?.find((item) => !item.exclude)?.path;
+  if (path) {
+    const envs = model.spec.environmentVariables || [];
+    const modelName = getEnvironmentVariableValue(ENimEnvVariableNames.NimModelName, envs);
+    const modelId = modelName.replace(/^hf:\/\//, "").trim();
+    if (modelId && !modelId.startsWith("/")) {
+      _ensureDefaultEnvVar(envs, ENimEnvVariableNames.NimServedModelName, modelId);
+    }
+    model.spec.environmentVariables = replaceEnvironmentVariable(
+      excludeEnvironmentVariablesByName(ENimEnvVariableNames.NimCachePath, envs),
+      ENimEnvVariableNames.NimModelName,
+      path,
+    );
+  }
   model.spec.environmentVariables = _orderNimEnvironmentVariables(model.spec.environmentVariables ?? []);
   model.spec.compute = {
     ...model.spec.compute,

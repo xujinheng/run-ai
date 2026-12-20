@@ -12,12 +12,14 @@ import {
   type NFSAsset,
   type HostPathAsset,
   type S3Asset,
+  type OciAsset,
   type PVCAsset,
   type NFSUpdateRequest,
   type GitUpdateRequest,
   type PVCUpdateRequest,
   type HostPathUpdateRequest,
   type S3UpdateRequest,
+  type OciUpdateRequest,
   type ConfigMapUpdateRequest,
   type ConfigMapAsset,
   type HttpResponse,
@@ -43,6 +45,7 @@ export const useDataSourceStore = defineStore("DataSource", {
     dataSources: [] as Array<DatasourceListResponseEntry>,
     selectedHostPath: null as HostPathAsset | null,
     selectedS3: null as S3Asset | null,
+    selectedOci: null as OciAsset | null,
     selectedPVC: null as PVCAsset | null,
     selectedGit: null as GitAsset | null,
     selectedNFS: null as NFSAsset | null,
@@ -82,6 +85,7 @@ export const useDataSourceStore = defineStore("DataSource", {
         AssetKind.Nfs,
         AssetKind.Pvc,
         AssetKind.S3,
+        AssetKind.Oci,
         AssetKind.Git,
         AssetKind.HostPath,
         AssetKind.ConfigMap,
@@ -90,12 +94,13 @@ export const useDataSourceStore = defineStore("DataSource", {
       ]);
 
       if (this.fallbackPolicy?.effective?.rules?.storage) {
-        const { pvc, nfs, s3, git, hostPath, secretVolume, configMapVolume, dataVolume } =
+        const { pvc, nfs, s3, oci, git, hostPath, secretVolume, configMapVolume, dataVolume } =
           this.fallbackPolicy.effective.rules.storage;
         [
           { kind: AssetKind.Pvc, rule: pvc },
           { kind: AssetKind.Nfs, rule: nfs },
           { kind: AssetKind.S3, rule: s3 },
+          { kind: AssetKind.Oci, rule: oci },
           { kind: AssetKind.Git, rule: git },
           { kind: AssetKind.HostPath, rule: hostPath },
           { kind: AssetKind.SecretVolume, rule: secretVolume },
@@ -121,6 +126,7 @@ export const useDataSourceStore = defineStore("DataSource", {
         ResourceType.GitAssets,
         ResourceType.PvcAssets,
         ResourceType.S3Assets,
+        ResourceType.OciAssets,
         ResourceType.HostPathAssets,
         ResourceType.CmVolumeAssets,
         ResourceType.SecretVolumeAssets,
@@ -150,6 +156,10 @@ export const useDataSourceStore = defineStore("DataSource", {
     async loadS3ById(s3Id: string): Promise<S3Asset> {
       this.selectedS3 = await dataSourceService.getS3ById(s3Id);
       return this.selectedS3;
+    },
+    async loadOciById(ociId: string): Promise<OciAsset> {
+      this.selectedOci = await dataSourceService.getOciById(ociId);
+      return this.selectedOci;
     },
     async loadNFSById(nfsId: string): Promise<NFSAsset> {
       this.selectedNFS = await dataSourceService.getNFSById(nfsId);
@@ -186,6 +196,9 @@ export const useDataSourceStore = defineStore("DataSource", {
     async updateS3(s3Id: string, dataSource: S3UpdateRequest): Promise<void> {
       await dataSourceService.updateS3(s3Id, dataSource);
     },
+    async updateOci(ociId: string, dataSource: OciUpdateRequest): Promise<void> {
+      await dataSourceService.updateOci(ociId, dataSource);
+    },
     async updateConfigMap(cmId: string, dataSource: ConfigMapUpdateRequest): Promise<void> {
       await dataSourceService.updateConfigMap(cmId, dataSource);
     },
@@ -194,6 +207,9 @@ export const useDataSourceStore = defineStore("DataSource", {
     },
     clearSelectedS3(): void {
       this.selectedS3 = null;
+    },
+    clearSelectedOci(): void {
+      this.selectedOci = null;
     },
     clearSelectedHostPath(): void {
       this.selectedHostPath = null;

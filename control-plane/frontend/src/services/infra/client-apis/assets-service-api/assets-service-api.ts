@@ -14,6 +14,7 @@ import {
   NFSApi,
   PVCApi,
   S3Api,
+  OciApi,
   SecretApi,
   SynchronizationApi,
   WorkloadApi,
@@ -34,6 +35,7 @@ class AssetsServiceApi {
   credentialApi: CredentialsApi;
   workloadApi: WorkloadApi;
   s3Api: S3Api;
+  ociApi: OciApi;
   pvcApi: PVCApi;
   nfsApi: NFSApi;
   hostPathApi: HostPathApi;
@@ -54,6 +56,7 @@ class AssetsServiceApi {
     this.credentialApi = new CredentialsApi(this.configuration, this.baseUrl, authenticatedAxios);
     this.workloadApi = new WorkloadApi(this.configuration, this.baseUrl, authenticatedAxios);
     this.s3Api = new S3Api(this.configuration, this.baseUrl, authenticatedAxios);
+    this.ociApi = new OciApi(this.configuration, this.baseUrl, authenticatedAxios);
     this.pvcApi = new PVCApi(this.configuration, this.baseUrl, authenticatedAxios);
     this.nfsApi = new NFSApi(this.configuration, this.baseUrl, authenticatedAxios);
     this.hostPathApi = new HostPathApi(this.configuration, this.baseUrl, authenticatedAxios);

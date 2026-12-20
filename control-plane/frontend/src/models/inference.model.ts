@@ -17,6 +17,8 @@ export enum EHuggingFaceEnvVariableNames {
   RUNAI_MODEL = "RUNAI_MODEL",
   HF_TOKEN = "HF_TOKEN",
   RUNAI_MODEL_NAME = "RUNAI_MODEL_NAME",
+  HF_HUB_OFFLINE = "HF_HUB_OFFLINE",
+  TRANSFORMERS_OFFLINE = "TRANSFORMERS_OFFLINE",
   HF_HOME = "HF_HOME",
   HOME = "HOME",
 }
@@ -25,6 +27,7 @@ export const HF_HOME_DEFAULT_PATH = "/tmp/huggingface";
 export const HOME_DEFAULT_PATH = "/tmp/home";
 
 export enum ENimEnvVariableNames {
+  NimServedModelName = "NIM_SERVED_MODEL_NAME",
   NimModelName = "NIM_MODEL_NAME",
   NimModelProfile = "NIM_MODEL_PROFILE",
   NgcApiKey = "NGC_API_KEY",

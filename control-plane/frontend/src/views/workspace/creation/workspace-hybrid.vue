@@ -81,7 +81,7 @@
           :default-opened="shouldOpenDataSourceSection"
           :policy-rules="policy?.rules?.storage"
           :policy-defaults="policy?.defaults?.storage"
-          :allowed-data-source-types="allowedDatasourceOptions"
+          :allowed-data-source-types="allowedDatasourceOptionsWithoutOci"
           :workload-storage="workspaceModel.spec.storage"
           :cluster-id="workspaceModel.clusterId"
           @load-section-templates="displayDataSourcesList"
@@ -110,7 +110,8 @@
       :entity="drawerDataEntity"
       :policy-details="policyViewDetails"
       :created-entity-id="recentlyCreatedEntityId"
-      :allowed-data-source-options="allowedDatasourceOptions"
+      :allowed-data-source-options="allowedDatasourceOptionsWithoutOci"
+      :apply-item-modifications-after-loaded="applyItemModificationsAfterLoaded"
       @close="closeDrawer"
       @select="handleSelection"
       @select-multiple="handleMultiSelection"
@@ -161,6 +162,8 @@ import {
   MIN_CLUSTER_VERSION_FOR_SEMI_PREEMPTIBILITY,
 } from "@/common/version.constant";
 import type { TDataSourceKinds } from "@/models/data-source.model";
+import { WorkloadCreationDrawerEntities, type IDrawerListItem } from "@/models/workload-creation-drawer-model";
+import { inferenceDataSourceRestrictionsUtil } from "@/utils/inference-data-source-restrictions.util/inference-data-source-restrictions.util";
 import type { IAssetsFilter } from "@/models/filter.model";
 import type { IUIGeneralSectionModel } from "@/components/section/general-section";
 import type { IWorkloadPriorityData } from "@/components/section/general-section/general-section.model";
@@ -187,6 +190,16 @@ import { useRoute } from "vue-router";
 import { orgUnitService } from "@/services/control-plane/org-unit.service/org-unit.service";
 import type { Project } from "@/swagger-models/org-unit-service-client";
 
+function applyItemModificationsAfterLoaded(
+  entity: WorkloadCreationDrawerEntities,
+  items: IDrawerListItem[],
+): IDrawerListItem[] {
+  if (entity === WorkloadCreationDrawerEntities.DataSource || entity === WorkloadCreationDrawerEntities.ModelStorage) {
+    return inferenceDataSourceRestrictionsUtil.applyUnsupportedWorkloadOciRestrictions(items, "Workspace");
+  }
+  return items;
+}
+
 const WorkspaceHybrid = defineComponent({
   name: "workspace-hybrid",
   components: {
@@ -211,6 +224,7 @@ const WorkspaceHybrid = defineComponent({
 
       EWorkloadFormType,
       submitting: false as boolean,
+      applyItemModificationsAfterLoaded: applyItemModificationsAfterLoaded,
 
       policy: undefined as UnifiedPolicyInfoPerReplicaType | undefined | null,
       policyViewDetails: {} as IPolicyViewDetails,
@@ -352,17 +366,27 @@ const WorkspaceHybrid = defineComponent({
     shouldOpenDataSourceSection(): boolean {
       return (
         !!this.$route.query.createdEntityId &&
-        [
-          AssetKind.HostPath,
-          AssetKind.Nfs,
-          AssetKind.Pvc,
-          AssetKind.Git,
-          AssetKind.S3,
-          AssetKind.ConfigMap,
-          AssetKind.SecretVolume,
-          AssetKind.DataVolume,
-        ].includes(this.$route.query.kind as TDataSourceKinds)
+        (
+          [
+            AssetKind.HostPath,
+            AssetKind.Nfs,
+            AssetKind.Pvc,
+            AssetKind.Git,
+            AssetKind.S3,
+            AssetKind.ConfigMap,
+            AssetKind.SecretVolume,
+            AssetKind.DataVolume,
+          ] as TDataSourceKinds[]
+        ).includes(this.$route.query.kind as TDataSourceKinds)
       );
+    },
+    allowedDatasourceOptionsWithoutOci(): Set<TDataSourceKinds> | undefined {
+      if (!this.allowedDatasourceOptions) {
+        return undefined;
+      }
+      const options = new Set(this.allowedDatasourceOptions);
+      options.delete(AssetKind.Oci);
+      return options;
     },
     drawerFilters(): IAssetsFilter {
       return {

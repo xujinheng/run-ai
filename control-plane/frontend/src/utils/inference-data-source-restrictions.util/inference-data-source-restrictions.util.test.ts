@@ -91,6 +91,25 @@ describe("inference-data-source-restrictions.util", () => {
         expect(result[0].disabled).toBeUndefined();
         expect(result[0].disabledInfo).toBeUndefined();
       });
+
+      it("should allow OCI in data source context without a 2.19 cluster version check", () => {
+        mockClusterStore.isClusterVersionSufficient.mockReturnValue(false);
+
+        const items: IDrawerListItem[] = [
+          {
+            id: "1",
+            name: "test-oci",
+            kind: AssetKind.Oci,
+            details: [],
+          },
+        ];
+
+        const result = inferenceDataSourceRestrictionsUtil.applyInferenceDataSourceRestrictions(items, clusterId, false);
+
+        expect(result[0].disabled).toBeUndefined();
+        expect(result[0].disabledInfo).toBeUndefined();
+        expect(mockClusterStore.isClusterVersionSufficient).not.toHaveBeenCalled();
+      });
     });
 
     describe("model store context restrictions", () => {
@@ -141,6 +160,71 @@ describe("inference-data-source-restrictions.util", () => {
         ];
 
         const result = inferenceDataSourceRestrictionsUtil.applyInferenceDataSourceRestrictions(items, clusterId, true);
+
+        expect(result[0].disabled).toBeUndefined();
+        expect(result[0].disabledInfo).toBeUndefined();
+      });
+
+      it("should allow OCI in model store context without a 2.19 cluster version check", () => {
+        mockClusterStore.isClusterVersionSufficient.mockReturnValue(false);
+
+        const items: IDrawerListItem[] = [
+          {
+            id: "1",
+            name: "test-oci",
+            kind: AssetKind.Oci,
+            details: [],
+          },
+        ];
+
+        const result = inferenceDataSourceRestrictionsUtil.applyInferenceDataSourceRestrictions(items, clusterId, true);
+
+        expect(result[0].disabled).toBeUndefined();
+        expect(result[0].disabledInfo).toBeUndefined();
+        expect(mockClusterStore.isClusterVersionSufficient).not.toHaveBeenCalled();
+      });
+    });
+
+    describe("distributed inference restrictions", () => {
+      it("should disable OCI for distributed inference", () => {
+        const items: IDrawerListItem[] = [
+          {
+            id: "1",
+            name: "test-oci",
+            kind: AssetKind.Oci,
+            details: [],
+          },
+        ];
+
+        const result = inferenceDataSourceRestrictionsUtil.applyInferenceDataSourceRestrictions(
+          items,
+          clusterId,
+          false,
+          true,
+        );
+
+        expect(result[0].disabled).toBe(true);
+        expect(result[0].disabledInfo).toBe(
+          "This setup cannot be selected because Inference workload does not support data sources of type OCI.",
+        );
+      });
+
+      it("should still allow PVC for distributed inference", () => {
+        const items: IDrawerListItem[] = [
+          {
+            id: "1",
+            name: "test-pvc",
+            kind: AssetKind.Pvc,
+            details: [],
+          },
+        ];
+
+        const result = inferenceDataSourceRestrictionsUtil.applyInferenceDataSourceRestrictions(
+          items,
+          clusterId,
+          false,
+          true,
+        );
 
         expect(result[0].disabled).toBeUndefined();
         expect(result[0].disabledInfo).toBeUndefined();
@@ -474,6 +558,33 @@ describe("inference-data-source-restrictions.util", () => {
         // Git should be allowed (not in model store context)
         expect(result[0].disabled).toBeUndefined();
       });
+    });
+  });
+
+  describe("applyUnsupportedWorkloadOciRestrictions", () => {
+    it("should disable OCI items with the workload-specific tooltip", () => {
+      const items: IDrawerListItem[] = [
+        {
+          id: "1",
+          name: "test-oci",
+          kind: AssetKind.Oci,
+          details: [],
+        },
+        {
+          id: "2",
+          name: "test-pvc",
+          kind: AssetKind.Pvc,
+          details: [],
+        },
+      ];
+
+      const result = inferenceDataSourceRestrictionsUtil.applyUnsupportedWorkloadOciRestrictions(items, "Workspace");
+
+      expect(result[0].disabled).toBe(true);
+      expect(result[0].disabledInfo).toBe(
+        "This setup cannot be selected because Workspace workload does not support data sources of type OCI.",
+      );
+      expect(result[1].disabled).toBeUndefined();
     });
   });
 });

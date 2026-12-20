@@ -89,7 +89,7 @@
 
             <hybrid-data-source-section
               :default-opened="shouldOpenDataSourceSection"
-              :allowed-data-source-types="allowedDatasourceOptions"
+              :allowed-data-source-types="allowedDatasourceOptionsWithoutOci"
               :workload-storage="templateModel.spec.storage"
               :cluster-id="templateModel.clusterId"
               @load-section-templates="displayDataSourcesList"
@@ -118,7 +118,8 @@
       :comply-to="baseDrawerFilters"
       :entity="drawerDataEntity"
       :created-entity-id="recentlyCreatedEntityId"
-      :allowed-data-source-options="allowedDatasourceOptions"
+      :allowed-data-source-options="allowedDatasourceOptionsWithoutOci"
+      :apply-item-modifications-after-loaded="applyItemModificationsAfterLoaded"
       @close="closeDrawer"
       @select="handleSelection"
       @select-multiple="handleMultiSelection"
@@ -173,6 +174,8 @@ import {
   MIN_CLUSTER_VERSION_FOR_SEMI_PREEMPTIBILITY,
 } from "@/common/version.constant";
 import type { TDataSourceKinds } from "@/models/data-source.model";
+import { WorkloadCreationDrawerEntities, type IDrawerListItem } from "@/models/workload-creation-drawer-model";
+import { inferenceDataSourceRestrictionsUtil } from "@/utils/inference-data-source-restrictions.util/inference-data-source-restrictions.util";
 import type { IUIGeneralSectionModel } from "@/components/section/general-section";
 import type { IWorkloadPriorityData } from "@/components/section/general-section/general-section.model";
 import type { IItemizedListItem } from "@/components/common/runai-itemized-list";
@@ -187,6 +190,16 @@ import type { PermittedScopes } from "@/swagger-models/authorization-client";
 import { Action } from "@/swagger-models/authorization-client";
 import { WORKLOAD_TEMPLATE_ROUTE_NAMES } from "@/router/workload-template.routes/workload-template.routes.names";
 import { WorkloadTemplateNameSection } from "@/components/workload-template/workload-template-name-section";
+
+function applyItemModificationsAfterLoaded(
+  entity: WorkloadCreationDrawerEntities,
+  items: IDrawerListItem[],
+): IDrawerListItem[] {
+  if (entity === WorkloadCreationDrawerEntities.DataSource || entity === WorkloadCreationDrawerEntities.ModelStorage) {
+    return inferenceDataSourceRestrictionsUtil.applyUnsupportedWorkloadOciRestrictions(items, "Training");
+  }
+  return items;
+}
 
 const TemplateTrainingHybrid = defineComponent({
   name: "template-training-hybrid",
@@ -211,6 +224,7 @@ const TemplateTrainingHybrid = defineComponent({
 
       EWorkloadFormType,
       submitting: false as boolean,
+      applyItemModificationsAfterLoaded: applyItemModificationsAfterLoaded,
       isEditMode: false as boolean,
       originalName: "" as string,
 
@@ -362,17 +376,27 @@ const TemplateTrainingHybrid = defineComponent({
     shouldOpenDataSourceSection(): boolean {
       return (
         !!this.$route.query.createdEntityId &&
-        [
-          AssetKind.HostPath,
-          AssetKind.Nfs,
-          AssetKind.Pvc,
-          AssetKind.Git,
-          AssetKind.S3,
-          AssetKind.ConfigMap,
-          AssetKind.SecretVolume,
-          AssetKind.DataVolume,
-        ].includes(this.$route.query.kind as TDataSourceKinds)
+        (
+          [
+            AssetKind.HostPath,
+            AssetKind.Nfs,
+            AssetKind.Pvc,
+            AssetKind.Git,
+            AssetKind.S3,
+            AssetKind.ConfigMap,
+            AssetKind.SecretVolume,
+            AssetKind.DataVolume,
+          ] as TDataSourceKinds[]
+        ).includes(this.$route.query.kind as TDataSourceKinds)
       );
+    },
+    allowedDatasourceOptionsWithoutOci(): Set<TDataSourceKinds> | undefined {
+      if (!this.allowedDatasourceOptions) {
+        return undefined;
+      }
+      const options = new Set(this.allowedDatasourceOptions);
+      options.delete(AssetKind.Oci);
+      return options;
     },
     generalSectionModel(): IUIGeneralSectionModel {
       return {

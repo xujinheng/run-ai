@@ -112,6 +112,16 @@
           :policy-rules="policyRules?.s3?.attributes"
           :disable="!tab.removeable || sectionDisabled"
         />
+        <oci-instance-section
+          v-else-if="tab.label === AssetKind.Oci && ociInstancesMapById[tab.id]"
+          :key="ociInstancesMapById[tab.id]?.id"
+          :model-value="ociInstancesMapById[tab.id]"
+          :secrets="ociSecrets"
+          @update:model-value="updateOci"
+          :policy-rules="policyRules?.oci?.attributes"
+          :disable="!tab.removeable || sectionDisabled"
+          :disable-info="disableFields?.oci"
+        />
 
         <git-instance-section
           v-else-if="tab.label === AssetKind.Git && gitInstancesMapById[tab.id]"
@@ -218,6 +228,7 @@ import { GitInstanceSection } from "@/components/workload-creation/hybrid-data-s
 import { VolumeInstanceSection } from "./volume-instance-section";
 import { SecretVolumeInstanceSection } from "./secret-volume-instance-section";
 import { ConfigMapInstanceSection } from "./config-map-instance-section";
+import { OciInstanceSection } from "./oci-instance-section";
 import { RunaiSvgIcon } from "@/components/common/runai-svg-icon";
 import { RunaiTab, RunaiTabPanels, RunaiTabPanel, type ITab } from "@/components/common/runai-tab";
 import { DataSourceDropdown } from "@/components/data-source/data-source-dropdown";
@@ -234,6 +245,7 @@ import {
   type IUINfsInstance,
   type IUIPvcInstance,
   type IUIS3Instance,
+  type IUIOciInstance,
   type IUISecretVolumeInstance,
   type IUIStorageFields,
   type IUIEmptyDirInstance,
@@ -281,6 +293,7 @@ export default defineComponent({
     HybridSectionWrapper,
     NfsInstanceSection,
     S3InstanceSection,
+    OciInstanceSection,
     PvcInstanceSection,
     HostPathInstanceSection,
     GitInstanceSection,
@@ -322,7 +335,8 @@ export default defineComponent({
     allowedDataSourceTypes: {
       type: Object as PropType<Set<TUIDataSourceInstancesKinds>>,
       required: false,
-      default: () => new Set([AssetKind.Nfs, AssetKind.HostPath, AssetKind.S3, AssetKind.Git, UI_VOLUME_KIND]),
+      default: () =>
+        new Set([AssetKind.Nfs, AssetKind.HostPath, AssetKind.S3, AssetKind.Oci, AssetKind.Git, UI_VOLUME_KIND]),
     },
     clusterId: {
       type: String as PropType<string>,
@@ -370,6 +384,7 @@ export default defineComponent({
       assetKindToCmpMap: {
         [AssetKind.Nfs]: NfsInstanceSection,
         [AssetKind.S3]: S3InstanceSection,
+        [AssetKind.Oci]: OciInstanceSection,
         [AssetKind.HostPath]: HostPathInstanceSection,
         [AssetKind.Git]: GitInstanceSection,
         [AssetKind.SecretVolume]: SecretVolumeInstanceSection,
@@ -381,6 +396,7 @@ export default defineComponent({
       assetKindToLabelMap: {
         [AssetKind.Nfs]: "NFS",
         [AssetKind.S3]: "S3",
+        [AssetKind.Oci]: "OCI",
         [AssetKind.HostPath]: "Host path",
         [AssetKind.Git]: "Git",
         [AssetKind.SecretVolume]: "Secret",
@@ -443,6 +459,17 @@ export default defineComponent({
             return acc;
           },
           {} as Record<string, IUIHostPathInstance>,
+        ) || {}
+      );
+    },
+    ociInstancesMapById(): Record<string, IUIOciInstance> {
+      return (
+        this.workloadStorage.oci?.reduce(
+          (acc, ds) => {
+            acc[ds.id] = ds;
+            return acc;
+          },
+          {} as Record<string, IUIOciInstance>,
         ) || {}
       );
     },
@@ -544,6 +571,9 @@ export default defineComponent({
     s3Secrets(): string[] {
       return this.secrets.filter((secret) => secret.type === SecretType.AccessKey).map((secret) => secret.name);
     },
+    ociSecrets(): string[] {
+      return this.secrets.filter((secret) => secret.type === SecretType.DockerRegistry).map((secret) => secret.name);
+    },
     gitSecrets(): SecretListInfo[] {
       const filterCB = (s: SecretListInfo) =>
         s.type === SecretType.Password || (this.supportsGenericSecretsForGit && s.type === SecretType.Generic);
@@ -563,6 +593,7 @@ export default defineComponent({
         AssetKind.Nfs,
         AssetKind.HostPath,
         AssetKind.S3,
+        AssetKind.Oci,
         AssetKind.Git,
       ];
 
@@ -710,6 +741,7 @@ export default defineComponent({
         | IUINfsInstance
         | IUIHostPathInstance
         | IUIS3Instance
+        | IUIOciInstance
         | IUIGitInstance
         | IUISecretVolumeInstance
         | IUIConfigMapInstance
@@ -720,6 +752,8 @@ export default defineComponent({
           return !this.policyRules?.nfs?.instances?.locked?.includes(ds.name || "");
         case AssetKind.HostPath:
           return !this.policyRules?.hostPath?.instances?.locked?.includes(ds.name || "");
+        case AssetKind.Oci:
+          return !this.policyRules?.oci?.instances?.locked?.includes(ds.name || "");
         case AssetKind.S3:
           return !this.policyRules?.s3?.instances?.locked?.includes(ds.name || "");
         case AssetKind.Git:
@@ -744,6 +778,7 @@ export default defineComponent({
       ds:
         | IUINfsInstance
         | IUIS3Instance
+        | IUIOciInstance
         | IUIPvcInstance
         | IUIHostPathInstance
         | IUIGitInstance
@@ -756,6 +791,8 @@ export default defineComponent({
           return this.isInvalidNfs(ds);
         case AssetKind.HostPath:
           return this.isInvalidHostPath(ds);
+        case AssetKind.Oci:
+          return this.isInvalidOci(ds);
         case AssetKind.S3:
           return this.isInvalidS3(ds);
         case AssetKind.Git:
@@ -785,6 +822,10 @@ export default defineComponent({
       const validPath: boolean = isNotEmpty(ds.path || "") && isValidDirectoryPath(ds.path || "");
       const validMountPath: boolean = isNotEmpty(ds.mountPath || "") && isValidDirectoryPath(ds.mountPath || "");
       return !validPath || !validMountPath;
+    },
+    isInvalidOci(ds: IUIOciInstance): boolean {
+      const validReference: boolean = isNotEmpty(ds.reference || "");
+      return !validReference || this.isInvalidContainerPath(ds);
     },
     isInvalidS3(ds: IUIS3Instance): boolean {
       const validBucket: boolean = isNotEmpty(ds.bucket || "");
@@ -824,6 +865,7 @@ export default defineComponent({
       ds:
         | IUINfsInstance
         | IUIS3Instance
+        | IUIOciInstance
         | IUIPvcInstance
         | IUIHostPathInstance
         | IUIGitInstance
@@ -852,6 +894,12 @@ export default defineComponent({
       this.$emit("update", {
         ...this.workloadStorage,
         hostPath: this.workloadStorage.hostPath?.map((ds) => (ds.id === data.id ? data : ds)),
+      });
+    },
+    updateOci(data: IUIOciInstance) {
+      this.$emit("update", {
+        ...this.workloadStorage,
+        oci: this.workloadStorage.oci?.map((ds) => (ds.id === data.id ? data : ds)),
       });
     },
     updateS3(data: IUIS3Instance) {
@@ -981,6 +1029,15 @@ export default defineComponent({
         }
         return s3;
       });
+      const clearedOci = this.workloadStorage.oci?.map((oci) => {
+        if (oci.imagePullSecret && !this.ociSecrets.includes(oci.imagePullSecret)) {
+          return {
+            ...oci,
+            imagePullSecret: undefined,
+          };
+        }
+        return oci;
+      });
       const clearedGit = this.workloadStorage.git?.map((git) => {
         if (git.secretRef?.name && !this.gitSecrets.find((s) => s.name === git.secretRef?.name)) {
           return {
@@ -994,6 +1051,7 @@ export default defineComponent({
       this.$emit("update", {
         ...this.workloadStorage,
         s3: clearedS3,
+        oci: clearedOci,
         git: clearedGit,
       });
     },

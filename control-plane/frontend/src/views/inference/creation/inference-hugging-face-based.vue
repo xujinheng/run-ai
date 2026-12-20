@@ -278,6 +278,7 @@ const InferenceHuggingFaceBased = defineComponent({
             AssetKind.Pvc,
             AssetKind.Git,
             AssetKind.S3,
+            AssetKind.Oci,
             AssetKind.ConfigMap,
             AssetKind.SecretVolume,
             AssetKind.DataVolume,
@@ -419,24 +420,24 @@ const InferenceHuggingFaceBased = defineComponent({
         workloadHybridUtil.getRelevantStorageFields(base);
     },
     async onSubmit(submitType: string): Promise<void> {
-      this.inference = inferenceWorkloadUtil.adjustHFWorkloadProperties(this.inference);
+      const adjustedInference = inferenceWorkloadUtil.adjustHFWorkloadProperties(deepCopy(this.inference));
       if (submitType === submitOptions.submit.value) {
-        await this.submitInference();
+        await this.submitInference(adjustedInference);
       } else {
-        await this.continueWithAdvancedSetup();
+        await this.continueWithAdvancedSetup(adjustedInference);
       }
     },
-    async continueWithAdvancedSetup(): Promise<void> {
-      this.saveFormState();
-      this.inferenceStore.setPresetFormModel(deepCopy(this.inference));
+    async continueWithAdvancedSetup(adjustedInference: IUISuperWorkloadCreationRequest): Promise<void> {
+      this.saveFormState(adjustedInference);
+      this.inferenceStore.setPresetFormModel(adjustedInference);
       this.$router.push({
         name: INFERENCE_ROUTE_NAMES.INFERENCE_FLAT_HYBRID,
       });
     },
-    async submitInference(): Promise<void> {
+    async submitInference(adjustedInference?: IUISuperWorkloadCreationRequest): Promise<void> {
       try {
         this.submitting = true;
-        const inferenceModelCopy = deepCopy(this.inference);
+        const inferenceModelCopy = adjustedInference ?? deepCopy(this.inference);
         inferenceModelCopy.spec = policyUtil.cleanupFlatItemizeBeforeSubmission(inferenceModelCopy.spec, this.policy);
         const workloadCreationRequest: WorkspaceCreationRequest =
           inferenceWorkloadUtil.prepareInferenceFlatRequest(inferenceModelCopy);
@@ -516,7 +517,7 @@ const InferenceHuggingFaceBased = defineComponent({
       this.saveFormState();
       this.onCreateNewSetup(type, { workloadType: EWorkloadFormType.Inference });
     },
-    saveFormState(): void {
+    saveFormState(workloadModel?: IUISuperWorkloadCreationRequest): void {
       const formState: THybridFormState = {
         projectInfo: this.projectInfo,
         projectNodePoolsResources: this.projectNodePoolsResources,
@@ -524,7 +525,7 @@ const InferenceHuggingFaceBased = defineComponent({
         policy: this.policy,
         policyViewDetails: this.policyViewDetails,
         selectedProjectNodeTypes: this.selectedProjectNodeTypes,
-        workloadModel: this.inference,
+        workloadModel: workloadModel ?? this.inference,
       };
       this.inferenceStore.setFlatFormState(deepCopy(formState));
 

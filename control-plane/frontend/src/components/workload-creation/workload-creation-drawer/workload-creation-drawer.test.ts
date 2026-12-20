@@ -4,7 +4,7 @@
  */
 
 import type { VueWrapper } from "@vue/test-utils";
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import WorkloadCreationDrawer from "./workload-creation-drawer.vue";
 import { WorkloadCreationDrawerEntities, ExtendedSections } from "@/models/workload-creation-drawer-model";
 import { describe, expect, it, afterEach, vi, afterAll, beforeEach } from "vitest";
@@ -15,6 +15,7 @@ import { createTestingPinia } from "@pinia/testing";
 import { computeResourceService } from "@/services/control-plane/compute-resource.service/compute-resource.service";
 import { workloadCreationDrawerMock } from "./workload-creation-drawer.mock";
 import { dataSourceService } from "@/services/control-plane/data-source.service/data-source.service";
+import { DATA_SOURCES_TYPES_TO_NAMES, type TDataSourceKinds } from "@/models/data-source.model";
 import { AssetKind } from "@/swagger-models/assets-service-client";
 
 vi.mock("@/services/control-plane/compute-resource.service/compute-resource.service");
@@ -88,6 +89,46 @@ describe("workload-creation-drawer.vue", () => {
     expect(wrapper.vm.loadedItems[WorkloadCreationDrawerEntities.Compute]).toEqual(
       workloadCreationDrawerMock.computesItems,
     );
+  });
+
+  it("keeps loaded OCI items and does not auto-select a newly created OCI item", async () => {
+    const ociItem = { id: "oci-1", name: "model", kind: AssetKind.Oci };
+    dataListSpy.mockResolvedValueOnce([
+      workloadCreationDrawerMock.dataSourceList[0],
+      {
+        meta: { ...workloadCreationDrawerMock.dataSourceList[0].meta, ...ociItem },
+        spec: { oci: { reference: "registry/model:v1", path: "/models" } },
+      },
+    ]);
+    await wrapper.setProps({
+      entity: WorkloadCreationDrawerEntities.ModelStorage,
+      createdEntityId: ociItem.id,
+    });
+    await flushPromises();
+
+    const loadedKinds = wrapper.vm.loadedItems[WorkloadCreationDrawerEntities.ModelStorage].map((item) => item.kind);
+    expect(loadedKinds.includes(AssetKind.Oci)).toBe(true);
+  });
+
+  it("maps allowedDataSourceOptions to creation option labels", async () => {
+    await wrapper.setProps({
+      entity: WorkloadCreationDrawerEntities.DataSource,
+      allowedDataSourceOptions: new Set<TDataSourceKinds>([AssetKind.Pvc, AssetKind.Oci]),
+    });
+
+    expect(wrapper.vm.allowedCreationDsOptions).toEqual([
+      DATA_SOURCES_TYPES_TO_NAMES.PVC,
+      DATA_SOURCES_TYPES_TO_NAMES.OCI,
+    ]);
+  });
+
+  it("returns undefined allowedCreationDsOptions when allowedDataSourceOptions is undefined", async () => {
+    await wrapper.setProps({
+      entity: WorkloadCreationDrawerEntities.DataSource,
+      allowedDataSourceOptions: undefined,
+    });
+
+    expect(wrapper.vm.allowedCreationDsOptions).toBeUndefined();
   });
 
   it("handles selection correctly", async () => {

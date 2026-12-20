@@ -164,6 +164,7 @@ import {
   type PVCUpdateRequest,
   type HostPathUpdateRequest,
   type S3UpdateRequest,
+  type OciUpdateRequest,
   type GitCreationRequest,
   type HostPathCreationRequest,
   type NFSCreationRequest,
@@ -224,6 +225,7 @@ import { dataSourceService } from "@/services/control-plane/data-source.service/
 const DSRoutes = {
   [AssetKind.Nfs]: DATA_SOURCE_ROUTE_NAMES.DATA_SOURCE_NFS_NEW,
   [AssetKind.S3]: DATA_SOURCE_ROUTE_NAMES.DATA_SOURCE_S3_NEW,
+  [AssetKind.Oci]: DATA_SOURCE_ROUTE_NAMES.DATA_SOURCE_OCI_NEW,
   [AssetKind.Git]: DATA_SOURCE_ROUTE_NAMES.DATA_SOURCE_GIT_NEW,
   [AssetKind.Pvc]: DATA_SOURCE_ROUTE_NAMES.DATA_SOURCE_PVC_NEW,
   [AssetKind.HostPath]: DATA_SOURCE_ROUTE_NAMES.DATA_SOURCE_HOST_PATH_NEW,
@@ -237,6 +239,7 @@ export type TDataSourceCreationRequests =
   | PVCUpdateRequest
   | HostPathUpdateRequest
   | S3UpdateRequest
+  | OciUpdateRequest
   | ConfigMapCreationRequest;
 
 export default defineComponent({
@@ -343,6 +346,7 @@ export default defineComponent({
           ResourceType.PvcAssets,
           ResourceType.CmVolumeAssets,
           ResourceType.S3Assets,
+          ResourceType.OciAssets,
           ResourceType.NfsAssets,
           ResourceType.GitAssets,
           ResourceType.SecretVolumeAssets,
@@ -533,6 +537,8 @@ export default defineComponent({
         }
         case "s3":
           return this.dataSourceStore.updateS3(selectedDsId, dataSourceToUpdate as S3CreationRequest);
+        case "oci":
+          return this.dataSourceStore.updateOci(selectedDsId, dataSourceToUpdate as OciUpdateRequest);
         case "config-map": {
           const configMapToUpdate: ConfigMapUpdateRequest = {
             meta: dataSourceToUpdate.meta,

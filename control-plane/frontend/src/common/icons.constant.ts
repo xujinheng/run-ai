@@ -56,6 +56,7 @@ export const allWorkloadsIconsMap: Record<string, string> = {
 
 export enum DATA_SOURCE_ICONS_NAMES {
   s3 = "s3",
+  oci = "oci",
   git = "git",
   nfs = "nfs",
   hostPath = "hostpath",

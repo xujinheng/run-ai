@@ -8,6 +8,7 @@ import { createTestingPinia } from "@pinia/testing";
 import { Quasar } from "quasar";
 import { describe, expect, it, vi } from "vitest";
 import { AssetKind } from "@/swagger-models/assets-service-client";
+import { ResourceType } from "@/swagger-models/authorization-client";
 import type { TUIDataSourceInstancesKinds } from "@/models/data-source.model";
 import DataSourceDropdown from "./data-source-dropdown.vue";
 
@@ -39,5 +40,17 @@ describe("data-source-dropdown", () => {
     const wrapper = mountDropdown(new Set<TUIDataSourceInstancesKinds>([AssetKind.Nfs]));
 
     expect(wrapper.vm.options.map((option) => option.id)).toEqual([AssetKind.Nfs]);
+  });
+
+  it("includes OCI in allOptions gated by OciAssets create permission", () => {
+    const wrapper = mountDropdown();
+    const ociOption = wrapper.vm.allOptions.find((option) => option.id === AssetKind.Oci);
+
+    expect(ociOption).toEqual(
+      expect.objectContaining({
+        id: AssetKind.Oci,
+      }),
+    );
+    expect(ociOption?.disable).toBe(wrapper.vm.isOptionDisabled(ResourceType.OciAssets));
   });
 });

@@ -135,6 +135,7 @@ export default defineComponent({
         this.complianceData?.kind === AssetKind.Git ||
         this.complianceData?.kind === AssetKind.Nfs ||
         this.complianceData?.kind === AssetKind.S3 ||
+        this.complianceData?.kind === AssetKind.Oci ||
         this.complianceData?.kind === AssetKind.Pvc ||
         this.complianceData?.kind === AssetKind.SecretVolume
       );

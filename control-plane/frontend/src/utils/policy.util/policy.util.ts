@@ -443,6 +443,10 @@ function cleanupStorageLockedItems(
     storage.s3 = cleanupLockedItems(storage.s3 || [], "name", policy?.rules?.storage?.s3?.instances?.locked || []);
   }
 
+  if (storage.oci) {
+    storage.oci = cleanupLockedItems(storage.oci || [], "name", policy?.rules?.storage?.oci?.instances?.locked || []);
+  }
+
   if (storage.hostPath) {
     storage.hostPath = cleanupLockedItems(
       storage.hostPath || [],

@@ -13,6 +13,7 @@ import type {
 } from "@/models/workload.model";
 import {
   DistributedFramework,
+  ImagePullPolicy,
   InternalConnectionType,
   ServingPortAccessAuthorizationTypeEnum,
   ToolType,
@@ -292,6 +293,45 @@ describe("workload-hybrid.util", () => {
       const result = workloadHybridUtil._getCleanedStorageFieldsFromUI(storage);
 
       expect(result?.pvc?.[0]).not.toHaveProperty("name");
+    });
+
+    it("strips UI-only fields from OCI storage and keeps the API fields", () => {
+      const storage = {
+        oci: [
+          {
+            id: "oci-1",
+            type: "oci",
+            createdAt: 123,
+            name: "phi4-oci",
+            exclude: false,
+            reference: "nvcr.io/nim/microsoft/phi-4:latest",
+            path: "/models/phi4",
+            pullPolicy: ImagePullPolicy.IfNotPresent,
+            imagePullSecret: "ngc-secret",
+          },
+        ],
+      } as IUIStorageFields;
+
+      expect(workloadHybridUtil._getCleanedStorageFieldsFromUI(storage)).toEqual({
+        oci: [
+          {
+            name: "phi4-oci",
+            exclude: false,
+            reference: "nvcr.io/nim/microsoft/phi-4:latest",
+            path: "/models/phi4",
+            pullPolicy: ImagePullPolicy.IfNotPresent,
+            imagePullSecret: "ngc-secret",
+          },
+        ],
+      });
+    });
+
+    it("returns undefined when OCI storage is an empty array", () => {
+      const storage = {
+        oci: [],
+      } as IUIStorageFields;
+
+      expect(workloadHybridUtil._getCleanedStorageFieldsFromUI(storage)).toBeUndefined();
     });
   });
 

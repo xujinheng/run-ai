@@ -25,6 +25,7 @@ export const dataSourceRoutes: RunaiRouteRecord = {
         resourceType: [
           ResourceType.NfsAssets,
           ResourceType.S3Assets,
+          ResourceType.OciAssets,
           ResourceType.GitAssets,
           ResourceType.PvcAssets,
           ResourceType.HostPathAssets,
@@ -66,6 +67,27 @@ export const dataSourceRoutes: RunaiRouteRecord = {
         fullWidth: true,
         requestToLeave: true,
         resourceType: ResourceType.S3Assets,
+        minPermittedActions: [Action.Create, Action.Update],
+        requiresAuth: true,
+        parentSubject: EMenuSubjectNames.WORKLOADS_MANAGER,
+      },
+      beforeEnter: (to, from) => {
+        if (from.meta.supportBack) {
+          to.meta.backPageName = DATA_SOURCE_ROUTE_NAMES.DATA_SOURCE_INDEX;
+          return;
+        }
+        to.meta.backPageName = (from.name as string) || DATA_SOURCE_ROUTE_NAMES.DATA_SOURCE_INDEX;
+      },
+    },
+    {
+      path: "oci/new",
+      name: DATA_SOURCE_ROUTE_NAMES.DATA_SOURCE_OCI_NEW,
+      component: () => import("@/views/data-source/oci/oci-new.vue"),
+      meta: {
+        pageTitle: "New data source",
+        fullWidth: true,
+        requestToLeave: true,
+        resourceType: ResourceType.OciAssets,
         minPermittedActions: [Action.Create, Action.Update],
         requiresAuth: true,
         parentSubject: EMenuSubjectNames.WORKLOADS_MANAGER,

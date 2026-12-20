@@ -84,7 +84,7 @@
           @load-section-templates="displayDataSourcesList"
           @update="updateModelStorage"
           :secrets="secrets"
-          :allowed-data-source-types="allowedDatasourceOptions"
+          :allowed-data-source-types="allowedDatasourceOptionsWithoutOci"
           :policy-rules="policy?.rules?.storage"
           :policy-defaults="policy?.defaults?.storage"
           :cluster-id="trainingModel.clusterId"
@@ -112,7 +112,8 @@
       :entity="drawerDataEntity"
       :policy-details="policyViewDetails"
       :created-entity-id="recentlyCreatedEntityId"
-      :allowed-data-source-options="allowedDatasourceOptions"
+      :allowed-data-source-options="allowedDatasourceOptionsWithoutOci"
+      :apply-item-modifications-after-loaded="applyItemModificationsAfterLoaded"
       @close="closeDrawer"
       @select="handleSelection"
       @select-multiple="handleMultiSelection"
@@ -170,6 +171,8 @@ import {
   MIN_CLUSTER_VERSION_FOR_SEMI_PREEMPTIBILITY,
 } from "@/common/version.constant";
 import type { TDataSourceKinds } from "@/models/data-source.model";
+import { WorkloadCreationDrawerEntities, type IDrawerListItem } from "@/models/workload-creation-drawer-model";
+import { inferenceDataSourceRestrictionsUtil } from "@/utils/inference-data-source-restrictions.util/inference-data-source-restrictions.util";
 import type { IAssetsFilter } from "@/models/filter.model";
 import type { IUIGeneralSectionModel } from "@/components/section/general-section";
 import type { IItemizedListItem } from "@/components/common/runai-itemized-list";
@@ -188,6 +191,16 @@ import { orgUnitService } from "@/services/control-plane/org-unit.service/org-un
 import { workloadService } from "@/services/cluster/workload.service/workload.service";
 import type { Project } from "@/swagger-models/org-unit-service-client";
 import type { IWorkloadPriorityData } from "@/components/section/general-section/general-section.model";
+
+function applyItemModificationsAfterLoaded(
+  entity: WorkloadCreationDrawerEntities,
+  items: IDrawerListItem[],
+): IDrawerListItem[] {
+  if (entity === WorkloadCreationDrawerEntities.DataSource || entity === WorkloadCreationDrawerEntities.ModelStorage) {
+    return inferenceDataSourceRestrictionsUtil.applyUnsupportedWorkloadOciRestrictions(items, "Training");
+  }
+  return items;
+}
 
 const TrainingHybrid = defineComponent({
   name: "training-hybrid",
@@ -212,6 +225,7 @@ const TrainingHybrid = defineComponent({
       settingStore: useSettingStore(),
       EWorkloadFormType,
       submitting: false as boolean,
+      applyItemModificationsAfterLoaded: applyItemModificationsAfterLoaded,
 
       policy: undefined as UnifiedPolicyInfoPerReplicaType | undefined | null,
       policyViewDetails: {} as IPolicyViewDetails,
@@ -353,17 +367,27 @@ const TrainingHybrid = defineComponent({
     shouldOpenDataSourceSection(): boolean {
       return (
         !!this.$route.query.createdEntityId &&
-        [
-          AssetKind.HostPath,
-          AssetKind.Nfs,
-          AssetKind.Pvc,
-          AssetKind.Git,
-          AssetKind.S3,
-          AssetKind.ConfigMap,
-          AssetKind.SecretVolume,
-          AssetKind.DataVolume,
-        ].includes(this.$route.query.kind as TDataSourceKinds)
+        (
+          [
+            AssetKind.HostPath,
+            AssetKind.Nfs,
+            AssetKind.Pvc,
+            AssetKind.Git,
+            AssetKind.S3,
+            AssetKind.ConfigMap,
+            AssetKind.SecretVolume,
+            AssetKind.DataVolume,
+          ] as TDataSourceKinds[]
+        ).includes(this.$route.query.kind as TDataSourceKinds)
       );
+    },
+    allowedDatasourceOptionsWithoutOci(): Set<TDataSourceKinds> | undefined {
+      if (!this.allowedDatasourceOptions) {
+        return undefined;
+      }
+      const options = new Set(this.allowedDatasourceOptions);
+      options.delete(AssetKind.Oci);
+      return options;
     },
     drawerFilters(): IAssetsFilter {
       return {
