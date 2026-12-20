@@ -1,0 +1,8 @@
+image: my-llm:latest
+servingPort:
+  container: 8080
+  authorizationType: public
+storage:
+  oci:
+    - reference: harbor.example.com/models/phi-4:latest
+      path: /models/phi-4

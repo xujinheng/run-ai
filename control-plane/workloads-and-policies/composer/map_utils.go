@@ -23,6 +23,7 @@ type mapValue interface {
 		workloadsApi.S3Instance |
 		workloadsApi.ConfigMapInstance |
 		workloadsApi.EmptyDirInstance |
+		workloadsApi.OciInstance |
 		workloadsApi.DataVolumeInstance |
 		workloadsApi.SecretInstance |
 		workloadsApi.Toleration |

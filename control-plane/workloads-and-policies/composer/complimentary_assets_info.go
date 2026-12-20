@@ -26,6 +26,7 @@ const (
 	AssetKind_PVC           = "pvc"
 	AssetKind_GIT           = "git"
 	AssetKind_S3            = "s3"
+	AssetKind_OCI           = "oci"
 	AssetKind_CONFIG_MAP    = "config-map"
 	AssetKind_SECRET_VOLUME = "secret-volume"
 )

@@ -11,7 +11,7 @@ import (
 	assetsApi "github.com/dsx-ai-factory/run-ai/runai-clients/assets-service-client/generated"
 )
 
-var workloadStorageCracker = jsonutils.NewJsonCracker(workloadApi.WorkspaceSpecSpecAllOfStorage{})
+var workloadStorageCracker = jsonutils.NewJsonCracker(workloadApi.SupersetSpecAllOfStorage{})
 var datasourcesListCracker = jsonutils.NewJsonCracker(assetsApi.DatasourceListResponseAssetSpec{})
 
 const (
@@ -20,6 +20,7 @@ const (
 	AssetKind_PVC           = "pvc"
 	AssetKind_GIT           = "git"
 	AssetKind_S3            = "s3"
+	AssetKind_OCI           = "oci"
 	AssetKind_CONFIG_MAP    = "config-map"
 	AssetKind_SECRET_VOLUME = "secret-volume"
 )
@@ -31,6 +32,7 @@ var MapAssetKindToWorkloadSpec = map[string]string{
 	AssetKind_NFS:           workloadStorageCracker.NameOf(&workloadStorageCracker.Struct().Nfs),
 	AssetKind_PVC:           workloadStorageCracker.NameOf(&workloadStorageCracker.Struct().Pvc),
 	AssetKind_S3:            workloadStorageCracker.NameOf(&workloadStorageCracker.Struct().S3),
+	AssetKind_OCI:           workloadStorageCracker.NameOf(&workloadStorageCracker.Struct().Oci),
 	AssetKind_GIT:           workloadStorageCracker.NameOf(&workloadStorageCracker.Struct().Git),
 	AssetKind_CONFIG_MAP:    workloadStorageCracker.NameOf(&workloadStorageCracker.Struct().ConfigMapVolume),
 	AssetKind_SECRET_VOLUME: workloadStorageCracker.NameOf(&workloadStorageCracker.Struct().SecretVolume),
@@ -43,6 +45,7 @@ var MapAssetKindToDatasourcesList = map[string]string{
 	AssetKind_NFS:           datasourcesListCracker.NameOf(&datasourcesListCracker.Struct().Nfs),
 	AssetKind_PVC:           datasourcesListCracker.NameOf(&datasourcesListCracker.Struct().Pvc),
 	AssetKind_S3:            datasourcesListCracker.NameOf(&datasourcesListCracker.Struct().S3),
+	AssetKind_OCI:           "oci",
 	AssetKind_GIT:           datasourcesListCracker.NameOf(&datasourcesListCracker.Struct().Git),
 	AssetKind_CONFIG_MAP:    datasourcesListCracker.NameOf(&datasourcesListCracker.Struct().ConfigMap),
 	AssetKind_SECRET_VOLUME: datasourcesListCracker.NameOf(&datasourcesListCracker.Struct().Secret),

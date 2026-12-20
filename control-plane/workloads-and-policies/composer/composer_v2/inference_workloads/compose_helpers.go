@@ -173,6 +173,7 @@ func (itc *InferenceToKnativeComposer) processStorageFields(
 		container := &podSpec.Containers[0]
 		volumesAndMounts := composer.VolumesAndMounts{Config: &target.Config}
 		var mountPropagation workloadsApi.HostPathMountPropagation
+		var ociPullSecrets []string
 
 		runner := &composer.StepRunner{}
 		runner.Batch(
@@ -181,6 +182,8 @@ func (itc *InferenceToKnativeComposer) processStorageFields(
 			itc.fc.ComposeNfs(itemizedPrefix(itemized.NfsPrefix), src.Nfs, &volumesAndMounts, composer.MapNfsToK8sVol, nil),
 			itc.fc.ComposeConfigMap(itemizedPrefix(itemized.ConfigMapPrefix), src.ConfigMapVolume, &volumesAndMounts, composer.MapConfigMapToK8sVol, nil),
 			itc.fc.ComposeEmptyDir(itemizedPrefix(itemized.EmptyDirPrefix), src.EmptyDirVolume, &volumesAndMounts, composer.MapEmptyDirToK8sVol, nil),
+			itc.fc.ComposeOci(itemizedPrefix(itemized.OciPrefix), src.Oci, &volumesAndMounts, composer.MapOciToK8sVol, nil, &ociPullSecrets),
+			itc.fc.ComposeOciPullSecrets(&ociPullSecrets, &podSpec.ImagePullSecrets, composer.MergeImagePullSecrets, nil),
 			itc.fc.ComposeLargeShm(largeShmRequest, &volumesAndMounts, composer.MapEmptyDirToK8sVol, nil),
 			itc.fc.ComposeSecretVolume(itemizedPrefix(itemized.SecretStoragePrefix), src.SecretVolume, &volumesAndMounts, composer.MapSecretToK8sVol, nil),
 		)

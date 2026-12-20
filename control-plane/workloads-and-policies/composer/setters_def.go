@@ -42,6 +42,7 @@ type FnMapToPvcSetter func(map[string]*workloadsApi.PvcInstance, any, any) *work
 type FnS3Setter func(*S3Info, any, any) *workloadsApi.Error
 type FnMapToConfigMapSetter func(map[string]*workloadsApi.ConfigMapInstance, any, any) *workloadsApi.Error
 type FnMapToEmptyDirSetter func(map[string]*workloadsApi.EmptyDirInstance, any, any) *workloadsApi.Error
+type FnMapToOciSetter func(map[string]*workloadsApi.OciInstance, any, any) *workloadsApi.Error
 type FnMapToDataVolumeSetter func(map[string]*workloadsApi.DataVolumeInstance, any, any) *workloadsApi.Error
 type FnMapToSecretVolumeSetter func(map[string]*workloadsApi.SecretInstance, any, any) *workloadsApi.Error
 type FnMapToTolerationSetter func(map[string]*workloadsApi.Toleration, any, any) *workloadsApi.Error

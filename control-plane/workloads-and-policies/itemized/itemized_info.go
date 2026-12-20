@@ -32,6 +32,7 @@ const (
 	NfsPrefix                  = "nfs"
 	GitPrefix                  = "git"
 	S3Prefix                   = "s3"
+	OciPrefix                  = "oci"
 	ConfigMapPrefix            = "config-map"
 	SecretStoragePrefix        = "secret"
 	EmptyDirPrefix             = "empty-dir"
@@ -112,6 +113,7 @@ var itemizedFields = map[string]ItemizedFieldsInfo{
 	convutils.DotUs(storageSection, storageJsonCracker.NameOf(&storageJsonCracker.Struct().Pvc)):             *optionalName.WithPrefix(PvcPrefix),
 	convutils.DotUs(storageSection, storageJsonCracker.NameOf(&storageJsonCracker.Struct().Git)):             *optionalName.WithPrefix(GitPrefix),
 	convutils.DotUs(storageSection, storageJsonCracker.NameOf(&storageJsonCracker.Struct().S3)):              *optionalName.WithPrefix(S3Prefix),
+	convutils.DotUs(storageSection, storageJsonCracker.NameOf(&storageJsonCracker.Struct().Oci)):             *optionalName.WithPrefix(OciPrefix),
 	convutils.DotUs(storageSection, storageJsonCracker.NameOf(&storageJsonCracker.Struct().ConfigMapVolume)): *optionalName.WithPrefix(ConfigMapPrefix),
 	convutils.DotUs(storageSection, storageJsonCracker.NameOf(&storageJsonCracker.Struct().SecretVolume)):    *optionalName.WithPrefix(SecretStoragePrefix),
 	convutils.DotUs(storageSection, storageJsonCracker.NameOf(&storageJsonCracker.Struct().DataVolume)):      *optionalId.WithPrefix(DataVolumePrefix),

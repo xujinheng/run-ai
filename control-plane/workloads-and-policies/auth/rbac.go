@@ -75,6 +75,7 @@ var resourceTypeOfKind = map[assets.AssetKind]authClient.ResourceType{
 	assets.ASSETKIND_PVC:             authClient.RESOURCETYPE_PVC_ASSETS,
 	assets.ASSETKIND_REGISTRY:        authClient.RESOURCETYPE_CREDENTIALS,
 	assets.ASSETKIND_S3:              authClient.RESOURCETYPE_S3_ASSETS,
+	assets.ASSETKIND_OCI:             authClient.RESOURCETYPE_OCI_ASSETS,
 	assets.ASSETKIND_MODEL:           authClient.RESOURCETYPE_INFERENCES,
 	assets.ASSETKIND_CONFIG_MAP:      authClient.RESOURCETYPE_CM_VOLUME_ASSETS,
 	assets.ASSETKIND_SECRET_VOLUME:   authClient.RESOURCETYPE_SECRET_VOLUME_ASSETS,

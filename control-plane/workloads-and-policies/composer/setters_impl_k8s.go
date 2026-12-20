@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/distribution/reference"
 	clusterApi "github.com/dsx-ai-factory/run-ai/control-plane/cluster-service/pkg/client/generated"
 	workloadsApi "github.com/dsx-ai-factory/run-ai/control-plane/workloads/pkg/client/generated"
 	"github.com/dsx-ai-factory/run-ai/runai-application-packages/convutils"
@@ -1180,6 +1181,69 @@ func StringToSeccompProfile(src *string, target any, _ any) *workloadsApi.Error 
 
 	*targetPtr = &corev1.SeccompProfile{
 		Type: corev1.SeccompProfileType(*src),
+	}
+	return nil
+}
+
+func MapOciToK8sVol(src map[string]*workloadsApi.OciInstance, target any, _ any) *workloadsApi.Error {
+	dst, ok := target.(*VolumesAndMounts)
+	if !ok || dst == nil {
+		return workloadsApi.NewError(http.StatusInternalServerError, fmt.Sprintf("MapOciToK8sVol: expected non-nil *VolumesAndMounts, got %T", target))
+	}
+	for _, key := range SortedMapKeys(src) {
+		instance := src[key]
+		if instance == nil {
+			continue
+		}
+		// Match Kubernetes ImageVolumeSource defaulting: Always for :latest / untagged, IfNotPresent otherwise.
+		policy := defaultOciPullPolicy(instance.GetReference())
+		if value := instance.PullPolicy.Get(); value != nil {
+			policy = corev1.PullPolicy(*value)
+		}
+		dst.Volume = append(dst.Volume, corev1.Volume{
+			Name: key,
+			VolumeSource: corev1.VolumeSource{
+				Image: &corev1.ImageVolumeSource{Reference: instance.GetReference(), PullPolicy: policy},
+			},
+		})
+		dst.VolumeMount = append(dst.VolumeMount, corev1.VolumeMount{
+			Name: key, MountPath: instance.GetPath(), ReadOnly: true,
+		})
+	}
+	return nil
+}
+
+func defaultOciPullPolicy(ref string) corev1.PullPolicy {
+	named, err := reference.ParseNormalizedNamed(ref)
+	if err != nil {
+		return corev1.PullIfNotPresent
+	}
+
+	var tag, digest string
+	if tagged, ok := named.(reference.Tagged); ok {
+		tag = tagged.Tag()
+	}
+	if digested, ok := named.(reference.Digested); ok {
+		digest = digested.Digest().String()
+	}
+	if len(tag) == 0 && len(digest) == 0 {
+		tag = "latest"
+	}
+	if tag == "latest" {
+		return corev1.PullAlways
+	}
+	return corev1.PullIfNotPresent
+}
+
+func MergeImagePullSecrets(src []string, target any, _ any) *workloadsApi.Error {
+	dst, ok := target.(*[]corev1.LocalObjectReference)
+	if !ok || dst == nil {
+		return workloadsApi.NewError(http.StatusInternalServerError, fmt.Sprintf("MergeImagePullSecrets: expected non-nil *[]corev1.LocalObjectReference, got %T", target))
+	}
+	for _, name := range src {
+		if !slices.ContainsFunc(*dst, func(secret corev1.LocalObjectReference) bool { return secret.Name == name }) {
+			*dst = append(*dst, corev1.LocalObjectReference{Name: name})
+		}
 	}
 	return nil
 }
