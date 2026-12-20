@@ -31,7 +31,7 @@ runai datasource list --yaml
       --raw[=true|false]                   Return the unprocessed response from the API call
       --set-default-columns[=true|false]   [Experimental] Set the columns flag value to the default output
       --table[=true|false]                 Output structure table
-      --type string                        Filter by data source type (nfs, pvc, s3, git, hostPath, configMap, secretVolume, dataVolume)
+      --type string                        Filter by data source type (nfs, pvc, s3, oci, git, hostPath, configMap, secretVolume, dataVolume)
       --yaml[=true|false]                  Output structure YAML
 ```
 

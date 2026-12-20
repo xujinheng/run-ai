@@ -45,6 +45,7 @@ type DatasourceSpec struct {
 	NFS       *NFSSpec       `json:"nfs,omitempty" yaml:"nfs,omitempty"`
 	PVC       *PVCSpec       `json:"pvc,omitempty" yaml:"pvc,omitempty"`
 	S3        *S3Spec        `json:"s3,omitempty" yaml:"s3,omitempty"`
+	OCI       *OCISpec       `json:"oci,omitempty" yaml:"oci,omitempty"`
 	Git       *GitSpec       `json:"git,omitempty" yaml:"git,omitempty"`
 	HostPath  *HostPathSpec  `json:"hostPath,omitempty" yaml:"hostPath,omitempty"`
 	ConfigMap *ConfigMapSpec `json:"configMap,omitempty" yaml:"configMap,omitempty"`
@@ -91,6 +92,14 @@ type S3Spec struct {
 	Path             *string `json:"path,omitempty" yaml:"path,omitempty"`
 	URL              *string `json:"url,omitempty" yaml:"url,omitempty"`
 	AccessKeyAssetID *string `json:"accessKeyAssetId,omitempty" yaml:"accessKeyAssetId,omitempty"`
+}
+
+// OCISpec contains OCI-specific fields
+type OCISpec struct {
+	Reference    *string `json:"reference,omitempty" yaml:"reference,omitempty"`
+	Path         *string `json:"path,omitempty" yaml:"path,omitempty"`
+	PullPolicy   *string `json:"pullPolicy,omitempty" yaml:"pullPolicy,omitempty"`
+	CredentialID *string `json:"credentialId,omitempty" yaml:"credentialId,omitempty"`
 }
 
 // GitSpec contains Git-specific fields

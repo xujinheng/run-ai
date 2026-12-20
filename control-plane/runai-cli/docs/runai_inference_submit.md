@@ -49,7 +49,7 @@ runai inference submit <workload-name> -p <project-name> -i ghcr.io/knative/hell
       --cpu-memory-limit string                    Maximum memory allowed (e.g. 1G, 500M).
       --cpu-memory-request string                  Amount of memory to request (e.g. 1G, 500M).
       --create-home-dir[=true|false]               Create a temporary home directory for the container. Defaults to true when --run-as-user is set, false otherwise.
-      --datasource stringArray                     Specifies the data source asset to attach to the workload. Format: type=hostPath|nfs|pvc|git|s3|configMap|secretVolume,name=NAME
+      --datasource stringArray                     Specifies the data source asset to attach to the workload. Format: type=hostPath|nfs|pvc|git|oci|configMap|secretVolume,name=NAME
       --datavolume stringArray                     Mount a data volume. Format: name=DATA_VOLUME_NAME,mountpath=MOUNT_PATH.
       --device-label-key string                    Node label key for the GPU model. Required when selecting a model for a resource other than nvidia.com/gpu
       --empty-dir-volume stringArray               Mount an empty directory as a volume. Format: name=NAME,path=PATH,medium=MEDIUM,size-limit=SIZE.
@@ -92,6 +92,7 @@ runai inference submit <workload-name> -p <project-name> -i ghcr.io/knative/hell
       --nfs stringArray                            Mount an NFS volume. Format: path=PATH,server=SERVER,mountpath=MOUNT_PATH,readwrite.
       --node-pools stringArray                     Node pools to use for scheduling the job, ordered by priority. Format: --node-pools pool-a --node-pools pool-b
       --node-type string                           Enforce node type affinity by setting a node-type label.
+      --oci stringArray                            Mount an OCI image as a volume. Format: reference=REF,path=PATH,pull-policy=POLICY,image-pull-secret=SECRET,name=NAME. Valid values for pull-policy: Always, IfNotPresent, Never.
       --pod-running-timeout duration               Timeout for pod to reach running state (e.g. 5s, 2m, 3h).
       --port stringArray                           Expose ports from the workload container. Format: service-type=NodePort,container=80,external=8080.
       --preemptibility preemptibility              Specify whether the workload can be preempted by higher-priority workloads. Valid values: preemptible, semi-preemptible, non-preemptible. Overrides the default preemptibility for the workload type.

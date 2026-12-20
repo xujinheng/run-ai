@@ -248,7 +248,7 @@ func (s *Service) generateSpec(ctx context.Context, workload *openapi.WorkloadDe
 			ExposedUrls(training.Spec.ExposedUrls).
 			Build()
 		runtimeFields := s.extractRuntimeFromTrainingSpec(displayer.NewRuntimeBuilder(), training.Spec).Build()
-		storage := extractStorageFromSpec(training.Spec.Storage.IsSet(), training.Spec.Storage.Get())
+		storage := extractStorageFromSpec(training.Spec.Storage.IsSet(), &workspaceStorageAdapter{training.Spec.Storage.Get()})
 		return buildTypedSpecData(workload, &spec, &runtimeFields, storage, training.Spec), nil
 	case strings.ToLower(internalApi.Workspace.String()):
 		workspace, err := s.workloadClient.GetWorkspace(ctx, workload.Id)
@@ -261,7 +261,7 @@ func (s *Service) generateSpec(ctx context.Context, workload *openapi.WorkloadDe
 			ExposedUrls(workspace.Spec.ExposedUrls).
 			Build()
 		runtimeFields := s.extractRuntimeFromWorkspaceSpec(displayer.NewRuntimeBuilder(), workspace.Spec).Build()
-		storage := extractStorageFromSpec(workspace.Spec.Storage.IsSet(), workspace.Spec.Storage.Get())
+		storage := extractStorageFromSpec(workspace.Spec.Storage.IsSet(), &workspaceStorageAdapter{workspace.Spec.Storage.Get()})
 		return buildTypedSpecData(workload, &spec, &runtimeFields, storage, workspace.Spec), nil
 	case strings.ToLower(internalApi.Distributed.String()):
 		dist, err := s.workloadClient.GetDistributed(ctx, workload.Id)
@@ -283,7 +283,7 @@ func (s *Service) generateSpec(ctx context.Context, workload *openapi.WorkloadDe
 
 		spec := specBuilder.Build()
 		runtimeFields := s.extractRuntimeFromDistributedSpec(displayer.NewRuntimeBuilder(), dist.Spec).Build()
-		storage := extractStorageFromSpec(dist.Spec.Storage.IsSet(), dist.Spec.Storage.Get())
+		storage := extractStorageFromSpec(dist.Spec.Storage.IsSet(), &workspaceStorageAdapter{dist.Spec.Storage.Get()})
 		specData := buildTypedSpecData(workload, &spec, &runtimeFields, storage, dist.Spec)
 		specData.masterConfig = masterConfig
 		return specData, nil
@@ -1071,7 +1071,7 @@ func buildMasterConfigFromSpec(masterSpec *openapi.MasterSpec) *displayer.Worklo
 	}
 
 	if masterSpec.Storage.IsSet() {
-		builder.Storage(extractStorageFromSpec(masterSpec.Storage.IsSet(), masterSpec.Storage.Get()))
+		builder.Storage(extractStorageFromSpec(masterSpec.Storage.IsSet(), &workspaceStorageAdapter{masterSpec.Storage.Get()}))
 	}
 
 	return builder.BuildPtr()
@@ -1086,6 +1086,7 @@ type storageFields interface {
 	GetGit() []openapi.GitInstance
 	GetHostPath() []openapi.HostPathInstance
 	GetS3() []openapi.S3Instance
+	GetOci() []openapi.OciInstance
 }
 
 // inferenceStorageAdapter wraps InferenceSpecSpecAllOfStorage to add missing GetS3() method
@@ -1095,6 +1096,16 @@ type inferenceStorageAdapter struct {
 
 // GetS3 returns nil since Inference workloads don't support S3 storage
 func (a *inferenceStorageAdapter) GetS3() []openapi.S3Instance {
+	return nil
+}
+
+// workspaceStorageAdapter wraps WorkspaceSpecSpecAllOfStorage to add missing GetOci() method
+type workspaceStorageAdapter struct {
+	*openapi.WorkspaceSpecSpecAllOfStorage
+}
+
+// GetOci returns nil since Workspace workloads don't support OCI storage
+func (a *workspaceStorageAdapter) GetOci() []openapi.OciInstance {
 	return nil
 }
 
@@ -1116,6 +1127,7 @@ func buildStorageFromFields(storage storageFields) *displayer.Storage {
 		storage.GetGit(),
 		storage.GetHostPath(),
 		storage.GetS3(),
+		storage.GetOci(),
 	)
 }
 

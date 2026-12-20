@@ -14,6 +14,7 @@ import (
 	"github.com/dsx-ai-factory/run-ai/control-plane/runai-cli/internal/controlplane/api/specset/storage/gitsync"
 	"github.com/dsx-ai-factory/run-ai/control-plane/runai-cli/internal/controlplane/api/specset/storage/hostpath"
 	"github.com/dsx-ai-factory/run-ai/control-plane/runai-cli/internal/controlplane/api/specset/storage/nfs"
+	"github.com/dsx-ai-factory/run-ai/control-plane/runai-cli/internal/controlplane/api/specset/storage/oci"
 	"github.com/dsx-ai-factory/run-ai/control-plane/runai-cli/internal/controlplane/api/specset/storage/pvc"
 	"github.com/dsx-ai-factory/run-ai/control-plane/runai-cli/internal/controlplane/api/specset/storage/s3"
 	"github.com/dsx-ai-factory/run-ai/control-plane/runai-cli/internal/controlplane/api/specset/storage/secretvolume"
@@ -28,6 +29,7 @@ type Storage struct {
 	NewPvc          []string
 	GitSync         []string
 	Nfs             []string
+	OCI             []string
 	S3              []string
 	HostPath        []string
 	Volume          []string
@@ -49,6 +51,8 @@ type Storage struct {
 	WorkerEmptyDirVolume     []string
 }
 
+// GenerateStorageSpec builds workspace storage. WorkspaceSpecSpecAllOfStorage has no oci
+// field, so Inference calls SetInferenceOciStorage via submit.Storage.
 func (s *Storage) GenerateStorageSpec() (*openapi.WorkspaceSpecSpecAllOfStorage, error) {
 	storage := openapi.NewWorkspaceSpecSpecAllOfStorage()
 	fieldsSet := false
@@ -180,6 +184,17 @@ func (s *Storage) setS3List(storage *openapi.WorkspaceSpecSpecAllOfStorage) erro
 	}
 	return nil
 }
+
+func (s *Storage) SetInferenceOciStorage(storage *openapi.InferenceSpecSpecAllOfStorage) error {
+	if len(s.OCI) > 0 {
+		ociList, err := oci.NewList(s.OCI)
+		if err != nil {
+			return err
+		}
+		storage.SetOci(ociList)
+	}
+	return nil
+}
 func (s *Storage) setSecretVolumeList(storage *openapi.WorkspaceSpecSpecAllOfStorage) error {
 	if len(s.SecretVolume) > 0 {
 		SecretVolume, err := secretvolume.NewList(s.SecretVolume)
@@ -234,7 +249,7 @@ func (s *Storage) ParseDataVolumes() ([]datavolume.ParsedDataVolume, error) {
 func StorageFlagSet(flagsStorage *pflag.FlagSet, specStorage *Storage, getType spectype.Workload, framework api.Framework) {
 	// Distributed Inference only supports a restricted set of storage types: configMapVolume,
 	// emptyDirVolume, pvc, secretVolume (see DistributedInferenceLeaderWorkerSpec.yaml). Flags
-	// for unsupported types (hostPath, nfs, git-sync, s3) are intentionally not registered to
+	// for unsupported types (hostPath, nfs, git-sync, s3, oci) are intentionally not registered to
 	// avoid the CLI silently dropping them at the JSON-marshal step into the leader/worker spec.
 	if getType != spectype.Submit {
 		// new style (like `runai workspace submit ...`)
@@ -257,6 +272,10 @@ func StorageFlagSet(flagsStorage *pflag.FlagSet, specStorage *Storage, getType s
 	flagsStorage.StringArrayVar(&specStorage.SecretVolume, consts.AttributeNameSecretVolume, []string{}, consts.AttributeUsageSecretVolume)
 	flagsStorage.StringArrayVar(&specStorage.EmptyDirVolume, consts.AttributeNameEmptyDirVolume, []string{}, consts.AttributeUsageEmptyDirVolume)
 	flagsStorage.StringArrayVar(&specStorage.DataVolume, consts.AttributeNameDataVolume, []string{}, consts.AttributeUsageDataVolume)
+
+	if getType == spectype.Inference {
+		flagsStorage.StringArrayVar(&specStorage.OCI, consts.AttributeNameOCI, []string{}, consts.AttributeUsageOCI)
+	}
 
 	if getType != spectype.Inference && getType != spectype.InferenceDistributed {
 		flagsStorage.StringArrayVar(&specStorage.S3, consts.AttributeNameS3, []string{}, consts.AttributeUsageS3)

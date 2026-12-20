@@ -243,6 +243,7 @@ var _ = Describe("BriefDatasourceFromEntry", func() {
 		}{
 			{openapi.ASSETKIND_NFS, "Nfs"},
 			{openapi.ASSETKIND_S3, "S3"},
+			{openapi.ASSETKIND_OCI, "OCI"},
 			{openapi.ASSETKIND_GIT, "Git"},
 			{openapi.ASSETKIND_PVC, "Pvc"},
 			{openapi.ASSETKIND_HOST_PATH, "HostPath"},

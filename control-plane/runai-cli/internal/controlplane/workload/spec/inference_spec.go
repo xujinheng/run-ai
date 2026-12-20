@@ -71,6 +71,14 @@ func (gs *GeneralSpec) GenerateInferenceSpec(ctx context.Context, clusterId stri
 	if err != nil {
 		return nil, err
 	}
+	// The shared storage spec uses the Workspace schema, which has no OCI field.
+	if len(gs.flags.Storage.OCI) > 0 {
+		storage := inferenceSpec.GetStorage()
+		if err := gs.flags.Storage.SetInferenceOciStorage(&storage); err != nil {
+			return nil, err
+		}
+		inferenceSpec.SetStorage(storage)
+	}
 	return &inferenceSpec, nil
 }
 

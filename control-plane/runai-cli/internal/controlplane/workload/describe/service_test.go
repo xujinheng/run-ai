@@ -1092,6 +1092,55 @@ var _ = Describe("Describe Service", func() {
 			Expect(result.PodsInfo.Pods[4].Role).To(BeNil())
 		})
 	})
+
+	Context("Standard Inference OCI storage describe", func() {
+		It("includes storage.oci reference and mount path in rendered storage output", func() {
+			oci := openapi.NewOciInstance()
+			oci.SetReference("harbor.local/models/phi:image-volume")
+			oci.SetPath("/models")
+			storage := openapi.NewInferenceSpecSpecAllOfStorage()
+			storage.SetOci([]openapi.OciInstance{*oci})
+			inference := &openapi.Inference{Name: "inf-oci", WorkloadId: "wl-oci", Spec: openapi.NewInferenceSpecSpec()}
+			inference.Spec.SetStorage(*storage)
+
+			mockWorkloadClient.EXPECT().GetWorkload(gomock.Any(), "wl-oci").Return(&openapi.WorkloadDetailed{
+				Id: "wl-oci", Name: "inf-oci", Type: internalApi.Inference.String(), Phase: openapi.PHASE_RUNNING,
+				ProjectName: "p301", CreatedAt: time.Now(),
+			}, nil)
+			mockWorkloadClient.EXPECT().GetInference(gomock.Any(), "wl-oci").Return(inference, nil)
+			mockPodsClient.EXPECT().ListByLimit(gomock.Any(), gomock.Any(), podLimit).Return([]openapi.Pod{}, nil)
+			mockEventClient.EXPECT().ListByLimit(gomock.Any(), gomock.Any(), eventLimit).Return([]openapi.Event{}, nil)
+
+			result, err := service.GetWorkload(ctx, &api.Workload{ID: "wl-oci"}, podLimit, eventLimit)
+			Expect(err).To(BeNil())
+			Expect(result.Storage).NotTo(BeNil())
+			Expect(result.Storage.OCIs).To(HaveLen(1))
+			Expect(result.Storage.OCIs[0].Name).To(Equal("harbor.local/models/phi:image-volume"))
+			Expect(result.Storage.OCIs[0].MountPath).To(Equal("/models"))
+
+			rows := displayer.NewStorageSection(result.Storage).Displayer.Data()
+			Expect(rows).To(ContainElement([]string{"OCI", "harbor.local/models/phi:image-volume", "/models", "-", "-", "-", "-", "-"}))
+		})
+
+		It("omits storage when the OCI list is empty", func() {
+			storage := openapi.NewInferenceSpecSpecAllOfStorage()
+			storage.SetOci([]openapi.OciInstance{})
+			inference := &openapi.Inference{Name: "inf-oci-empty", WorkloadId: "wl-oci-empty", Spec: openapi.NewInferenceSpecSpec()}
+			inference.Spec.SetStorage(*storage)
+
+			mockWorkloadClient.EXPECT().GetWorkload(gomock.Any(), "wl-oci-empty").Return(&openapi.WorkloadDetailed{
+				Id: "wl-oci-empty", Name: "inf-oci-empty", Type: internalApi.Inference.String(), Phase: openapi.PHASE_RUNNING,
+				ProjectName: "p301", CreatedAt: time.Now(),
+			}, nil)
+			mockWorkloadClient.EXPECT().GetInference(gomock.Any(), "wl-oci-empty").Return(inference, nil)
+			mockPodsClient.EXPECT().ListByLimit(gomock.Any(), gomock.Any(), podLimit).Return([]openapi.Pod{}, nil)
+			mockEventClient.EXPECT().ListByLimit(gomock.Any(), gomock.Any(), eventLimit).Return([]openapi.Event{}, nil)
+
+			result, err := service.GetWorkload(ctx, &api.Workload{ID: "wl-oci-empty"}, podLimit, eventLimit)
+			Expect(err).To(BeNil())
+			Expect(result.Storage).To(BeNil())
+		})
+	})
 })
 
 func validateLabels(specLabels []*openapi.Label, source []openapi.Label) {

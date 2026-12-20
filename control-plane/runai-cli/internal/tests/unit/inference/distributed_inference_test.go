@@ -789,10 +789,12 @@ var _ = Describe("Distributed Inference Submit Test", Ordered, func() {
 			Entry("--nfs", "--nfs=path=/exports,server=nfs.local,mountpath=/data"),
 			Entry("--git-sync", "--git-sync=name=src,repository=https://example.com/repo.git,path=/src"),
 			Entry("--s3", "--s3=name=bucket,bucket=my-bucket,path=/data"),
+			Entry("--oci", "--oci=reference=repo/model:tag,path=/models"),
 			Entry("--worker-host-path", "--worker-host-path=path=/data,mount=/models"),
 			Entry("--worker-nfs", "--worker-nfs=path=/exports,server=nfs.local,mountpath=/data"),
 			Entry("--worker-git-sync", "--worker-git-sync=name=src,repository=https://example.com/repo.git,path=/src"),
 			Entry("--worker-s3", "--worker-s3=name=bucket,bucket=my-bucket,path=/data"),
+			Entry("--worker-oci", "--worker-oci=reference=repo/model:tag,path=/models"),
 		)
 
 		It("should configure worker security", func() {

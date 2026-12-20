@@ -18,6 +18,7 @@ var datasourceTypeMap = map[string]string{
 	"nfs":       "Nfs",
 	"pvc":       "Pvc",
 	"s3":        "S3",
+	"oci":       "OCI",
 	"git":       "Git",
 	"hostPath":  "HostPath",
 	"configMap": "ConfigMap",
@@ -62,6 +63,12 @@ const (
 	fieldS3URL        = "URL"
 	fieldS3Credential = "Credential"
 
+	// Field names - OCI
+	fieldOCIReference  = "Reference"
+	fieldOCIPath       = "Container Path"
+	fieldOCIPullPolicy = "Pull Policy"
+	fieldOCICredential = "Credential"
+
 	// Field names - Git
 	fieldGitRepository = "Repository"
 	fieldGitBranch     = "Branch"
@@ -89,6 +96,7 @@ const (
 	titlePVCSpec        = "PVC Specification:"
 	titlePVCClaimInfo   = "Claim Info:"
 	titleS3Spec         = "S3 Specification:"
+	titleOCISpec        = "OCI Specification:"
 	titleGitSpec        = "Git Specification:"
 	titleHostPathSpec   = "Host Path Specification:"
 	titleConfigMapSpec  = "ConfigMap Specification:"
@@ -167,6 +175,8 @@ func (dd *DatasourceDisplayer) renderTable(datasource *Datasource) error {
 			dd.displayPVCSpec(datasource.Spec.PVC)
 		} else if datasource.Spec.S3 != nil {
 			dd.displayS3Spec(datasource.Spec.S3)
+		} else if datasource.Spec.OCI != nil {
+			dd.displayOCISpec(datasource.Spec.OCI)
 		} else if datasource.Spec.Git != nil {
 			dd.displayGitSpec(datasource.Spec.Git)
 		} else if datasource.Spec.HostPath != nil {
@@ -270,6 +280,19 @@ func (dd *DatasourceDisplayer) displayS3Spec(spec *S3Spec) {
 		{fieldS3Path, field.StringOrEmpty(spec.Path)},
 		{fieldS3URL, field.StringOrEmpty(spec.URL)},
 		{fieldS3Credential, field.StringOrEmpty(spec.AccessKeyAssetID)},
+	}
+
+	displayIndentedFields(fields)
+}
+
+func (dd *DatasourceDisplayer) displayOCISpec(spec *OCISpec) {
+	fmt.Printf("%s%s\n", sectionsSeparator, titleOCISpec) //nolint:forbidigo // CLI output to user
+
+	fields := []DisplayField{
+		{fieldOCIReference, field.StringOrEmpty(spec.Reference)},
+		{fieldOCIPath, field.StringOrEmpty(spec.Path)},
+		{fieldOCIPullPolicy, field.StringOrEmpty(spec.PullPolicy)},
+		{fieldOCICredential, field.StringOrEmpty(spec.CredentialID)},
 	}
 
 	displayIndentedFields(fields)

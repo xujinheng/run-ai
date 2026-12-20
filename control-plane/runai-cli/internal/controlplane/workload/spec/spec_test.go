@@ -1224,4 +1224,107 @@ var _ = Describe("Distributed Inference", func() {
 			Expect(getEnvVarName("invalid")).To(Equal(""))
 		})
 	})
+
+	Describe("OCI submit flags", func() {
+		It("registers a repeatable --oci flag only for Standard Inference", func() {
+			project := "p301"
+			inferenceCmd := &cobra.Command{Use: "inference"}
+			NewInferenceSpec().SetFlags(inferenceCmd, &project)
+			ociFlag := inferenceCmd.Flags().Lookup("oci")
+			Expect(ociFlag).NotTo(BeNil())
+			Expect(ociFlag.Value.Type()).To(Equal("stringArray"))
+
+			for _, gs := range []*GeneralSpec{NewTrainingSpec(), NewWorkspaceSpec(), NewDistributedSpec(api.PyTorch), NewDistributedSpec(api.LWS)} {
+				cmd := &cobra.Command{Use: "other"}
+				gs.SetFlags(cmd, &project)
+				Expect(cmd.Flags().Lookup("oci")).To(BeNil())
+			}
+		})
+
+		It("serializes a full --oci flag into storage.oci", func() {
+			gs, cmd := inferenceCmdWithOciFlags()
+			Expect(cmd.Flags().Lookup("oci")).NotTo(BeNil())
+			Expect(cmd.ParseFlags([]string{"--oci", "reference=harbor.local/models/phi:image-volume,path=/models,pull-policy=IfNotPresent,image-pull-secret=harbor-secret,name=phi4"})).To(Succeed())
+
+			infwSpec, err := gs.GenerateInferenceSpec(ctx, clusterId, mockNodesService)
+			Expect(err).To(BeNil())
+			Expect(infwSpec.Storage.IsSet()).To(Equal(true))
+			storage := infwSpec.GetStorage()
+			Expect(len(storage.Oci)).To(Equal(1))
+			Expect(storage.Oci[0].GetReference()).To(Equal("harbor.local/models/phi:image-volume"))
+			Expect(storage.Oci[0].GetPath()).To(Equal("/models"))
+			Expect(storage.Oci[0].GetPullPolicy()).To(Equal(openapi.IMAGEPULLPOLICY_IF_NOT_PRESENT))
+			Expect(storage.Oci[0].GetImagePullSecret()).To(Equal("harbor-secret"))
+			Expect(storage.Oci[0].GetName()).To(Equal("phi4"))
+		})
+
+		It("serializes a minimal --oci flag with optional fields omitted", func() {
+			gs, cmd := inferenceCmdWithOciFlags()
+			Expect(cmd.Flags().Lookup("oci")).NotTo(BeNil())
+			Expect(cmd.ParseFlags([]string{"--oci", "reference=harbor.local/models/phi:image-volume,path=/models"})).To(Succeed())
+
+			infwSpec, err := gs.GenerateInferenceSpec(ctx, clusterId, mockNodesService)
+			Expect(err).To(BeNil())
+			storage := infwSpec.GetStorage()
+			Expect(len(storage.Oci)).To(Equal(1))
+			Expect(storage.Oci[0].GetReference()).To(Equal("harbor.local/models/phi:image-volume"))
+			Expect(storage.Oci[0].GetPath()).To(Equal("/models"))
+			Expect(storage.Oci[0].HasPullPolicy()).To(Equal(false))
+			Expect(storage.Oci[0].HasImagePullSecret()).To(Equal(false))
+			Expect(storage.Oci[0].GetName()).To(Equal(""))
+		})
+
+		It("serializes multiple --oci flags", func() {
+			gs, cmd := inferenceCmdWithOciFlags()
+			Expect(cmd.Flags().Lookup("oci")).NotTo(BeNil())
+			Expect(cmd.ParseFlags([]string{
+				"--oci", "reference=harbor.local/models/a:image-volume,path=/models/a",
+				"--oci", "reference=harbor.local/models/b:image-volume,path=/models/b",
+			})).To(Succeed())
+
+			infwSpec, err := gs.GenerateInferenceSpec(ctx, clusterId, mockNodesService)
+			Expect(err).To(BeNil())
+			storage := infwSpec.GetStorage()
+			Expect(len(storage.Oci)).To(Equal(2))
+		})
+
+		It("serializes --oci alongside another storage flag", func() {
+			gs, cmd := inferenceCmdWithOciFlags()
+			Expect(cmd.Flags().Lookup("oci")).NotTo(BeNil())
+			Expect(cmd.ParseFlags([]string{
+				"--oci", "reference=harbor.local/models/phi:image-volume,path=/models",
+				"--nfs", "path=PATH,server=SERVER,mountpath=MOUNT_PATH,readwrite",
+			})).To(Succeed())
+
+			infwSpec, err := gs.GenerateInferenceSpec(ctx, clusterId, mockNodesService)
+			Expect(err).To(BeNil())
+			storage := infwSpec.GetStorage()
+			Expect(len(storage.Oci)).To(Equal(1))
+			Expect(storage.Oci[0].GetReference()).To(Equal("harbor.local/models/phi:image-volume"))
+			Expect(storage.Oci[0].GetPath()).To(Equal("/models"))
+			Expect(len(storage.Nfs)).To(Equal(1))
+		})
+
+		DescribeTable("rejects invalid --oci values",
+			func(flagValue string) {
+				gs, cmd := inferenceCmdWithOciFlags()
+				Expect(cmd.Flags().Lookup("oci")).NotTo(BeNil())
+				Expect(cmd.ParseFlags([]string{"--oci", flagValue})).To(Succeed())
+				_, err := gs.GenerateInferenceSpec(ctx, clusterId, mockNodesService)
+				Expect(err).To(HaveOccurred())
+			},
+			Entry("missing reference", "path=/models"),
+			Entry("missing path", "reference=harbor.local/models/phi:image-volume"),
+			Entry("invalid pull-policy", "reference=harbor.local/models/phi:image-volume,path=/models,pull-policy=Sometimes"),
+			Entry("unknown key", "reference=harbor.local/models/phi:image-volume,path=/models,foo=bar"),
+		)
+	})
 })
+
+func inferenceCmdWithOciFlags() (*GeneralSpec, *cobra.Command) {
+	project := "p301"
+	gs := NewInferenceSpec()
+	cmd := &cobra.Command{Use: "submit"}
+	gs.SetFlags(cmd, &project)
+	return gs, cmd
+}

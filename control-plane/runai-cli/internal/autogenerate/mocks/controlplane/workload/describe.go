@@ -352,6 +352,20 @@ func (mr *MockstorageFieldsMockRecorder) GetHostPath() *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetHostPath", reflect.TypeOf((*MockstorageFields)(nil).GetHostPath))
 }
 
+// GetOci mocks base method.
+func (m *MockstorageFields) GetOci() []openapi.OciInstance {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetOci")
+	ret0, _ := ret[0].([]openapi.OciInstance)
+	return ret0
+}
+
+// GetOci indicates an expected call of GetOci.
+func (mr *MockstorageFieldsMockRecorder) GetOci() *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetOci", reflect.TypeOf((*MockstorageFields)(nil).GetOci))
+}
+
 // GetPvc mocks base method.
 func (m *MockstorageFields) GetPvc() []openapi.PvcInstance {
 	m.ctrl.T.Helper()

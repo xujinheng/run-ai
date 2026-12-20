@@ -133,7 +133,11 @@ func ContainerFlagSet(containerFlags *pflag.FlagSet, containerSpec *Container, g
 		"e", []string{}, consts.AttributeUsageEnvironmentVariables)
 
 	containerFlags.StringVar(&containerSpec.ComputeAsset, consts.AttributeNameCompute, "", consts.AttributeUsageComputeAsset)
-	containerFlags.StringArrayVar(&containerSpec.RawDatasourceAssets, consts.AttributeNameDatasourceAsset, []string{}, consts.AttributeUsageDatasourceAsset)
+	datasourceUsage := consts.AttributeUsageDatasourceAsset
+	if getType == spectype.Inference {
+		datasourceUsage = consts.AttributeUsageInferenceDatasourceAsset
+	}
+	containerFlags.StringArrayVar(&containerSpec.RawDatasourceAssets, consts.AttributeNameDatasourceAsset, []string{}, datasourceUsage)
 	if getType == spectype.TrainingDistributed && framework != api.Jax {
 		containerFlags.StringArrayVar(&containerSpec.RawMasterDatasourceAssets, consts.AttributeNameMasterDatasourceAsset, []string{}, consts.AttributeUsageMasterDatasourceAsset)
 	}

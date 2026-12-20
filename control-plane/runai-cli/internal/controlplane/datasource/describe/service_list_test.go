@@ -272,6 +272,31 @@ var _ = Describe("Datasource Describe Service", func() {
 			Expect(result.Spec.S3).ToNot(BeNil())
 		})
 
+		It("should filter by oci type correctly", func() {
+			datasource := newTestOCIDatasourceEntry()
+			listResponse := &assetsgenerated.DatasourceListResponse{
+				Entries: []assetsgenerated.DatasourceListResponseEntry{datasource},
+			}
+			dsType := "oci"
+			mockLister.EXPECT().List(ctx, gomock.Any(), gomock.Any(), gomock.Any(), &dsType).Return(listResponse, nil)
+
+			projectID := int32(123)
+			clusterID := "cluster-123"
+			result, err := describe.ListByName(ctx, mockLister, clusterID, "test-oci", &projectID, &dsType)
+
+			Expect(err).ToNot(HaveOccurred())
+			Expect(result).ToNot(BeNil())
+			Expect(result.Spec.OCI).ToNot(BeNil())
+			Expect(result.Spec.OCI.Reference).ToNot(BeNil())
+			Expect(*result.Spec.OCI.Reference).To(Equal("harbor.local/models/phi:image-volume"))
+			Expect(result.Spec.OCI.Path).ToNot(BeNil())
+			Expect(*result.Spec.OCI.Path).To(Equal("/models"))
+			Expect(result.Spec.OCI.PullPolicy).ToNot(BeNil())
+			Expect(*result.Spec.OCI.PullPolicy).To(Equal("IfNotPresent"))
+			Expect(result.Spec.OCI.CredentialID).ToNot(BeNil())
+			Expect(*result.Spec.OCI.CredentialID).To(Equal("cred-123"))
+		})
+
 		It("should filter by git type correctly", func() {
 			datasource := newTestGitDatasourceEntry()
 			listResponse := &assetsgenerated.DatasourceListResponse{
@@ -388,6 +413,30 @@ var _ = Describe("Datasource Describe Service", func() {
 			Expect(err).ToNot(HaveOccurred())
 			Expect(result).ToNot(BeNil())
 			Expect(result.Spec.S3).ToNot(BeNil())
+		})
+
+		It("should handle OCI datasource", func() {
+			datasource := newTestOCIDatasourceEntry()
+			listResponse := &assetsgenerated.DatasourceListResponse{
+				Entries: []assetsgenerated.DatasourceListResponseEntry{datasource},
+			}
+			mockLister.EXPECT().List(ctx, gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(listResponse, nil)
+
+			projectID := int32(123)
+			clusterID := "cluster-123"
+			result, err := describe.ListByName(ctx, mockLister, clusterID, "test-oci", &projectID, nil)
+
+			Expect(err).ToNot(HaveOccurred())
+			Expect(result).ToNot(BeNil())
+			Expect(result.Spec.OCI).ToNot(BeNil())
+			Expect(result.Spec.OCI.Reference).ToNot(BeNil())
+			Expect(*result.Spec.OCI.Reference).To(Equal("harbor.local/models/phi:image-volume"))
+			Expect(result.Spec.OCI.Path).ToNot(BeNil())
+			Expect(*result.Spec.OCI.Path).To(Equal("/models"))
+			Expect(result.Spec.OCI.PullPolicy).ToNot(BeNil())
+			Expect(*result.Spec.OCI.PullPolicy).To(Equal("IfNotPresent"))
+			Expect(result.Spec.OCI.CredentialID).ToNot(BeNil())
+			Expect(*result.Spec.OCI.CredentialID).To(Equal("cred-123"))
 		})
 
 		It("should handle Git datasource", func() {
@@ -547,6 +596,29 @@ func newTestS3DatasourceEntry() assetsgenerated.DatasourceListResponseEntry {
 		Name:  "test-s3",
 		Kind:  assetsgenerated.AssetKind("s3"),
 		Scope: assetsgenerated.SCOPE_CLUSTER,
+	}
+
+	return assetsgenerated.DatasourceListResponseEntry{
+		Meta: meta,
+		Spec: spec,
+	}
+}
+
+// Helper function to create test OCI datasource entry
+func newTestOCIDatasourceEntry() assetsgenerated.DatasourceListResponseEntry {
+	ociSpec := assetsgenerated.NewOciAssetSpec()
+	ociSpec.SetReference("harbor.local/models/phi:image-volume")
+	ociSpec.SetPath("/models")
+	ociSpec.SetPullPolicy(assetsgenerated.IMAGEPULLPOLICY_IF_NOT_PRESENT)
+	ociSpec.SetCredentialId("cred-123")
+
+	spec := assetsgenerated.DatasourceListResponseAssetSpec{}
+	spec.SetOci(*ociSpec)
+
+	meta := assetsgenerated.AssetMeta{
+		Name:  "test-oci",
+		Kind:  assetsgenerated.ASSETKIND_OCI,
+		Scope: assetsgenerated.SCOPE_PROJECT,
 	}
 
 	return assetsgenerated.DatasourceListResponseEntry{

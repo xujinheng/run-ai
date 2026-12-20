@@ -25,7 +25,7 @@ runai datasource describe training-data --type nfs -o json
   -h, --help[=true|false]   help for describe
   -o, --output string       Output format: table, json, or yaml. Default is table. (default "table")
   -p, --project string      Specify the project. Higher-scope data-sources in the same tenant are included. Use 'runai project set <project>' to set the default.
-      --type string         Filter by data source type (nfs, pvc, s3, git, hostPath, configMap, secretVolume, dataVolume)
+      --type string         Filter by data source type (nfs, pvc, s3, oci, git, hostPath, configMap, secretVolume, dataVolume)
 ```
 
 ### Options inherited from parent commands

@@ -427,7 +427,8 @@ var _ = Describe("Inference Test", Ordered, func() {
 				"--new-pvc=claimname=CLAIM_NAME,storageclass=STORAGE_CLASS,size=SIZE,path=PATH,accessmode-rwo,accessmode-rom,accessmode-rwm,ro,ephemeral "+
 				"--git-sync=name=NAME,repository=REPO,path=PATH,secret=SECRET,rev=REVISION "+
 				"--host-path=path=PATH,mount=MOUNT,mount-propagation=HostToContainer,readwrite "+
-				"--nfs=path=PATH,server=SERVER,mountpath=MOUNT_PATH,readwrite",
+				"--nfs=path=PATH,server=SERVER,mountpath=MOUNT_PATH,readwrite "+
+				"--oci=reference=REF,path=PATH,pull-policy=Always,image-pull-secret=SECRET,name=NAME",
 				InferenceComputeFullName, InferenceComputeFullNameImageName), envMap)
 			Expect(err).To(BeNil())
 			Expect(output).To(HavePrefix(fmt.Sprintf(ExpectSuccessMsg, InferenceComputeFullName)))
@@ -489,6 +490,14 @@ var _ = Describe("Inference Test", Ordered, func() {
 			// name=CONFIGMAP_NAME,path=PATH
 			Expect(storage.ConfigMapVolume[0].GetConfigMap()).To(Equal("CONFIGMAP_NAME"))
 			Expect(storage.ConfigMapVolume[0].GetMountPath()).To(Equal("PATH"))
+
+			Expect(len(storage.Oci)).To(Equal(1))
+			// reference=REF,path=PATH,pull-policy=Always,image-pull-secret=SECRET,name=NAME
+			Expect(storage.Oci[0].GetReference()).To(Equal("REF"))
+			Expect(storage.Oci[0].GetPath()).To(Equal("PATH"))
+			Expect(storage.Oci[0].GetPullPolicy()).To(Equal(openapi.IMAGEPULLPOLICY_ALWAYS))
+			Expect(storage.Oci[0].GetImagePullSecret()).To(Equal("SECRET"))
+			Expect(storage.Oci[0].GetName()).To(Equal("NAME"))
 		})
 
 		It("success network", func() {

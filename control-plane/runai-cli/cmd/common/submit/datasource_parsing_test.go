@@ -27,7 +27,7 @@ var _ = Describe("parseDatasourceValue", func() {
 		})
 
 		It("should handle different datasource types", func() {
-			types := []string{"pvc", "nfs", "s3", "git", "hostPath", "configMap", "secretVolume"}
+			types := []string{"pvc", "nfs", "s3", "git", "hostPath", "configMap", "secretVolume", "oci"}
 			for _, t := range types {
 				name, dsType, err := parseDatasourceValue("type=" + t + ",name=test-ds")
 				Expect(err).ToNot(HaveOccurred())

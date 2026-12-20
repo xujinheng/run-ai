@@ -300,6 +300,56 @@ var _ = Describe("Datasource types", func() {
 		})
 	})
 
+	Context("OCI datasource", func() {
+		It("should display OCI spec", func() {
+			datasource := newTestOCIDatasource()
+			displayer := describe.NewDatasourceDisplayer(datasource)
+
+			output := captureOutput(func() {
+				err := displayer.AsTable()
+				Expect(err).ToNot(HaveOccurred())
+			})
+
+			Expect(output).To(ContainSubstring("Type:"))
+			Expect(output).To(ContainSubstring("OCI"))
+			Expect(output).To(ContainSubstring("OCI Specification:"))
+			Expect(output).To(ContainSubstring("Reference"))
+			Expect(output).To(ContainSubstring("Container Path"))
+			Expect(output).To(ContainSubstring("Pull Policy"))
+			Expect(output).To(ContainSubstring("Credential"))
+		})
+
+		It("should render OCI as JSON with OCI spec fields", func() {
+			datasource := newTestOCIDatasource()
+
+			output := captureOutput(func() {
+				err := describe.RenderOutput(datasource, "json")
+				Expect(err).ToNot(HaveOccurred())
+			})
+
+			var result map[string]interface{}
+			err := json.Unmarshal([]byte(output), &result)
+			Expect(err).ToNot(HaveOccurred())
+
+			spec := result["spec"].(map[string]interface{})
+			Expect(spec["oci"]).ToNot(BeNil())
+			oci := spec["oci"].(map[string]interface{})
+			Expect(oci["reference"]).To(Equal("harbor.local/models/phi:image-volume"))
+		})
+
+		It("should render OCI as YAML with OCI spec fields", func() {
+			datasource := newTestOCIDatasource()
+
+			output := captureOutput(func() {
+				err := describe.RenderOutput(datasource, "yaml")
+				Expect(err).ToNot(HaveOccurred())
+			})
+
+			Expect(output).To(ContainSubstring("oci:"))
+			Expect(output).To(ContainSubstring("reference:"))
+		})
+	})
+
 	Context("Git datasource", func() {
 		It("should display Git spec", func() {
 			datasource := newTestGitDatasource()
@@ -577,6 +627,36 @@ func newTestS3Datasource() *describe.Datasource {
 				Path:             &path,
 				URL:              &url,
 				AccessKeyAssetID: &accessKeyAssetID,
+			},
+		},
+	}
+}
+
+// Helper function to create test OCI datasource
+func newTestOCIDatasource() *describe.Datasource {
+	reference := "harbor.local/models/phi:image-volume"
+	path := "/models"
+	pullPolicy := "IfNotPresent"
+	credentialID := "cred-123"
+	description := "Test OCI datasource"
+
+	return &describe.Datasource{
+		Meta: describe.DatasourceMeta{
+			Name:        "test-oci",
+			Type:        "oci",
+			Description: &description,
+			Scope:       "Project",
+			CreatedBy:   "test-user",
+			CreatedAt:   time.Now(),
+			UpdatedBy:   "test-user",
+			UpdatedAt:   time.Now(),
+		},
+		Spec: &describe.DatasourceSpec{
+			OCI: &describe.OCISpec{
+				Reference:    &reference,
+				Path:         &path,
+				PullPolicy:   &pullPolicy,
+				CredentialID: &credentialID,
 			},
 		},
 	}

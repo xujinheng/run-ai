@@ -145,6 +145,14 @@ func (b *DatasourceBuilder) SetS3Spec(spec *S3Spec) *DatasourceBuilder {
 	return b
 }
 
+func (b *DatasourceBuilder) SetOCISpec(spec *OCISpec) *DatasourceBuilder {
+	if b.datasource.Spec == nil {
+		b.datasource.Spec = &DatasourceSpec{}
+	}
+	b.datasource.Spec.OCI = spec
+	return b
+}
+
 func (b *DatasourceBuilder) SetGitSpec(spec *GitSpec) *DatasourceBuilder {
 	if b.datasource.Spec == nil {
 		b.datasource.Spec = &DatasourceSpec{}
@@ -268,6 +276,9 @@ func setSpecInformation(builder *DatasourceBuilder, raw *assetsgenerated.Datasou
 	} else if spec.S3.IsSet() {
 		s3Spec := buildS3Spec(spec.GetS3())
 		builder.SetS3Spec(s3Spec)
+	} else if spec.Oci.IsSet() {
+		ociSpec := buildOCISpec(spec.GetOci())
+		builder.SetOCISpec(ociSpec)
 	} else if spec.Git.IsSet() {
 		gitSpec := buildGitSpec(spec.GetGit())
 		builder.SetGitSpec(gitSpec)
@@ -443,6 +454,40 @@ func buildS3Spec(apiSpec assetsgenerated.S3AssetSpec) *S3Spec {
 		accessKeyAssetId := apiSpec.GetAccessKeyAssetId()
 		if accessKeyAssetId != "" {
 			spec.AccessKeyAssetID = &accessKeyAssetId
+		}
+	}
+
+	return spec
+}
+
+func buildOCISpec(apiSpec assetsgenerated.OciAssetSpec) *OCISpec {
+	spec := &OCISpec{}
+
+	if apiSpec.Reference.IsSet() {
+		reference := apiSpec.GetReference()
+		if reference != "" {
+			spec.Reference = &reference
+		}
+	}
+
+	if apiSpec.Path.IsSet() {
+		path := apiSpec.GetPath()
+		if path != "" {
+			spec.Path = &path
+		}
+	}
+
+	if apiSpec.PullPolicy.IsSet() {
+		pullPolicy := string(apiSpec.GetPullPolicy())
+		if pullPolicy != "" {
+			spec.PullPolicy = &pullPolicy
+		}
+	}
+
+	if apiSpec.CredentialId.IsSet() {
+		credentialId := apiSpec.GetCredentialId()
+		if credentialId != "" {
+			spec.CredentialID = &credentialId
 		}
 	}
 

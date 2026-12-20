@@ -87,6 +87,16 @@ func (b *StorageBuilder) AddS3(s3 StorageVolume) *StorageBuilder {
 	return b
 }
 
+func (b *StorageBuilder) OCIs(ocis []StorageVolume) *StorageBuilder {
+	b.storage.OCIs = ocis
+	return b
+}
+
+func (b *StorageBuilder) AddOCI(oci StorageVolume) *StorageBuilder {
+	b.storage.OCIs = append(b.storage.OCIs, oci)
+	return b
+}
+
 func (b *StorageBuilder) Build() *Storage {
 	return &b.storage
 }
@@ -252,9 +262,22 @@ func buildS3Volume(s3 openapi.S3Instance) StorageVolume {
 	return builder.Build()
 }
 
+func buildOCIVolume(oci openapi.OciInstance) StorageVolume {
+	builder := NewStorageVolumeBuilder()
+	if oci.Reference.IsSet() && oci.Reference.Get() != nil {
+		builder.Name(*oci.Reference.Get())
+	} else if oci.Name.IsSet() && oci.Name.Get() != nil {
+		builder.Name(*oci.Name.Get())
+	}
+	if oci.Path.IsSet() && oci.Path.Get() != nil {
+		builder.MountPath(*oci.Path.Get())
+	}
+	return builder.Build()
+}
+
 func finalizeStorage(storage *Storage) *Storage {
 	if len(storage.ConfigMaps) == 0 && len(storage.Secrets) == 0 && len(storage.PVCs) == 0 &&
-		len(storage.EmptyDirs) == 0 && len(storage.Gits) == 0 && len(storage.HostPaths) == 0 && len(storage.S3s) == 0 {
+		len(storage.EmptyDirs) == 0 && len(storage.Gits) == 0 && len(storage.HostPaths) == 0 && len(storage.S3s) == 0 && len(storage.OCIs) == 0 {
 		return nil
 	}
 	return storage
@@ -302,6 +325,7 @@ func BuildStorageFromWorkloadSpec(
 	gits []openapi.GitInstance,
 	hostPaths []openapi.HostPathInstance,
 	s3s []openapi.S3Instance,
+	ocis []openapi.OciInstance,
 ) *Storage {
 	storageBuilder := NewStorageBuilder()
 
@@ -344,6 +368,12 @@ func BuildStorageFromWorkloadSpec(
 	for _, s3 := range s3s {
 		if vol := buildS3Volume(s3); vol.Name != "" {
 			storageBuilder.AddS3(vol)
+		}
+	}
+
+	for _, oci := range ocis {
+		if vol := buildOCIVolume(oci); vol.Name != "" {
+			storageBuilder.AddOCI(vol)
 		}
 	}
 

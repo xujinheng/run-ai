@@ -106,6 +106,8 @@ func formatType(kind openapi.AssetKind) string {
 		return "Pvc"
 	case openapi.ASSETKIND_S3:
 		return "S3"
+	case openapi.ASSETKIND_OCI:
+		return "OCI"
 	case openapi.ASSETKIND_GIT:
 		return "Git"
 	case openapi.ASSETKIND_HOST_PATH:
